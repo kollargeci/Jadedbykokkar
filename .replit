@@ -24,3 +24,7 @@ author = "agent"
 task = "shell.exec"
 args = "pip install fastapi uvicorn httpx numpy scipy jax jaxlib dm-haiku optax pyranges pandas matplotlib seaborn google-cloud-aiplatform google-cloud-bigquery google-cloud-storage google-cloud-firestore google-cloud-secret-manager google-cloud-monitoring google-auth cerebras-cloud-sdk google-generativeai exa-py openai anthropic pydantic && python main.py"
 waitForPort = 5000
+
+[[ports]]
+localPort = 5000
+externalPort = 80
