@@ -1,0 +1,26 @@
+modules = ["python-3.11"]
+
+[nix]
+channel = "stable-25_05"
+packages = ["bazel", "cairo", "curl", "double-conversion", "ffmpeg-full", "freetype", "ghostscript", "giflib", "gitFull", "glibcLocales", "gobject-introspection", "grpc", "gtk3", "jsoncpp", "libjpeg_turbo", "libxcrypt", "nsync", "openssl", "pkg-config", "qhull", "snappy", "tcl", "tk", "which", "xsimd", "zlib"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "JADED Platform Server"
+
+[[workflows.workflow]]
+name = "JADED Platform Server"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pip install fastapi uvicorn httpx numpy scipy jax jaxlib dm-haiku optax pyranges pandas matplotlib seaborn google-cloud-aiplatform google-cloud-bigquery google-cloud-storage google-cloud-firestore google-cloud-secret-manager google-cloud-monitoring google-auth cerebras-cloud-sdk google-generativeai exa-py openai anthropic pydantic && python main.py"
+waitForPort = 5000
