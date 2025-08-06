@@ -1,0 +1,2340 @@
+# Welcome to Exa
+
+> Exa is a search engine made for AIs.
+
+***
+
+Exa finds the exact content you're looking for on the web, with five core functionalities:
+
+<a href="search" target="_self"><strong>/SEARCH -></strong></a>\
+Find webpages using Exa's embeddings-based or Google-style keyword search.
+
+<a href="get-contents" target="_self"><strong>/CONTENTS -></strong></a>\ Obtain clean, up-to-date, parsed HTML from Exa search results.
+
+<a href="find-similar-links" target="_self"><strong>/FINDSIMILAR -></strong></a>\ Based on a link, find and return pages that are similar in meaning.
+
+<a href="answer" target="_self"><strong>/ANSWER -></strong></a>\ Get direct answers to questions using Exa's Answer API.
+
+<a href="research/create-a-task" target="_self"><strong>/RESEARCH -></strong>
+</a>\
+Automate in-depth web research and receive structured JSON results with citations.
+
+<br />
+
+## Get Started
+
+<CardGroup cols={2}>
+  <Card title={<div className="card-title">API Playground</div>} icon="code" href="https://dashboard.exa.ai">
+<div className="text-lg">
+Explore the API playground and try Exa API.
+</div>
+</Card>
+
+  <Card title={<div className="card-title">QuickStart</div>} icon="bolt- lightning" href="quickstart">
+<div className="text-lg">
+Use our SDKs to do your first Exa search.
+</div>
+</Card>
+
+  <Card title={<div className="card-title">RAG with Exa</div>} icon="magnifying- glass" href="rag-quickstart">
+<div className="text-lg">
+Use our integrations to peform RAG with Exa.
+</div>
+</Card>
+
+  <Card title={<div className="card-title">Examples</div>} icon="lightbulb" href="../examples">
+<div className="text-lg">
+Learn from our pre-built tutorials and live demos.
+</div>
+</Card>
+</CardGroup>
+
+![](https://mintlify.s3.us-west-1.amazonaws.com/exa-52/images/be0cab3-blue-  wanderer.png)
+
+
+
+
+Prompt design strategies
+Prompt design is the process of creating prompts, or natural language requests, that elicit accurate, high quality responses from a language model.
+This page introduces basic concepts, strategies, and best practices to get you started designing prompts to get the most out of Gemini AI models.
+
+
+Topic-speci!c prompt guides
+
+Looking for more speciJc prompt strategies? Check out our other prompting guides on:
+
+Prompting with media Jles (/gemini-api/docs/Jles#prompt-guide)
+
+Prompting for image generation (/gemini-api/docs/image-generation#imagen-prompt-guide)
+
+Prompting for video generation (/gemini-api/docs/video#prompt-guide)
+
+Google AI Studio also hosts a prompt gallery (https://aistudio.google.com/app/gallery) meant to interactively showcase many of the concepts shared in this guide.
+
+
+Clear and speci!c instructions
+
+An effective and eOcient way to customize model behavior is to provide it with clear and speciJc instructions. Instructions can be in the form of a question, step-by-step tasks, or as complex as mapping out a user's experience and mindset.
+
+Input
+Input is the required text in the prompt that you want the model to provide a response to. Inputs can be a question that the model answers (question input), a task the model performs (task input), an entity the model operates on (entity input), or partial input that the model completes or continues (completion input).
+
+
+Input type Prompt	Generated output
+
+
+
+Question
+
+
+
+
+
+
+
+
+
+
+Task
+
+
+What's a good name for a flower shop that specializes in selling bouquets of
+dried flowers? Create a list of 5 options with just the names.
+
+
+
+
+Give me a simple list of just the
+
+
+Here are 10 names for a flower shop specializing in dried flowers:
+
+1. Everlasting Blooms
+2. Dried & Delightful
+3. The Petal Preserve
+4. Whispers of Wildflowers
+5. Forever Blooms
+
+1. **Tent:** Your shelter from the
+
+things that I must bring on a campingelements.
+
+trip. The list should have 5 items.
+2. 
+**Sleeping Bag:** Stay warm and comfortable.
+3. **Sleeping Pad:** Insulation and cushioning for a good night's sleep.
+4. **Headlamp or Flashlight:** Light for nighttime activities.
+5. **First Aid Kit:** Be prepared for minor injuries.
+
+
+
+
+Entity
+
+
+Classify the following items as [large, small]:
+Elephant Mouse Snail
+
+
+Here's the classification:
+
+* **Elephant:** Large
+* **Mouse:** Small
+* **Snail:** Small
+
+
+
+
+Partial input completion
+
+Generative language models work like an advanced auto completion tool. When you provide partial content, the model can provide the rest of the content or what it thinks is a continuation of that content as a response. When doing so, if you include any examples or context, the model can take those examples or context into account.
+The following example provides a prompt with an instruction and an entity input:
+
+
+:
+
+
+
+se:
+
+
+(gemini-2.
+
+
+While the model did as prompted, writing out the instructions in natural language can sometimes be challenging and it leaves a lot to the model's interpretation. For example, a restaurants menu might contain many items. To reduce the size of the JSON response, you probably want to omit the items that weren't ordered. In this case, you can give an example and a response preJx (#preJxes) and let the model complete it:
+
+:
+
+
+se:
+
+
+
+(gemini-2.
+
+
+Notice how "cheeseburger" was excluded from the output because it wasn't a part of the order.
+
+Constraints
+Specify any constraints on reading the prompt or generating a response. You can tell the model what to do and not to do. For example, you can specify a constraint in the prompt on how long you want a summary to be:
+
+:
+
+
+se:
+
+
+
+
+(gemini-2.
+
+
+
+
+Response format
+You can give instructions that specify the format of the response. For example, you can ask for the response to be formatted as a table, bulleted list, elevator pitch, keywords, sentence, or paragraph. The following system instruction tells the model to be more conversational in its response:
+
+instruction
+
+
+
+
+
+se:
+
+
+
+
+(gemini-2.
+
+
+
+Format responses with the completion strategy
+
+The completion strategy (#completion) can also help format the response. The following example prompts the model to create an essay outline:
+
+:
+
+
+se:
+
+
+(gemini-2.
+
+
+The prompt didn't specify the format for the outline and the model chose a format for you. To get the model to return an outline in a speciJc format, you can add text that represents the start of the outline and let the model complete it based on the pattern that you initiated.
+
+:
+
+
+
+se:
+
+
+(gemini-2.
+
+
+
+
+Zero-shot vs few-shot prompts
+
+You can include examples in the prompt that show the model what getting it right looks like. The model attempts to identify patterns and relationships from the examples and applies them when generating a response. Prompts that contain a few examples are called few-shot prompts, while prompts that provide no examples are called zero-shot prompts. Few-shot prompts are often used to regulate the formatting, phrasing, scoping, or general patterning of model responses. Use speciJc and varied examples to help the model narrow its focus and generate more accurate results.
+We recommend to always include few-shot examples in your prompts. Prompts without few-shot examples are likely to be less effective. In fact, you can remove instructions from your prompt if your examples are clear enough in showing the task at hand.
+The following zero-shot prompt asks the model to choose the best explanation.
+
+
+:
+
+
+
+se:
+
+
+(gemini-2.
+
+
+If your use case requires the model to produce concise responses, you can include examples in the prompt that give preference to concise responses.
+The following prompt provides two examples that show preference to the shorter explanations. In the response, you can see that the examples guided the model to choose the shorter explanation (Explanation2) as opposed to the longer explanation (Explanation1) like it did previously.
+
+:
+
+
+
+
+se:
+
+
+(gemini-2.
+
+
+
+Optimal number of examples
+Models like Gemini can often pick up on patterns using a few examples, though you may need to experiment with the number of examples to provide in the prompt for the best results. At the same time, if you include too many examples, the model may start to overJt (https://developers.google.com/machine-learning/glossary#overJtting) the response to the examples.
+
+Pa"erns vs anti pa"erns
+Using examples to show the model a pattern to follow is more effective than using examples to show the model an anti pattern to avoid.
+ Negative pattern:
+
+e
+
+
+ Positive pattern:
+
+e
+
+
+
+
+
+
+Consistent forma"ing
+Make sure that the structure and formatting of few-shot examples are the same to avoid responses with undesired formats. One of the primary objectives of adding few-shot examples in prompts is to show the model the response format. Therefore, it is essential to ensure a consistent format across all examples, especially paying attention to XML tags, white spaces, newlines, and example splitters.
+
+
+Add context
+
+You can include instructions and information in a prompt that the model needs to solve a problem, instead of assuming that the model has all of the required information. This contextual information helps the model understand the constraints and details of what you're asking for it to do.
+The following example asks the model to give troubleshooting guidance for a router:
+
+
+:
+
+
+se:
+
+
+(gemini-2.
+
+
+The response looks like generic troubleshooting information that's not speciJc to the router or the status of the LED indicator lights.
+To customize the response for the speciJc router, you can add to the prompt the router's troubleshooting guide as context for it to refer to when providing a response.
+
+:
+
+
+
+
+se:
+
+
+(gemini-2.
+
+
+
+
+Add pre!xes
+
+A preJx is a word or phrase that you add to the prompt content that can serve several purposes, depending on where you put the preJx:
+
+Input pre2x: Adding a preJx to the input signals semantically meaningful parts of the input to the model. For example, the preJxes "English:" and "French:" demarcate two different languages.
+Output pre2x: Even though the output is generated by the model, you can add a preJx for the output in the prompt. The output preJx gives the model information about what's expected as a response. For example, the output preJx "JSON:" signals to the model that the output should be in JSON format.
+Example pre2x: In few-shot prompts, adding preJxes to the examples provides labels that the model can use when generating the output, which makes it easier to parse output content.
+In the following example, "Text:" is the input preJx and "The answer is:" is the output preJx.
+
+
+:
+
+
+
+se:
+
+
+(gemini-2.
+
+
+
+
+Break down prompts into components
+
+For use cases that require complex prompts, you can help the model manage this complexity by breaking things down into simpler components.
+1. Break down instructions: Instead of having many instructions in one prompt, create one prompt per instruction. You can choose which prompt to process based on the user's input.
+2. Chain prompts: For complex tasks that involve multiple sequential steps, make each step a prompt and chain the prompts together in a sequence. In this sequential chain of prompts, the output of one prompt in the sequence becomes the input of the next prompt. The output of the last prompt in the sequence is the Jnal output.
+3. Aggregate responses: Aggregation is when you want to perform different parallel tasks on different portions of the data and aggregate the results to produce the Jnal output. For example, you can tell the model to perform one operation on the Jrst part of the data, perform another operation on the rest of the data and aggregate the results.
+
+Experiment with model parameters
+
+Each call that you send to a model includes parameter values that control how the model generates a response. The model can generate different results for different parameter values. Experiment with different parameter values to get the best values for the task. The parameters available for different models may differ. The most common parameters are the following:
+1. Max output tokens: SpeciJes the maximum number of tokens that can be generated in the response. A token is approximately four characters. 100 tokens correspond to roughly 60-80 words.
+2. Temperature: The temperature controls the degree of randomness in token selection. The
+
+temperature is used for sampling during response generation, which occurs when are applied. Lower temperatures are good for prompts that require a more
+deterministic or less open-ended response, while higher temperatures can lead to more
+
+and
+
+diverse or creative results. A temperature of 0 is deterministic, meaning that the highest probability response is always selected.
+
+3. topK: The
+
+parameter changes how the model selects tokens for output. A
+
+of 1
+
+means the selected token is the most probable among all the tokens in the model's
+vocabulary (also called greedy decoding), while a	of 3 means that the next token is
+selected from among the 3 most probable using the temperature. For each token selection
+step, the	tokens with the highest probabilities are sampled. Tokens are then further
+Jltered based on	with the Jnal token selected using temperature sampling.
+
+4. topP: The	parameter changes how the model selects tokens for output. Tokens are
+selected from the most to least probable until the sum of their probabilities equals the topP value. For example, if tokens A, B, and C have a probability of 0.3, 0.2, and 0.1 and the topP value is 0.5, then the model will select either A or B as the next token by using the
+temperature and exclude C as a candidate. The default	value is 0.95.
+
+5. stop_sequences: Set a stop sequence to tell the model to stop generating content. A stop sequence can be any sequence of characters. Try to avoid using a sequence of characters that may appear in the generated content.
+
+
+Prompt iteration strategies
+
+Prompt design can sometimes require a few iterations before you consistently get the response you're looking for. This section provides guidance on some things you can try when iterating on your prompts:
+
+1. Use different phrasing: Using different words or phrasing in your prompts often yields different responses from the model even though they all mean the same thing. If you're not getting the expected results from your prompt, try rephrasing it.
+
+
+
+
+
+2. Switch to an analogous task: If you can't get the model to follow your instructions for a task, try giving it instructions for an analogous task that achieves the same result.
+This prompt tells the model to categorize a book by using predeJned categories:
+
+
+Prompt:
+
+
+Response:
+
+
+
+
+(gemini-2.5-Xash)
+
+
+The response is correct, but the model didn't stay within the bounds of the options. You also want to model to just respond with one of the options instead of in a full sentence. In this case, you can rephrase the instructions as a multiple choice question and ask the model to choose an option.
+
+Prompt:
+
+
+Response:
+
+
+(gemini-2.5-Xash)
+
+
+3. Change the order of prompt content: The order of the content in the prompt can sometimes affect the response. Try changing the content order and see how that affects the response.
+
+
+
+
+
+Fallback responses
+
+A fallback response is a response returned by the model when either the prompt or the response triggers a safety Jlter. An example of a fallback response is "I'm not able to help with that, as I'm only a language model."
+If the model responds with a fallback response, try increasing the temperature.
+
+
+Things to avoid
+
+Avoid relying on models to generate factual information. Use with care on math and logic problems.
+
+Generative models under the hood ?
+This section aims to answer the question - Is there randomness in generative models' responses, or are they deterministic?
+The short answer - yes to both. When you prompt a generative model, a text response is generated in two stages. In the Jrst stage, the generative model processes the input prompt and generates a probability distribution over possible tokens (words) that are likely to come next. For
+
+example, if you prompt with the input text "The dog jumped over the ... ", the generative model will produce an array of probable next words:
+
+
+This process is deterministic; a generative model will produce this same distribution every time it's input the same prompt text.
+In the second stage, the generative model converts these distributions into actual text responses through one of several decoding strategies. A simple decoding strategy might select the most likely token at every timestep. This process would always be deterministic. However, you could instead choose to generate a response by randomly sampling over the distribution returned by the model. This process would be stochastic (random). Control the degree of randomness allowed in this decoding process by setting the temperature. A temperature of 0 means only the most likely tokens are selected, and there's no randomness. Conversely, a high temperature injects a high degree of randomness into the tokens selected by the model, leading to more unexpected, surprising model responses.
+
+
+Next steps
+
+Now that you have a deeper understanding of prompt design, try writing your own prompts using Google AI Studio (http://aistudio.google.com).
+To learn about multimodal prompting, see Prompting with media Jles
+(/gemini-api/docs/Jles#prompt-guide).
+
+To learn about image prompting, see the Imagen prompt guide
+(/gemini-api/docs/image-generation#imagen-prompt-guide)
+
+To learn about video prompting, see the Veo prompt guide
+(/gemini-api/docs/video#prompt-guide)
+
+
+Except as otherwise noted, the content of this page is licensed under the Creative Commons Attribution 4.0 License (https://creativecommons.org/licenses/by/4.0/), and code samples are licensed under the Apache 2.0 License (https://www.apache.org/licenses/LICENSE-2.0). For details, see the Google Developers Site Policies (https://developers.google.com/site-policies). Java is a registered trademark of Oracle and/or its aOliates.
+
+Last updated 2025-08-01 UTC.
+
+# Streaming Responses
+
+> Learn how to enable streaming responses in the Cerebras API.
+
+<Tip>**To get started with a free API key, [click here] (https://cloud.cerebras.ai?utm_source=inferencedocs).**</Tip>
+
+The Cerebras API supports streaming responses, allowing messages to be sent back in chunks and displayed incrementally as they are generated. To enable this feature, set the `stream` parameter to `True` within the
+`chat.completions.create` method. This will result in the API returning an iterable containing the chunks of the message.
+
+Similarly, the same can be done in TypeScript by setting the `stream` property to
+`true` within the `chat.completions.create` method.
+
+<Steps>
+<Step title="Initial Setup">
+Begin by importing the Cerebras SDK and setting up the client.
+
+<CodeGroup>
+```python Python import os
+from cerebras.cloud.sdk import Cerebras
+
+client = Cerebras(
+# This is the default and can be omitted api_key=os.environ.get("CEREBRAS_API_KEY"),
+)
+```
+
+```javascript Node.js
+import Cerebras from 'cerebras_cloud_sdk';
+
+const client = new Cerebras({
+          apiKey: process.env['CEREBRAS_API_KEY'], // This is the default and can be omitted
+});
+```
+</CodeGroup>
+</Step>
+
+<Step title="Streaming Responses">
+     Set the `stream` parameter to `True` within the `chat.completions.create` method to enable streaming responses.
+
+<CodeGroup>
+```python Python
+stream = client.chat.completions.create( messages=[
+{
+"role": "user",
+"content": "Why is fast inference important?",
+}
+],
+model="llama-4-17B-omni-16E", stream=True,
+)
+
+for chunk in stream: print(chunk.choices[0].delta.content or "", end="")
+```
+
+```javascript Node.js
+import Cerebras from 'cerebras_cloud_sdk';
+
+const client = new Cerebras({
+          apiKey: process.env['CEREBRAS_API_KEY'], // This is the default and can be omitted
+});
+
+
+
+
+
+}],
+
+async function main() {
+const stream = await client.chat.completions.create({
+messages: [{ role: 'user', content: 'Why is fast inference important?'
+
+model: 'llama-4-17B-omni-16E', stream: true,
+});
+for await (const chunk of stream) { process.stdout.write(chunk.choices[0]?.delta?.content || '');
+
+}
+}
+
+main();
+```
+</CodeGroup>
+</Step>
+</Steps>
+
+# Search
+
+> The search endpoint lets you intelligently search the web and extract contents from the results.
+
+By default, it automatically chooses between traditional keyword search and Exa's embeddings-based model, to find the most relevant results for your query.
+
+## OpenAPI
+
+````yaml post /search paths:
+path: /search method: post servers:
+  - url: https://api.exa.ai request:
+security:
+- title: apikey parameters:
+query: {} header:
+x-api-key: type: apiKey
+description: >-
+API key can be provided either via x-api-key header or Authorization header with Bearer scheme
+       cookie: {} parameters:
+path: {}
+query: {}
+header: {}
+  cookie: {} body:
+application/json: schemaArray:
+- type: object properties:
+query:
+allOf:
+- type: string
+example: Latest developments in LLM capabilities description: The query string for the search.
+type:
+allOf:
+- type: string enum:
+- keyword
+- neural
+- fast
+  - auto description: >-
+The type of search. Neural uses an embeddings-based model, keyword is google-like SERP, and auto (default) intelligently combines the two. Fast uses streamlined versions of the neural and keyword models.
+example: auto default: auto
+category: allOf:
+- type: string enum:
+- company
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+e.g. US.
+- 
+research paper
+- news
+- pdf
+- github
+- tweet
+- personal site
+- linkedin profile
+- financial report
+description: A data category to focus on. example: research paper
+userLocation: allOf:
+- type: string
+description: The two-letter ISO country code of the user,
+
+       example: US numResults:
+allOf:
+- type: integer maximum: 100
+default: 10 description: >-
+Number of results to return (up to thousands of results available for custom plans)
+       example: 10 includeDomains:
+allOf:
+- type: array items:
+  type: string description: >-
+List of domains to include in the search. If specified, results will only come from these domains.
+example:
+- arxiv.org
+          - paperswithcode.com excludeDomains:
+allOf:
+- type: array items:
+  type: string description: >-
+List of domains to exclude from search results. If specified, no results will be returned from these domains.
+startCrawlDate: allOf:
+- type: string format: date-time description: >-
+Crawl date refers to the date that Exa discovered a link. Results will include links that were crawled after this date. Must be specified in ISO 8601 format.
+example: '2023-01-01T00:00:00.000Z'
+endCrawlDate: allOf:
+- type: string format: date-time description: >-
+Crawl date refers to the date that Exa discovered a link. Results will include links that were crawled before this date. Must be specified in ISO 8601 format.
+example: '2023-12-31T00:00:00.000Z'
+startPublishedDate: allOf:
+
+- type: string format: date-time description: >-
+Only links with a published date after this will be returned. Must be specified in ISO 8601 format.
+example: '2023-01-01T00:00:00.000Z'
+endPublishedDate: allOf:
+- type: string format: date-time description: >-
+Only links with a published date before this will be returned. Must be specified in ISO 8601 format.
+example: '2023-12-31T00:00:00.000Z'
+includeText: allOf:
+- type: array items:
+  type: string description: >-
+List of strings that must be present in webpage text of results. Currently, only 1 string is supported, of up to 5 words.
+example:
+          - large language model excludeText:
+allOf:
+- type: array items:
+  type: string description: >-
+List of strings that must not be present in webpage text of results. Currently, only 1 string is supported, of up to 5 words. Checks from the first 1000 words of the webpage text.
+example:
+- course
+context: allOf:
+- oneOf:
+- type: boolean description: >-
+Formats the search results into a context string ready for LLMs.
+example: true
+- type: object description: >-
+Formats the search results into a context string ready for LLMs.
+properties: maxCharacters:
+type: integer
+description: Maximum character limit. example: 10000
+contents: allOf:
+       - $ref: '#/components/schemas/ContentsRequest' required: true
+refIdentifier: '#/components/schemas/CommonRequest' requiredProperties:
+       - query examples:
+example: value:
+
+query: Latest developments in LLM capabilities type: auto
+category: research paper userLocation: US numResults: 10 includeDomains:
+- arxiv.org
+  - paperswithcode.com excludeDomains:
+- <string>
+startCrawlDate: '2023-01-01T00:00:00.000Z' endCrawlDate: '2023-12-31T00:00:00.000Z'
+startPublishedDate: '2023-01-01T00:00:00.000Z' endPublishedDate: '2023-12-31T00:00:00.000Z' includeText:
+  - large language model excludeText:
+  - course context: true contents:
+text: true highlights:
+numSentences: 1
+highlightsPerUrl: 1 query: Key advancements
+summary:
+query: Main developments schema:
+$schema: http://json-schema.org/draft-07/schema# title: Title
+type: object properties:
+Property 1: type: string
+  description: Description Property 2:
+type: string enum:
+- option 1
+- option 2
+  - option 3 description: Description
+required:
+       - Property 1 livecrawl: always livecrawlTimeout: 1000
+subpages: 1 subpageTarget: sources extras:
+links: 1
+  imageLinks: 1 context: true
+codeSamples:
+- label: Simple search and contents lang: bash
+source: |
+curl -X POST 'https://api.exa.ai/search' \
+-H 'x-api-key: YOUR-EXA-API-KEY' \
+-H 'Content-Type: application/json' \
+-d '{
+"query": "Latest research in LLMs", "text": true
+}'
+- label: Simple search and contents
+
+lang: python source: |
+# pip install exa-py from exa_py import Exa
+exa = Exa('YOUR_EXA_API_KEY')
+
+results = exa.search_and_contents( "Latest research in LLMs", text=True
+)
+
+print(results)
+- label: Simple search and contents lang: javascript
+source: |
+// npm install exa-js import Exa from 'exa-js';
+const exa = new Exa('YOUR_EXA_API_KEY');
+
+const results = await exa.searchAndContents( 'Latest research in LLMs',
+{ text: true }
+);
+
+console.log(results);
+- label: Simple search and contents lang: php
+source: ''
+- label: Simple search and contents lang: go
+source: ''
+- label: Simple search and contents lang: java
+source: ''
+- label: Advanced search with filters lang: bash
+source: |
+curl --request POST \
+--url https://api.exa.ai/search \
+--header 'x-api-key: <token>' \
+--header 'Content-Type: application/json' \
+--data '{
+"query": "Latest research in LLMs", "type": "auto",
+"category": "research paper", "numResults": 10,
+"contents": {
+"text": true,
+"summary": {
+"query": "Main developments"
+},
+"subpages": 1, "subpageTarget": "sources", "extras": {
+"links": 1,
+"imageLinks": 1
+}
+}
+}'
+- label: Advanced search with filters lang: python
+source: |
+# pip install exa-py from exa_py import Exa
+
+exa = Exa('YOUR_EXA_API_KEY')
+
+results = exa.search_and_contents( "Latest research in LLMs", type="auto", category="research paper", num_results=10,
+text=True, summary={
+"query": "Main developments"
+},
+subpages=1, subpage_target="sources", extras={
+"links": 1,
+"image_links": 1
+}
+)
+
+print(results)
+- label: Advanced search with filters lang: javascript
+source: >
+// npm install exa-js import Exa from 'exa-js';
+const exa = new Exa('YOUR_EXA_API_KEY');
+
+
+const results = await exa.searchAndContents('Latest research in LLMs',
+{
+type: 'auto',
+category: 'research paper', numResults: 10,
+contents: {
+text: true, summary: {
+query: 'Main developments'
+},
+subpages: 1, subpageTarget: 'sources', extras: {
+links: 1,
+imageLinks: 1
+}
+}
+});
+
+
+console.log(results);
+- label: Advanced search with filters lang: php
+source: ''
+- label: Advanced search with filters lang: go
+source: ''
+- label: Advanced search with filters lang: java
+       source: '' response:
+'200':
+application/json: schemaArray:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+request
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+for LLMs.
+- 
+type: object properties:
+requestId: allOf:
+- type: string
+description: Unique identifier for the request example: b5947044c4b78efa9552a7c89b306d95
+resolvedSearchType: allOf:
+- type: string enum:
+- neural
+- keyword
+description: The search type that was actually used for this
+
+       example: neural results:
+allOf:
+- type: array description: >-
+A list of search results containing title, URL, published date, author, and score.
+items:
+          $ref: '#/components/schemas/ResultWithContent' searchType:
+allOf:
+- type: string enum:
+- neural
+  - keyword description: >-
+For auto searches, indicates which search type was selected.
+       example: auto context:
+allOf:
+- type: string
+description: A formatted string of the search results ready
+
+costDollars: allOf:
+- $ref: '#/components/schemas/CostDollars'
+
+examples: example:
+value:
+requestId: b5947044c4b78efa9552a7c89b306d95 resolvedSearchType: neural
+results:
+- title: A Comprehensive Overview of Large Language Models url: https://arxiv.org/pdf/2307.06435.pdf publishedDate: '2023-11-16T01:36:32.547Z'
+author: >-
+Humza Naveed, University of Engineering and Technology (UET), Lahore, Pakistan
+score: 0.4600165784358978
+id: https://arxiv.org/abs/2307.06435
+image: https://arxiv.org/pdf/2307.06435.pdf/page_1.png favicon: https://arxiv.org/favicon.ico
+text: >-
+Abstract Large Language Models (LLMs) have recently demonstrated remarkable capabilities...
+highlights:
+  - Such requirements have limited their adoption... highlightScores:
+
+- 0.4600165784358978
+summary: >-
+This overview paper on Large Language Models (LLMs) highlights key developments...
+subpages:
+- id: https://arxiv.org/abs/2303.17580
+url: https://arxiv.org/pdf/2303.17580.pdf title: >-
+HuggingGPT: Solving AI Tasks with ChatGPT and its Friends in Hugging Face
+author: >-
+Yongliang Shen, Microsoft Research Asia, Kaitao Song, Microsoft Research Asia, Xu Tan, Microsoft Research Asia, Dongsheng Li, Microsoft Research Asia, Weiming Lu, Microsoft Research Asia, Yueting Zhuang, Microsoft Research Asia, yzhuang@zju.edu.cn, Zhejiang University, Microsoft Research Asia, Microsoft Research, Microsoft Research Asia
+publishedDate: '2023-11-16T01:36:20.486Z' text: >-
+HuggingGPT: Solving AI Tasks with ChatGPT and its Friends in Hugging Face Date Published: 2023-05-25 Authors: Yongliang Shen, Microsoft Research Asia Kaitao Song, Microsoft Research Asia Xu Tan, Microsoft Research Asia Dongsheng Li, Microsoft Research Asia Weiming Lu, Microsoft Research Asia Yueting Zhuang, Microsoft Research Asia, yzhuang@zju.edu.cn Zhejiang University, Microsoft Research Asia Microsoft Research, Microsoft Research Asia Abstract Solving complicated AI tasks with different domains and modalities is a key step toward artificial general intelligence. While there are abundant AI models available for different domains and modalities, they cannot handle complicated AI tasks.
+Considering large language models (LLMs) have exhibited exceptional ability in language understanding, generation, interaction, and reasoning, we advocate that LLMs could act as a controller to manage existing AI models to solve complicated AI tasks and language could be a generic interface to empower t
+summary: >-
+HuggingGPT is a framework using ChatGPT as a central controller to orchestrate various AI models from Hugging Face to solve complex tasks. ChatGPT plans the task, selects appropriate models based on their descriptions, executes subtasks, and summarizes the results. This approach addresses limitations of LLMs by allowing them to handle multimodal data (vision, speech) and coordinate multiple models for complex tasks, paving the way for more advanced AI systems.
+highlights:
+- >-
+2) Recently, some researchers started to investigate the integration of using tools or models in LLMs .
+highlightScores:
+- 0.32679107785224915
+extras: links: []
+searchType: auto context: <string> costDollars:
+total: 0.005 breakDown:
+- search: 0.005
+contents: 0
+
+breakdown: keywordSearch: 0
+neuralSearch: 0.005
+contentText: 0
+contentHighlight: 0
+       contentSummary: 0 perRequestPrices:
+neuralSearch_1_25_results: 0.005
+neuralSearch_26_100_results: 0.025
+neuralSearch_100_plus_results: 1
+keywordSearch_1_100_results: 0.0025
+  keywordSearch_100_plus_results: 3 perPagePrices:
+contentText: 0.001
+contentHighlight: 0.001
+            contentSummary: 0.001 description: OK
+deprecated: false type: path
+components: schemas:
+ContentsRequest: type: object properties:
+text:
+oneOf:
+- type: boolean
+title: Simple text retrieval description: >-
+If true, returns full page text with default settings. If false, disables text return.
+- type: object
+title: Advanced text options description: >-
+Advanced options for controlling text extraction. Use this when you need to limit text length or include HTML structure.
+properties: maxCharacters:
+type: integer description: >-
+Maximum character limit for the full page text. Useful for controlling response size and API costs.
+  example: 1000 includeHtmlTags:
+type: boolean default: false description: >-
+Include HTML tags in the response, which can help LLMs understand text structure and formatting.
+            example: false highlights:
+type: object
+description: Text snippets the LLM identifies as most relevant from
+
+each page.
+
+
+properties: numSentences:
+type: integer default: 5
+description: The number of sentences to return for each snippet. example: 1
+highlightsPerUrl: type: integer default: 1
+description: The number of snippets to return for each result.
+
+
+
+
+
+highlights.
+  
+example: 1 query:
+type: string
+description: Custom query to direct the LLM's selection of
+
+example: Key advancements
+
+summary:
+type: object
+description: Summary of the webpage properties:
+query:
+type: string
+description: Custom query for the LLM-generated summary. example: Main developments
+schema:
+type: object description: >
+JSON schema for structured output from summary.
+
+See https://json-schema.org/overview/what-is-jsonschema for JSON Schema documentation.
+example:
+$schema: http://json-schema.org/draft-07/schema# title: Title
+type: object properties:
+Property 1: type: string
+  description: Description Property 2:
+type: string enum:
+- option 1
+- option 2
+  - option 3 description: Description
+required:
+- Property 1
+livecrawl: type: string enum:
+- never
+- fallback
+- always
+  - preferred description: >
+Options for livecrawling pages.
+
+'never': Disable livecrawling (default for neural search).
+
+'fallback': Livecrawl when cache is empty (default for keyword search).
+
+'always': Always livecrawl.
+
+'preferred': Always try to livecrawl, but fall back to cache if crawling fails.
+  example: always livecrawlTimeout:
+type: integer default: 10000
+description: The timeout for livecrawling in milliseconds. example: 1000
+subpages:
+
+type: integer default: 0 description: >-
+The number of subpages to crawl. The actual number crawled may be limited by system constraints.
+  example: 1 subpageTarget:
+oneOf:
+- type: string
+- type: array items:
+       type: string description: >-
+Keyword to find specific subpages of search results. Can be a single string or an array of strings, comma delimited.
+  example: sources extras:
+type: object
+description: Extra parameters to pass. properties:
+links:
+type: integer default: 0
+description: Number of URLs to return from each webpage. example: 1
+imageLinks: type: integer default: 0
+description: Number of images to return for each result. example: 1
+context: oneOf:
+- type: boolean
+description: Formats the search resutls into a context string ready
+
+for LLMs.
+
+
+
+for LLMs.
+
+
+
+
+
+Result:
+
+
+example: true
+- type: object
+description: Formats the search resutls into a context string ready
+
+properties: maxCharacters:
+type: integer
+description: Maximum character limit. example: 10000
+
+type: object properties:
+title:
+type: string
+description: The title of the search result.
+  example: A Comprehensive Overview of Large Language Models url:
+type: string format: uri
+description: The URL of the search result. example: https://arxiv.org/pdf/2307.06435.pdf
+publishedDate: type: string nullable: true description: >-
+An estimate of the creation date, from parsing HTML content. Format is YYYY-MM-DD.
+example: '2023-11-16T01:36:32.547Z'
+author:
+
+type: string nullable: true
+description: If available, the author of the content. example: >-
+Humza Naveed, University of Engineering and Technology (UET),
+     Lahore, Pakistan score:
+type: number nullable: true description: >-
+A number from 0 to 1 representing similarity between the query/url and the result.
+example: 0.4600165784358978
+id:
+type: string
+description: The temporary ID for the document. Useful for /contents
+endpoint.
+example: https://arxiv.org/abs/2307.06435
+image:
+type: string format: uri
+description: The URL of an image associated with the search result, if
+available.
+example: https://arxiv.org/pdf/2307.06435.pdf/page_1.png
+favicon:
+type: string format: uri
+description: The URL of the favicon for the search result's domain. example: https://arxiv.org/favicon.ico
+ResultWithContent: allOf:
+- $ref: '#/components/schemas/Result'
+- type: object properties:
+text:
+type: string
+description: The full content text of the search result. example: >-
+Abstract Large Language Models (LLMs) have recently demonstrated remarkable capabilities...
+highlights: type: array items:
+type: string
+description: Array of highlights extracted from the search result
+
+content.
+
+
+example:
+     - Such requirements have limited their adoption... highlightScores:
+type: array items:
+type: number format: float
+description: Array of cosine similarity scores for each highlighted example:
+- 0.4600165784358978
+summary:
+type: string
+description: Summary of the webpage example: >-
+This overview paper on Large Language Models (LLMs) highlights key developments...
+subpages: type: array
+
+items:
+  $ref: '#/components/schemas/ResultWithContent' description: Array of subpages for the search result. example:
+- id: https://arxiv.org/abs/2303.17580
+url: https://arxiv.org/pdf/2303.17580.pdf title: >-
+HuggingGPT: Solving AI Tasks with ChatGPT and its Friends in Hugging Face
+author: >-
+Yongliang Shen, Microsoft Research Asia, Kaitao Song, Microsoft Research Asia, Xu Tan, Microsoft Research Asia, Dongsheng Li, Microsoft Research Asia, Weiming Lu, Microsoft Research Asia, Yueting Zhuang, Microsoft Research Asia, yzhuang@zju.edu.cn, Zhejiang University, Microsoft Research Asia, Microsoft Research, Microsoft Research Asia
+publishedDate: '2023-11-16T01:36:20.486Z' text: >-
+HuggingGPT: Solving AI Tasks with ChatGPT and its Friends in Hugging Face Date Published: 2023-05-25 Authors: Yongliang Shen, Microsoft Research Asia Kaitao Song, Microsoft Research Asia Xu Tan, Microsoft Research Asia Dongsheng Li, Microsoft Research Asia Weiming Lu, Microsoft Research Asia Yueting Zhuang, Microsoft Research Asia, yzhuang@zju.edu.cn Zhejiang University, Microsoft Research Asia Microsoft Research, Microsoft Research Asia Abstract Solving complicated AI tasks with different domains and modalities is a key step toward artificial general intelligence. While there are abundant AI models available for different domains and modalities, they cannot handle complicated AI tasks.
+Considering large language models (LLMs) have exhibited exceptional ability in language understanding, generation, interaction, and reasoning, we advocate that LLMs could act as a controller to manage existing AI models to solve complicated AI tasks and language could be a generic interface to empower t
+summary: >-
+HuggingGPT is a framework using ChatGPT as a central controller to orchestrate various AI models from Hugging Face to solve complex tasks. ChatGPT plans the task, selects appropriate models based on their descriptions, executes subtasks, and summarizes the results. This approach addresses limitations of LLMs by allowing them to handle multimodal data (vision, speech) and coordinate multiple models for complex tasks, paving the way for more advanced AI systems.
+highlights:
+- >-
+2) Recently, some researchers started to investigate the integration of using tools or models in LLMs .
+highlightScores:
+- 0.32679107785224915
+extras:
+type: object
+description: Results from extras. properties:
+links:
+type: array items:
+type: string
+description: Array of links from the search result. example: []
+CostDollars: type: object
+
+properties: total:
+type: number format: float
+description: Total dollar cost for your request example: 0.005
+breakDown: type: array
+description: Breakdown of costs by operation type items:
+type: object properties:
+search:
+type: number format: float
+description: Cost of your search operations example: 0.005
+contents: type: number format: float
+description: Cost of your content operations example: 0
+breakdown: type: object properties:
+keywordSearch: type: number format: float
+description: Cost of your keyword search operations example: 0
+neuralSearch: type: number format: float
+description: Cost of your neural search operations example: 0.005
+contentText: type: number format: float
+description: Cost of your text content retrieval example: 0
+contentHighlight: type: number format: float
+description: Cost of your highlight generation example: 0
+contentSummary: type: number format: float
+description: Cost of your summary generation example: 0
+perRequestPrices: type: object
+description: Standard price per request for different operations properties:
+neuralSearch_1_25_results: type: number
+format: float
+description: Standard price for neural search with 1-25 results example: 0.005
+neuralSearch_26_100_results: type: number
+format: float
+description: Standard price for neural search with 26-100 results example: 0.025
+
+neuralSearch_100_plus_results: type: number
+format: float
+description: Standard price for neural search with 100+ results example: 1
+keywordSearch_1_100_results: type: number
+format: float
+description: Standard price for keyword search with 1-100 results example: 0.0025
+keywordSearch_100_plus_results: type: number
+format: float
+description: Standard price for keyword search with 100+ results example: 3
+perPagePrices: type: object
+description: Standard price per page for different content operations properties:
+contentText: type: number format: float
+description: Standard price per page for text content example: 0.001
+contentHighlight: type: number format: float
+description: Standard price per page for highlights example: 0.001
+contentSummary: type: number format: float
+description: Standard price per page for summaries example: 0.001
+
+````
+
+# OpenAI GPT OSS
+
+> This model excels at efficient reasoning across science, math, and coding applications. It's ideal for real-time coding assistance, processing large documents for Q&A and summarization, agentic research workflows, and regulated on-premises workloads.
+
+export const ModelInfo = ({modelName, description, contextLength = {}, speed, pricing = {}, rateLimits = [], endpoints = [], features = [], inputOutput = {}, knownLimitations = []}) => {
+const StatCard = ({icon, iconType = "solid", title, children, className}) =>
+<div className={`bg-white dark:bg-zinc-950 border border-zinc-200 dark:border- zinc-800 rounded-xl p-6 ${className || ""}`}>
+<div className="flex items-center gap-3 mb-4">
+          <div className="w-8 h-8 bg-orange-600/20 rounded-lg flex items-center justify-center">
+<Icon icon={icon} iconType={iconType} size={18} color="#fb923c" />
+</div>
+<h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
+{title}</h3>
+</div>
+{children}
+</div>;
+  const InfoRow = ({label, value, highlight}) => <div className="flex justify- between items-center py-2 border-b border-zinc-200 dark:border-zinc-800 last:border-b-0">
+<span className="text-zinc-700 dark:text-zinc-400 text-sm">{label}</span>
+       <span className={`text-sm font-medium ${highlight ? 'text-orange-600 dark:text-orange-400' : 'text-zinc-900 dark:text-white'}`}>
+{value}
+</span>
+</div>;
+const RateLimitsTable = ({rateLimits}) => {
+if (!rateLimits || rateLimits.length === 0) return null; return <div className="overflow-x-auto">
+<table className="w-full text-sm">
+<thead>
+<tr className="border-b border-zinc-200 dark:border-zinc-800">
+                 <th className="text-left py-3 px-2 text-zinc-500 dark:text-zinc-400 font-medium">Tier</th>
+                 <th className="text-left py-3 px-2 text-zinc-500 dark:text-zinc-400 font-medium">Requests/min</th>
+                 <th className="text-left py-3 px-2 text-zinc-500 dark:text-zinc-400 font-medium">Input Tokens/min</th>
+                 <th className="text-left py-3 px-2 text-zinc-500 dark:text-zinc-400 font-medium">Output Tokens/min</th>
+                 <th className="text-left py-3 px-2 text-zinc-500 dark:text-zinc-400 font-medium">Daily Tokens</th>
+</tr>
+</thead>
+<tbody>
+              {rateLimits.map((limit, index) => <tr key={index} className="border-b border-zinc-200/50 dark:border-zinc-800/50 last:border-b-0">
+                   <td className="py-3 px-2 text-zinc-900 dark:text-white font- medium">{limit.tier}</td>
+<td className="py-3 px-2 text-zinc-900 dark:text-white">
+{limit.requestsPerMin}</td>
+<td className="py-3 px-2 text-zinc-900 dark:text-white">
+{limit.inputTokensPerMin}</td>
+<td className="py-3 px-2 text-zinc-900 dark:text-white">
+{limit.outputTokensPerMin}</td>
+<td className="py-3 px-2 text-zinc-900 dark:text-white">
+{limit.dailyTokens}</td>
+
+</tr>)}
+</tbody>
+</table>
+</div>;
+};
+const PricingCards = ({pricing}) => {
+if (!pricing.inputPrice || !pricing.outputPrice) return null; return <div className="space-y-4">
+<div className="flex">
+<div className="flex-1 text-center">
+              <div className="text-zinc-700 dark:text-zinc-400 text-sm mb- 2">Input</div>
+<div className="text-zinc-900 dark:text-white text-2xl font-bold">
+{pricing.inputPrice}</div>
+</div>
+<div className="w-px bg-zinc-200 dark:bg-zinc-800 mx-6"></div>
+<div className="flex-1 text-center">
+              <div className="text-zinc-700 dark:text-zinc-400 text-sm mb- 2">Output</div>
+<div className="text-zinc-900 dark:text-white text-2xl font-bold">
+{pricing.outputPrice}</div>
+</div>
+</div>
+<div className="pt-4">
+<p className="text-sm text-zinc-600 dark:text-zinc-400">
+              Exploration pricing shown above is per million tokens. For volume discounts and enterprise features, see our{' '}
+              <a href="https://www.cerebras.ai/pricing" className="text-black font- semibold underline decoration-orange-500 underline-offset-4 decoration-1 hover:decoration-2">
+pricing page
+</a>
+.
+</p>
+</div>
+</div>;
+};
+const splitFeatures = features => {
+if (!features || features.length <= 5) { return {
+singleColumn: features, leftColumn: null, rightColumn: null
+};
+}
+const midPoint = Math.ceil(features.length / 2); return {
+singleColumn: null,
+leftColumn: features.slice(0, midPoint), rightColumn: features.slice(midPoint)
+};
+};
+return <div className="space-y-6 not-prose">
+<div className="mb-8">
+<h1 className="text-3xl font-bold text-zinc-900 dark:text-white mb-3">
+{modelName}</h1>
+<p className="text-zinc-600 dark:text-zinc-400 text-lg leading-relaxed">
+{description}</p>
+</div>
+
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<StatCard icon="ruler-horizontal" title="Context Length">
+<InfoRow label="Free Tier" value={contextLength.freeTier || 'N/A'} />
+<InfoRow label="Paid Tiers" value={contextLength.paidTiers || 'N/A'}
+
+highlight={true} />
+</StatCard>
+
+<StatCard icon="bolt" title="Speed">
+<div className="text-center">
+<div className="text-3xl font-bold text-orange-400 mb-1">
+{speed?.value || 'N/A'}
+</div>
+<div className="text-black text-sm">
+{speed?.unit || 'tokens/sec'}
+</div>
+</div>
+</StatCard>
+
+<StatCard icon="repeat" title="Input / Output">
+            <InfoRow label="Input Formats " value={inputOutput.inputFormats ? inputOutput.inputFormats.join(', ') : 'JSON, plain text'} />
+            <InfoRow label="Output Formats" value={inputOutput.outputFormats ? inputOutput.outputFormats.join(', ') : 'JSON, plain text'} />
+</StatCard>
+</div>
+
+     {pricing.inputPrice && pricing.outputPrice && <StatCard icon="dollar-sign" title="Pricing" className="col-span-full">
+<PricingCards pricing={pricing} />
+</StatCard>}
+
+       {knownLimitations && knownLimitations.length > 0 && <StatCard icon="note" title="Model Notes">
+<div className="space-y-2">
+              {knownLimitations.map((limitation, index) => <div key={index} className="flex items-start gap-2 py-2">
+<div className="w-2 h-2 bg-amber-400 rounded-full flex-shrink-0
+mt-2"></div>
+<div className="text-zinc-900 dark:text-white text-sm leading-
+relaxed prose-sm max-w-none">
+{typeof limitation === 'string' ? limitation : limitation}
+</div>
+</div>)}
+</div>
+</StatCard>}
+
+       {rateLimits && rateLimits.length > 0 && <StatCard icon="clock" title="Rate Limits" className="col-span-full">
+<RateLimitsTable rateLimits={rateLimits} />
+</StatCard>}
+
+<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {endpoints && endpoints.length > 0 && <StatCard icon="link" title="Endpoints">
+<div className="space-y-2">
+                 {endpoints.map((endpoint, index) => <div key={index} className="flex items-center gap-2 py-2">
+<div className="w-2 h-2 bg-orange-400 rounded-full"></div>
+                     <code className="text-sm bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded text-orange-600 dark:text-orange-300">
+{endpoint}
+</code>
+</div>)}
+</div>
+</StatCard>}
+
+          {features && features.length > 0 && <StatCard icon="sparkles" title="Features">
+
+<div className="space-y-2">
+                 {features.map((feature, index) => <div key={index} className="flex items-center gap-2 py-2">
+<div className="w-2 h-2 bg-green-400 rounded-full"></div>
+<span className="text-zinc-900 dark:text-white text-sm">
+{feature}</span>
+</div>)}
+</div>
+</StatCard>}
+</div>
+
+       <div className="bg-gradient-to-r from-orange-600/10 to-red-500/10 border border-orange-600/20 rounded-xl p-6">
+<div className="flex items-center gap-3 mb-3">
+            <div className="w-8 h-8 bg-orange-600/20 rounded-lg flex items-center justify-center">
+<Icon icon="rocket" size={18} color="#fb923c" />
+</div>
+            <h3 className="text-lg font-semibold text-zinc-900 dark:text- white">Need Higher Limits?</h3>
+</div>
+<p className="text-zinc-700 dark:text-zinc-300 mb-4">
+            Reach out for custom pricing with our Enterprise tier for higher rate limits and dedicated support.
+</p>
+          <a href="https://cerebras.ai/contact-us" className="inline-flex items- center gap-2 bg-orange-600 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors font-medium mt-4">
+Contact Sales
+<Icon icon="arrow-right" color="white" size={16} />
+</a>
+</div>
+</div>;
+};
+
+<ModelInfo contextLength={{ freeTier: "64k tokens", paidTiers: "131k tokens"
+}}
+speed={{
+value: "~3000", unit: "tokens/sec"
+}}
+rateLimits={[
+{
+tier: "Free", requestsPerMin: "30", inputTokensPerMin: "64k",
+outputTokensPerMin: "8k/request", dailyTokens: "1M"
+}
+]}
+pricing={{
+inputPrice: "$0.25 / M tokens", outputPrice: "$0.69 / M tokens"
+}}
+endpoints={[
+"Chat Completions", "Completions"
+]}
+features={[ "Reasoning", "Streaming",
+
+"Structured Outputs", "Tool Calling"
+]}
+inputOutput={{
+inputFormats: ["JSON", "plain text"], outputFormats: ["plain text", "structured"]
+}}
+knownLimitations={[
+<span>
+Model ID: <code>gpt-oss-120b</code> <br />
+</span>,
+<span>
+The following features are not yet supported:<br /><br />
+- Tool calling with <code>strict: true</code> (constrained decoding)<br /><br />
+- Response format with <code>json_object</code><br /><br />
+- Response format with <code>json_schema</code> when using <code>strict: true</code><br /><br />
+- <code>tool_choice: none</code><br /><br />
+- <code>parallel_tool_calls: false</code> <br /><br />
+- Logprobs with response format or tool usage (available for all other models)
+</span>,
+<span>
+When <code>min_tokens</code> is set, the model may generate EOS (End of Sequence) tokens which may cause parser failures. <b>Use at your own risk.</b>
+</span>
+]}
+/>
+
+# Create a task
+
+> Create an asynchronous research task that explores the web, gathers sources, synthesizes findings, and returns results with citations. Can be used to generate:
+1. Structured JSON matching an `output.schema` you provide.
+2. Structured data matching a schema generated by an LLM when
+`output.inferSchema` is provided.
+3. A detailed markdown report when no schema is provided.
+
+The API responds immediately with a task `id` for polling completion status. For more details, see [Exa Research](/reference/exa-research).
+
+Alternatively, you can use the OpenAI compatible [chat completions interface] (/reference/chat-completions#research).
+
+
+## OpenAPI
+
+````yaml post /research/v0/tasks paths:
+path: /research/v0/tasks method: post
+servers:
+  - url: https://api.exa.ai request:
+security:
+- title: apikey parameters:
+query: {} header:
+x-api-key: type: apiKey
+description: >-
+API key can be provided either via x-api-key header or Authorization header with Bearer scheme
+       cookie: {} parameters:
+path: {}
+query: {}
+header: {}
+  cookie: {} body:
+application/json: schemaArray:
+- type: object properties:
+instructions: allOf:
+- type: string maxLength: 4096
+description: Instructions for what the research task should
+
+accomplish
+
+
+model:
+allOf:
+- type: string enum:
+- exa-research
+  - exa-research-pro default: exa-research
+output: allOf:
+- type: object
+
+properties: schema:
+description: >-
+A JsonSchema specification of the desired output. See https://json-schema.org/draft-07.
+inferSchema: type: boolean description: >-
+When set to true and no output schema is provided, an LLM will generate an output schema.
+required: true requiredProperties:
+  - instructions example:
+instructions: What species of ant are similar to honeypot ants? model: exa-research
+output: schema:
+type: object properties:
+answer:
+type: string
+examples: example:
+value:
+instructions: What species of ant are similar to honeypot ants? model: exa-research
+output: schema:
+type: object properties:
+answer:
+type: string
+codeSamples:
+- label: Advanced search with filters lang: python
+source: >
+# pip install exa-py import os
+from exa_py import Exa
+exa = Exa(os.environ["EXA_API_KEY"]) # Create a research task
+
+instructions = "Summarize the history of San Francisco highlighting one or two major events for each decade from 1850 to 1950"
+
+schema = {
+"type": "object",
+"required": ["timeline"], "properties": {
+"timeline": {
+"type": "array", "items": {
+"type": "object",
+"required": ["decade", "notableEvents"], "properties": {
+"decade": {"type": "string"},
+"notableEvents": {"type": "string"},
+
+},
+},
+},
+},
+"additionalProperties": False,
+}
+
+
+task = exa.research.create_task( model="exa_research", instructions=instructions, output_schema=schema,
+)
+
+# Poll until completion
+result = exa.research.poll_task(task.id) print(result)
+- label: Advanced search with filters lang: javascript
+source: |
+// npm install exa-js
+import Exa, { ResearchModel } from "exa-js"; const exa = new Exa(process.env.EXA_API_KEY);
+async function simpleResearchExample() {
+// Create a research task
+const task = await exa.research.createTask({ model: ResearchModel.exa_research,
+instructions: "Summarize the history of San Francisco in 3
+
+sentences.",
+
+
+output: { schema: {
+type: "object", required: ["summary"], properties: {
+summary: { type: "string" },
+
+},
+additionalProperties: false,
+},
+},
+});
+
+// Poll until completion
+const result = await exa.research.pollTask(task.id); console.log("Research result:", result);
+}
+
+          simpleResearchExample().catch(console.error); response:
+'201':
+application/json: schemaArray:
+- type: object properties:
+id:
+allOf:
+- type: string
+description: The unique identifier for the research task example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+examples: example:
+
+value:
+       id: a1b2c3d4-e5f6-7890-abcd-ef1234567890 description: Research task created
+deprecated: false type: path
+components: schemas: {}
+
+````
+
+# Streaming Responses
+
+> Learn how to enable streaming responses in the Cerebras API.
+
+<Tip>**To get started with a free API key, [click here] (https://cloud.cerebras.ai?utm_source=inferencedocs).**</Tip>
+
+The Cerebras API supports streaming responses, allowing messages to be sent back in chunks and displayed incrementally as they are generated. To enable this feature, set the `stream` parameter to `True` within the
+`chat.completions.create` method. This will result in the API returning an iterable containing the chunks of the message.
+
+Similarly, the same can be done in TypeScript by setting the `stream` property to
+`true` within the `chat.completions.create` method.
+
+<Steps>
+<Step title="Initial Setup">
+Begin by importing the Cerebras SDK and setting up the client.
+
+<CodeGroup>
+```python Python import os
+from cerebras.cloud.sdk import Cerebras
+
+client = Cerebras(
+# This is the default and can be omitted api_key=os.environ.get("CEREBRAS_API_KEY"),
+)
+```
+
+```javascript Node.js
+import Cerebras from 'cerebras_cloud_sdk';
+
+const client = new Cerebras({
+          apiKey: process.env['CEREBRAS_API_KEY'], // This is the default and can be omitted
+});
+```
+</CodeGroup>
+</Step>
+
+<Step title="Streaming Responses">
+     Set the `stream` parameter to `True` within the `chat.completions.create` method to enable streaming responses.
+
+<CodeGroup>
+```python Python
+stream = client.chat.completions.create( messages=[
+{
+"role": "user",
+"content": "Why is fast inference important?",
+}
+],
+model="llama-4-17B-omni-16E", stream=True,
+)
+
+for chunk in stream: print(chunk.choices[0].delta.content or "", end="")
+```
+
+```javascript Node.js
+import Cerebras from 'cerebras_cloud_sdk';
+
+const client = new Cerebras({
+          apiKey: process.env['CEREBRAS_API_KEY'], // This is the default and can be omitted
+});
+
+
+
+
+
+}],
+
+async function main() {
+const stream = await client.chat.completions.create({
+messages: [{ role: 'user', content: 'Why is fast inference important?'
+
+model: 'llama-4-17B-omni-16E', stream: true,
+});
+for await (const chunk of stream) { process.stdout.write(chunk.choices[0]?.delta?.content || '');
+
+}
+}
+
+main();
+```
+</CodeGroup>
+</Step>
+</Steps>
+
+
+
+
+Long context
+Many Gemini models come with large context windows of 1 million or more tokens. Historically, large language models (LLMs) were signiLcantly limited by the amount of text (or tokens) that could be passed to the model at one time. The Gemini long context window unlocks many new use cases and developer paradigms.
+The code you already use for cases like text generation (/gemini-api/docs/text-generation) or multimodal inputs (/gemini-api/docs/vision) will work without any changes with long context.
+This document gives you an overview of what you can achieve using models with context windows of 1M and more tokens. The page gives a brief overview of a context window, and explores how developers should think about long context, various real world use cases for long context, and ways to optimize the usage of long context.
+For the context window sizes of speciLc models, see the Models (/gemini-api/docs/models)
+page.
+
+
+What is a context window?
+
+The basic way you use the Gemini models is by passing information (context) to the model, which will subsequently generate a response. An analogy for the context window is short term memory. There is a limited amount of information that can be stored in someone's short term memory, and the same is true for generative models.
+You can read more about how models work under the hood in our generative models guide
+(/gemini-api/docs/prompting-strategies#under-the-hood).
+
+
+Ge!ing started with long context
+
+Earlier versions of generative models were only able to process 8,000 tokens at a time. Newer models pushed this further by accepting 32,000 or even 128,000 tokens. Gemini is the Lrst model capable of accepting 1 million tokens.
+In practice, 1 million tokens would look like:
+
+50,000 lines of code (with the standard 80 characters per line) All the text messages you have sent in the last 5 years
+8 average length English novels
+
+Transcripts of over 200 average length podcast episodes
+
+The more limited context windows common in many other models often require strategies like arbitrarily dropping old messages, summarizing content, using RAG with vector databases, or Lltering prompts to save tokens.
+While these techniques remain valuable in speciLc scenarios, Gemini's extensive context window invites a more direct approach: providing all relevant information upfront. Because Gemini models were purpose-built with massive context capabilities, they demonstrate powerful in-context learning. For example, using only in-context instructional materials (a 500-page reference grammar, a dictionary, and ˜400 parallel sentences), Gemini learned to translate (https://storage.googleapis.com/deepmind-media/gemini/gemini_v1_5_report.pdf) from English to Kalamang-a Papuan language with fewer than 200 speakers-with quality similar to a human learner using the same materials. This illustrates the paradigm shift enabled by Gemini's long context, empowering new possibilities through robust in-context learning.
+
+
+Long context use cases
+
+While the standard use case for most generative models is still text input, the Gemini model family enables a new paradigm of multimodal use cases. These models can natively understand text, video, audio, and images. They are accompanied by the Gemini API that takes in multimodal Lle types (/gemini-api/docs/prompting_with_media) for convenience.
+
+Long form text
+Text has proved to be the layer of intelligence underpinning much of the momentum around LLMs. As mentioned earlier, much of the practical limitation of LLMs was because of not
+
+having a large enough context window to do certain tasks. This led to the rapid adoption of retrieval augmented generation (RAG) and other techniques which dynamically provide the model with relevant contextual information. Now, with larger and larger context windows, there are new techniques becoming available which unlock new use cases.
+Some emerging and standard use cases for text based long context include:
+
+Summarizing large corpuses of text
+
+Previous summarization options with smaller context models would require a sliding window or another technique to keep state of previous sections as new tokens are passed to the model
+Question and answering
+
+Historically this was only possible with RAG given the limited amount of context and models' factual recall being low
+Agentic workcows
+
+Text is the underpinning of how agents keep state of what they have done and what they need to do; not having enough information about the world and the agent's goal is a limitation on the reliability of agents
+
+Many-shot in-context learning (https://arxiv.org/pdf/2404.11018) is one of the most unique capabilities unlocked by long context models. Research has shown that taking the common "single shot" or "multi-shot" example paradigm, where the model is presented with one or a few examples of a task, and scaling that up to hundreds, thousands, or even hundreds of thousands of examples, can lead to novel model capabilities. This many-shot approach has also been shown to perform similarly to models which were Lne-tuned for a speciLc task.
+For use cases where a Gemini model's performance is not yet sufcient for a production rollout, you can try the many-shot approach. As you might explore later in the long context optimization section, context caching makes this type of high input token workload much more economically feasible and even lower latency in some cases.
+
+Long form video
+Video content's utility has long been constrained by the lack of accessibility of the medium itself. It was hard to skim the content, transcripts often failed to capture the nuance of a video, and most tools don't process image, text, and audio together. With Gemini, the long- context text capabilities translate to the ability to reason and answer questions about
+
+multimodal inputs with sustained performance.
+
+Some emerging and standard use cases for video long context include:
+
+Video question and answering
+
+Video memory, as shown with Google's Project Astra
+(https://deepmind.google/technologies/gemini/project-astra/)
+
+Video captioning
+
+Video recommendation systems, by enriching existing metadata with new multimodal understanding
+Video customization, by looking at a corpus of data and associated video metadata and then removing parts of videos that are not relevant to the viewer
+Video content moderation Real-time video processing
+When working with videos, it is important to consider how the videos are processed into tokens (/gemini-api/docs/tokens#media-token), which affects billing and usage limits. You can learn more about prompting with video Lles in the Prompting guide
+(/gemini-api/docs/prompting_with_media?lang=python#prompting-with-videos).
+
+Long form audio
+The Gemini models were the Lrst natively multimodal large language models that could understand audio. Historically, the typical developer workcow would involve stringing together multiple domain speciLc models, like a speech-to-text model and a text-to-text model, in order to process audio. This led to additional latency required by performing multiple round-trip requests and decreased performance usually attributed to disconnected architectures of the multiple model setup.
+Some emerging and standard use cases for audio context include:
+
+Real-time transcription and translation Podcast / video question and answering Meeting transcription and summarization Voice assistants
+
+You can learn more about prompting with audio Lles in the Prompting guide
+(/gemini-api/docs/prompting_with_media?lang=python#prompting-with-videos).
+
+
+Long context optimizations
+
+The primary optimization when working with long context and the Gemini models is to use context caching (/gemini-api/docs/caching). Beyond the previous impossibility of processing lots of tokens in a single request, the other main constraint was the cost. If you have a "chat with your data" app where a user uploads 10 PDFs, a video, and some work documents, you would historically have to work with a more complex retrieval augmented generation (RAG) tool / framework in order to process these requests and pay a signiLcant amount for tokens moved into the context window. Now, you can cache the Lles the user uploads and pay to store them on a per hour basis. The input / output cost per request with Gemini Flash for example is ~4x less than the standard input / output cost, so if the user chats with their data enough, it becomes a huge cost saving for you as the developer.
+
+
+Long context limitations
+
+In various sections of this guide, we talked about how Gemini models achieve high performance across various needle-in-a-haystack retrieval evals. These tests consider the most basic setup, where you have a single needle you are looking for. In cases where you might have multiple "needles" or speciLc pieces of information you are looking for, the model does not perform with the same accuracy. Performance can vary to a wide degree depending on the context. This is important to consider as there is an inherent tradeoff between getting the right information retrieved and cost. You can get ~99% on a single query, but you have to pay the input token cost every time you send that query. So for 100 pieces of information to be retrieved, if you needed 99% performance, you would likely need to send 100 requests.
+This is a good example of where context caching can signiLcantly reduce the cost associated with using Gemini models while keeping the performance high.
+
+
+FAQs
+
+Where is the best place to put my query in the context window?
+
+In most cases, especially if the total context is long, the model's performance will be better if you put your query / question at the end of the prompt (after all the other context).
+
+Do I lose model performance when I add more tokens to a query?
+Generally, if you don't need tokens to be passed to the model, it is best to avoid passing them. However, if you have a large chunk of tokens with some information and want to ask questions about that information, the model is highly capable of extracting that information (up to 99% accuracy in many cases).
+
+How can I lower my cost with long-context queries?
+If you have a similar set of tokens / context that you want to re-use many times, context caching (/gemini-api/docs/caching) can help reduce the costs associated with asking questions about that information.
+
+Does the context length a"ect the model latency?
+There is some Lxed amount of latency in any given request, regardless of the size, but generally longer queries will have higher latency (time to Lrst token).
+
+Except as otherwise noted, the content of this page is licensed under the Creative Commons Attribution 4.0 License (https://creativecommons.org/licenses/by/4.0/), and code samples are licensed under the Apache 2.0 License (https://www.apache.org/licenses/LICENSE-2.0). For details, see the Google Developers Site Policies (https://developers.google.com/site-policies). Java is a registered trademark of Oracle and/or its afliates.
+
+Last updated 2025-08-01 UTC.
+
+# Get contents
+
+> Get the full page contents, summaries, and metadata for a list of URLs.
+
+Returns instant results from our cache, with automatic live crawling as fallback for uncached pages.
+
+## OpenAPI
+
+````yaml post /contents paths:
+path: /contents method: post servers:
+  - url: https://api.exa.ai request:
+security:
+- title: apikey parameters:
+query: {} header:
+x-api-key: type: apiKey
+description: >-
+API key can be provided either via x-api-key header or Authorization header with Bearer scheme
+       cookie: {} parameters:
+path: {}
+query: {}
+header: {}
+  cookie: {} body:
+application/json: schemaArray:
+- type: object properties:
+urls:
+allOf:
+- type: array description: >-
+Array of URLs to crawl (backwards compatible with 'ids' parameter).
+items:
+  type: string example:
+- https://arxiv.org/pdf/2307.06435
+ids:
+allOf:
+- type: array deprecated: true description: >-
+Deprecated - use 'urls' instead. Array of document IDs obtained from searches.
+items:
+  type: string example:
+- https://arxiv.org/pdf/2307.06435
+text:
+allOf:
+- oneOf:
+- type: boolean
+title: Simple text retrieval
+
+description: >-
+If true, returns full page text with default settings. If false, disables text return.
+- type: object
+title: Advanced text options description: >-
+Advanced options for controlling text extraction. Use this when you need to limit text length or include HTML structure.
+properties: maxCharacters:
+type: integer description: >-
+Maximum character limit for the full page text. Useful for controlling response size and API costs.
+  example: 1000 includeHtmlTags:
+type: boolean default: false description: >-
+Include HTML tags in the response, which can help LLMs understand text structure and formatting.
+example: false
+
+
+
+
+
+
+
+
+
+
+
+
+snippet.
+
+
+
+
+
+result.
+
+highlights: allOf:
+- type: object description: >-
+Text snippets the LLM identifies as most relevant from each page.
+properties: numSentences:
+type: integer default: 5
+description: The number of sentences to return for each
+
+  example: 1 highlightsPerUrl:
+type: integer default: 1
+description: The number of snippets to return for each
+
+  example: 1 query:
+type: string description: >-
+Custom query to direct the LLM's selection of highlights.
+example: Key advancements
+
+summary: allOf:
+- type: object
+description: Summary of the webpage properties:
+query:
+type: string
+description: Custom query for the LLM-generated summary. example: Main developments
+schema:
+type: object description: >
+JSON schema for structured output from summary. See
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+livecrawl: allOf:
+
+https://json-schema.org/overview/what-is-jsonschema for JSON Schema documentation.
+example:
+$schema: http://json-schema.org/draft-07/schema# title: Title
+type: object properties:
+Property 1: type: string
+  description: Description Property 2:
+type: string enum:
+- option 1
+- option 2
+  - option 3 description: Description
+required:
+- Property 1
+
+- type: string enum:
+- never
+- fallback
+- always
+  - preferred description: >
+Options for livecrawling pages.
+
+'never': Disable livecrawling (default for neural search).
+
+'fallback': Livecrawl when cache is empty (default for keyword search).
+
+'always': Always livecrawl.
+
+'preferred': Always try to livecrawl, but fall back to cache if crawling fails.
+       example: always livecrawlTimeout:
+allOf:
+- type: integer default: 10000
+description: The timeout for livecrawling in milliseconds. example: 1000
+subpages: allOf:
+- type: integer default: 0 description: >-
+The number of subpages to crawl. The actual number crawled may be limited by system constraints.
+       example: 1 subpageTarget:
+allOf:
+- oneOf:
+- type: string
+- type: array items:
+       type: string description: >-
+Keyword to find specific subpages of search results. Can be a single string or an array of strings, comma
+
+  delimited. example: sources
+extras: allOf:
+- type: object
+description: Extra parameters to pass. properties:
+links:
+type: integer default: 0
+description: Number of URLs to return from each webpage. example: 1
+imageLinks: type: integer default: 0
+description: Number of images to return for each result. example: 1
+context: allOf:
+- oneOf:
+- type: boolean description: >-
+Formats the search resutls into a context string ready for LLMs.
+example: true
+- type: object description: >-
+Formats the search resutls into a context string ready for LLMs.
+properties: maxCharacters:
+type: integer
+description: Maximum character limit. example: 10000
+required: true
+refIdentifier: '#/components/schemas/ContentsRequest' requiredProperties:
+       - urls examples:
+example: value:
+urls:
+  - https://arxiv.org/pdf/2307.06435 ids:
+  - https://arxiv.org/pdf/2307.06435 text: true
+highlights: numSentences: 1
+highlightsPerUrl: 1 query: Key advancements
+summary:
+query: Main developments schema:
+$schema: http://json-schema.org/draft-07/schema# title: Title
+type: object properties:
+Property 1: type: string
+  description: Description Property 2:
+type: string enum:
+- option 1
+
+- option 2
+  - option 3 description: Description
+required:
+       - Property 1 livecrawl: always livecrawlTimeout: 1000
+subpages: 1 subpageTarget: sources extras:
+links: 1
+  imageLinks: 1 context: true
+codeSamples:
+- label: Simple contents retrieval lang: bash
+source: |
+curl -X POST 'https://api.exa.ai/contents' \
+-H 'x-api-key: YOUR-EXA-API-KEY' \
+-H 'Content-Type: application/json' \
+-d '{
+"urls": ["https://arxiv.org/abs/2307.06435"], "text": true
+}'
+- label: Simple contents retrieval lang: python
+source: |
+# pip install exa-py from exa_py import Exa
+exa = Exa('YOUR_EXA_API_KEY')
+
+results = exa.get_contents( urls=["https://arxiv.org/abs/2307.06435"], text=True
+)
+
+print(results)
+- label: Simple contents retrieval lang: javascript
+source: |
+// npm install exa-js import Exa from 'exa-js';
+const exa = new Exa('YOUR_EXA_API_KEY');
+
+const results = await exa.getContents( ["https://arxiv.org/abs/2307.06435"],
+{ text: true }
+);
+
+console.log(results);
+- label: Simple contents retrieval lang: php
+source: ''
+- label: Simple contents retrieval lang: go
+source: ''
+- label: Simple contents retrieval lang: java
+source: ''
+- label: Advanced contents retrieval lang: bash
+source: |
+curl --request POST \
+--url https://api.exa.ai/contents \
+
+--header 'x-api-key: YOUR-EXA-API-KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+"urls": ["https://arxiv.org/abs/2307.06435"], "text": {
+"maxCharacters": 1000, "includeHtmlTags": false
+},
+"highlights": { "numSentences": 3,
+"highlightsPerUrl": 2, "query": "Key findings"
+},
+"summary": {
+"query": "Main research contributions"
+},
+"subpages": 1, "subpageTarget": "references", "extras": {
+"links": 2,
+"imageLinks": 1
+}
+}'
+- label: Advanced contents retrieval lang: python
+source: |
+# pip install exa-py from exa_py import Exa
+exa = Exa('YOUR_EXA_API_KEY')
+
+results = exa.get_contents( urls=["https://arxiv.org/abs/2307.06435"], text={
+"maxCharacters": 1000, "includeHtmlTags": False
+},
+highlights={
+"numSentences": 3,
+"highlightsPerUrl": 2, "query": "Key findings"
+},
+summary={
+"query": "Main research contributions"
+},
+subpages=1, subpage_target="references", extras={
+"links": 2,
+"image_links": 1
+}
+)
+
+print(results)
+- label: Advanced contents retrieval lang: javascript
+source: |
+// npm install exa-js import Exa from 'exa-js';
+const exa = new Exa('YOUR_EXA_API_KEY');
+
+const results = await exa.getContents( ["https://arxiv.org/abs/2307.06435"],
+{
+text: {
+
+maxCharacters: 1000, includeHtmlTags: false
+},
+highlights: {
+numSentences: 3,
+highlightsPerUrl: 2, query: "Key findings"
+},
+summary: {
+query: "Main research contributions"
+},
+subpages: 1,
+subpageTarget: "references", extras: {
+links: 2,
+imageLinks: 1
+}
+}
+);
+
+          console.log(results); response:
+'200':
+application/json: schemaArray:
+- type: object properties:
+requestId: allOf:
+- type: string
+description: Unique identifier for the request example: e492118ccdedcba5088bfc4357a8a125
+results: allOf:
+- type: array items:
+$ref: '#/components/schemas/ResultWithContent'
+
+
+
+
+
+for LLMs.
+
+context: allOf:
+- type: string
+description: A formatted string of the search results ready
+
+statuses: allOf:
+- type: array
+description: Status information for each requested URL items:
+type: object properties:
+id:
+type: string
+description: The URL that was requested example: https://example.com
+status:
+type: string enum:
+- success
+- error
+description: Status of the content fetch operation example: success
+error:
+type: object nullable: true
+description: Error details, only present when status is
+
+"error"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+costDollars: allOf:
+
+
+properties: tag:
+type: string enum:
+- CRAWL_NOT_FOUND
+- CRAWL_TIMEOUT
+- CRAWL_LIVECRAWL_TIMEOUT
+- SOURCE_NOT_AVAILABLE
+- CRAWL_UNKNOWN_ERROR
+description: Specific error type example: CRAWL_NOT_FOUND
+httpStatusCode: type: integer nullable: true
+description: The corresponding HTTP status code example: 404
+
+
+examples: example:
+value:
+
+- $ref: '#/components/schemas/CostDollars'
+
+requestId: e492118ccdedcba5088bfc4357a8a125 results:
+- title: A Comprehensive Overview of Large Language Models url: https://arxiv.org/pdf/2307.06435.pdf publishedDate: '2023-11-16T01:36:32.547Z'
+author: >-
+Humza Naveed, University of Engineering and Technology (UET), Lahore, Pakistan
+score: 0.4600165784358978
+id: https://arxiv.org/abs/2307.06435
+image: https://arxiv.org/pdf/2307.06435.pdf/page_1.png favicon: https://arxiv.org/favicon.ico
+text: >-
+Abstract Large Language Models (LLMs) have recently demonstrated remarkable capabilities...
+highlights:
+  - Such requirements have limited their adoption... highlightScores:
+- 0.4600165784358978
+summary: >-
+This overview paper on Large Language Models (LLMs) highlights key developments...
+subpages:
+- id: https://arxiv.org/abs/2303.17580
+url: https://arxiv.org/pdf/2303.17580.pdf title: >-
+HuggingGPT: Solving AI Tasks with ChatGPT and its Friends in Hugging Face
+author: >-
+Yongliang Shen, Microsoft Research Asia, Kaitao Song, Microsoft Research Asia, Xu Tan, Microsoft Research Asia, Dongsheng Li, Microsoft Research Asia, Weiming Lu, Microsoft Research Asia, Yueting Zhuang, Microsoft Research Asia, yzhuang@zju.edu.cn, Zhejiang University, Microsoft Research Asia, Microsoft Research, Microsoft Research Asia
+publishedDate: '2023-11-16T01:36:20.486Z' text: >-
+HuggingGPT: Solving AI Tasks with ChatGPT and its Friends in Hugging Face Date Published: 2023-05-25 Authors: Yongliang Shen, Microsoft Research Asia Kaitao
+
+Song, Microsoft Research Asia Xu Tan, Microsoft Research Asia Dongsheng Li, Microsoft Research Asia Weiming Lu, Microsoft Research Asia Yueting Zhuang, Microsoft Research Asia, yzhuang@zju.edu.cn Zhejiang University, Microsoft Research Asia Microsoft Research, Microsoft Research Asia Abstract Solving complicated AI tasks with different domains and modalities is a key step toward artificial general intelligence. While there are abundant AI models available for different domains and modalities, they cannot handle complicated AI tasks.
+Considering large language models (LLMs) have exhibited exceptional ability in language understanding, generation, interaction, and reasoning, we advocate that LLMs could act as a controller to manage existing AI models to solve complicated AI tasks and language could be a generic interface to empower t
+summary: >-
+HuggingGPT is a framework using ChatGPT as a central controller to orchestrate various AI models from Hugging Face to solve complex tasks. ChatGPT plans the task, selects appropriate models based on their descriptions, executes subtasks, and summarizes the results. This approach addresses limitations of LLMs by allowing them to handle multimodal data (vision, speech) and coordinate multiple models for complex tasks, paving the way for more advanced AI systems.
+highlights:
+- >-
+2) Recently, some researchers started to investigate the integration of using tools or models in LLMs .
+highlightScores:
+- 0.32679107785224915
+extras: links: []
+context: <string> statuses:
+- id: https://example.com status: success
+error:
+tag: CRAWL_NOT_FOUND
+       httpStatusCode: 404 costDollars:
+total: 0.005 breakDown:
+- search: 0.005
+contents: 0 breakdown:
+keywordSearch: 0
+neuralSearch: 0.005
+contentText: 0
+contentHighlight: 0
+       contentSummary: 0 perRequestPrices:
+neuralSearch_1_25_results: 0.005
+neuralSearch_26_100_results: 0.025
+neuralSearch_100_plus_results: 1
+keywordSearch_1_100_results: 0.0025
+  keywordSearch_100_plus_results: 3 perPagePrices:
+contentText: 0.001
+contentHighlight: 0.001
+            contentSummary: 0.001 description: OK
+deprecated: false
+
+  type: path components:
+schemas:
+Result:
+type: object properties:
+title:
+type: string
+description: The title of the search result.
+  example: A Comprehensive Overview of Large Language Models url:
+type: string format: uri
+description: The URL of the search result. example: https://arxiv.org/pdf/2307.06435.pdf
+publishedDate: type: string nullable: true description: >-
+An estimate of the creation date, from parsing HTML content. Format is YYYY-MM-DD.
+example: '2023-11-16T01:36:32.547Z'
+author:
+type: string nullable: true
+description: If available, the author of the content. example: >-
+Humza Naveed, University of Engineering and Technology (UET),
+     Lahore, Pakistan score:
+type: number nullable: true description: >-
+A number from 0 to 1 representing similarity between the query/url and the result.
+example: 0.4600165784358978
+id:
+type: string
+description: The temporary ID for the document. Useful for /contents
+endpoint.
+example: https://arxiv.org/abs/2307.06435
+image:
+type: string format: uri
+description: The URL of an image associated with the search result, if
+available.
+example: https://arxiv.org/pdf/2307.06435.pdf/page_1.png
+favicon:
+type: string format: uri
+description: The URL of the favicon for the search result's domain. example: https://arxiv.org/favicon.ico
+ResultWithContent: allOf:
+- $ref: '#/components/schemas/Result'
+- type: object properties:
+text:
+type: string
+description: The full content text of the search result. example: >-
+Abstract Large Language Models (LLMs) have recently demonstrated remarkable capabilities...
+highlights:
+
+
+
+
+
+content.
+
+type: array items:
+type: string
+description: Array of highlights extracted from the search result
+
+example:
+     - Such requirements have limited their adoption... highlightScores:
+type: array items:
+type: number format: float
+description: Array of cosine similarity scores for each highlighted example:
+- 0.4600165784358978
+summary:
+type: string
+description: Summary of the webpage example: >-
+This overview paper on Large Language Models (LLMs) highlights key developments...
+subpages: type: array items:
+  $ref: '#/components/schemas/ResultWithContent' description: Array of subpages for the search result. example:
+- id: https://arxiv.org/abs/2303.17580
+url: https://arxiv.org/pdf/2303.17580.pdf title: >-
+HuggingGPT: Solving AI Tasks with ChatGPT and its Friends in Hugging Face
+author: >-
+Yongliang Shen, Microsoft Research Asia, Kaitao Song, Microsoft Research Asia, Xu Tan, Microsoft Research Asia, Dongsheng Li, Microsoft Research Asia, Weiming Lu, Microsoft Research Asia, Yueting Zhuang, Microsoft Research Asia, yzhuang@zju.edu.cn, Zhejiang University, Microsoft Research Asia, Microsoft Research, Microsoft Research Asia
+publishedDate: '2023-11-16T01:36:20.486Z' text: >-
+HuggingGPT: Solving AI Tasks with ChatGPT and its Friends in Hugging Face Date Published: 2023-05-25 Authors: Yongliang Shen, Microsoft Research Asia Kaitao Song, Microsoft Research Asia Xu Tan, Microsoft Research Asia Dongsheng Li, Microsoft Research Asia Weiming Lu, Microsoft Research Asia Yueting Zhuang, Microsoft Research Asia, yzhuang@zju.edu.cn Zhejiang University, Microsoft Research Asia Microsoft Research, Microsoft Research Asia Abstract Solving complicated AI tasks with different domains and modalities is a key step toward artificial general intelligence. While there are abundant AI models available for different domains and modalities, they cannot handle complicated AI tasks.
+Considering large language models (LLMs) have exhibited exceptional ability in language understanding, generation, interaction, and reasoning, we advocate that LLMs could act as a controller to manage existing AI models to solve complicated AI tasks and language could be a generic interface to empower t
+summary: >-
+HuggingGPT is a framework using ChatGPT as a central controller to orchestrate various AI models from Hugging Face to solve complex tasks. ChatGPT plans the task, selects appropriate models based on their descriptions, executes
+
+subtasks, and summarizes the results. This approach addresses limitations of LLMs by allowing them to handle multimodal data (vision, speech) and coordinate multiple models for complex tasks, paving the way for more advanced AI systems.
+highlights:
+- >-
+2) Recently, some researchers started to investigate the integration of using tools or models in LLMs .
+highlightScores:
+- 0.32679107785224915
+extras:
+type: object
+description: Results from extras. properties:
+links:
+type: array items:
+type: string
+description: Array of links from the search result. example: []
+CostDollars: type: object properties:
+total:
+type: number format: float
+description: Total dollar cost for your request example: 0.005
+breakDown: type: array
+description: Breakdown of costs by operation type items:
+type: object properties:
+search:
+type: number format: float
+description: Cost of your search operations example: 0.005
+contents: type: number format: float
+description: Cost of your content operations example: 0
+breakdown: type: object properties:
+keywordSearch: type: number format: float
+description: Cost of your keyword search operations example: 0
+neuralSearch: type: number format: float
+description: Cost of your neural search operations example: 0.005
+contentText: type: number format: float
+description: Cost of your text content retrieval example: 0
+contentHighlight:
+
+type: number format: float
+description: Cost of your highlight generation example: 0
+contentSummary: type: number format: float
+description: Cost of your summary generation example: 0
+perRequestPrices: type: object
+description: Standard price per request for different operations properties:
+neuralSearch_1_25_results: type: number
+format: float
+description: Standard price for neural search with 1-25 results example: 0.005
+neuralSearch_26_100_results: type: number
+format: float
+description: Standard price for neural search with 26-100 results example: 0.025
+neuralSearch_100_plus_results: type: number
+format: float
+description: Standard price for neural search with 100+ results example: 1
+keywordSearch_1_100_results: type: number
+format: float
+description: Standard price for keyword search with 1-100 results example: 0.0025
+keywordSearch_100_plus_results: type: number
+format: float
+description: Standard price for keyword search with 100+ results example: 3
+perPagePrices: type: object
+description: Standard price per page for different content operations properties:
+contentText: type: number format: float
+description: Standard price per page for text content example: 0.001
+contentHighlight: type: number format: float
+description: Standard price per page for highlights example: 0.001
+contentSummary: type: number format: float
+description: Standard price per page for summaries example: 0.001
+
+````
