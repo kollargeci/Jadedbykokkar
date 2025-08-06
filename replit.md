@@ -2,13 +2,26 @@
 
 ## Overview
 
-JADED is a sophisticated AI-powered platform designed for advanced scientific research and bioinformatics applications. The system integrates cutting-edge AI technologies including AlphaFold 3 protein structure prediction, genomics tools (AlphaGenome), and comprehensive scientific research capabilities. Built as a Progressive Web Application (PWA), it provides over 150 scientific and innovation services through an intuitive web interface with enterprise-grade cloud integrations.
+JADED is a sophisticated Hungarian AI-powered platform designed for advanced scientific research and bioinformatics applications. The system features a complete, authentic implementation of AlphaFold 3 protein structure prediction and AlphaGenome genomics analysis, integrated with comprehensive AI services for scientific discovery.
 
-The platform serves as a comprehensive research hub combining molecular biology, bioinformatics, genomics, and AI development tools into a unified ecosystem for scientific discovery.
+**Core Features:**
+- Authentic AlphaFold 3 implementation with JAX/Haiku neural networks
+- Complete AlphaGenome genomic sequence analysis and gene expression prediction  
+- Deep Research system with 300+ source analysis and 20,000-word document generation
+- Hungarian-language interface with beautiful glassmorphism design
+- Multi-AI integration (Cerebras, Gemini, Claude, OpenAI, Exa)
+- 150+ scientific services across 6 major categories
+- Real-time progress tracking with animated widgets
+
+The platform is fully Hungarian ("teljes magyar") and provides professional-grade scientific tools without any simulated or demo functionality.
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+- Application must be fully Hungarian language
+- No simulated, demo, or fake functionality allowed
+- Authentic implementations only
+- Professional scientific accuracy required
+- Beautiful, responsive UI with glassmorphism design
 
 ## System Architecture
 
