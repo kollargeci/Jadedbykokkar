@@ -1,0 +1,7 @@
+{
+    "graph_thresh_1": 5,
+    "graph_thresh_2": 10,
+    "graph_smoothing_window": 12,
+    "min_branch_length": 12,
+    "remove_isolated_branches": false
+}

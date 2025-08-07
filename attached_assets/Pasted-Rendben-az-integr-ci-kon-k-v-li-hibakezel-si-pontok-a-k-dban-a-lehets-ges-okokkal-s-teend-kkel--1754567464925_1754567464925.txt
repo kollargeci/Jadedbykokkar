@@ -1,0 +1,45 @@
+Rendben, az integrációkon kívüli hibakezelési pontok a kódban, a lehetséges okokkal és teendőkkel:
+
+*   **BLAST hiba:**
+    *   **Ok:** A `subprocess.run(cmd, ...)` `returncode` értéke nem 0, ami azt jelenti, hogy a BLAST parancs hibával fejeződött be.
+    *   **Teendő:** Vizsgálja meg a `result.stderr` kimenetet a pontos BLAST hibaüzenetért. Ellenőrizze, hogy a `blastp` telepítve van-e és elérhető a PATH-ban, valamint hogy a `/tmp/uniprot_sprot.fasta.gz` adatbázis érvényes és indexelt.
+
+*   **BLAST timeout:**
+    *   **Ok:** A `subprocess.run()` `TimeoutExpired` kivételt dob.
+    *   **Teendő:** Növelje a `timeout` paraméter értékét a `subprocess.run()` hívásban, vagy optimalizálja a BLAST adatbázist/lekérdezést.
+
+*   **BLAST futtatási hiba:**
+    *   **Ok:** Általános kivétel a `subprocess.run()` hívás körül.
+    *   **Teendő:** Ellenőrizze a rendszer erőforrásait, a `/tmp/` könyvtár jogosultságait, és a `blastp` bináris elérhetőségét.
+
+*   **Template feldolgozási hiba:**
+    *   **Ok:** Kivétel a `_extract_sequence_from_pdb`, `_extract_coordinates_from_pdb` vagy `_extract_resolution_from_pdb` függvények hívása során egy adott PDB fájlra.
+    *   **Teendő:** Vizsgálja meg a hibás PDB fájl tartalmát, hogy megfelel-e a várt formátumnak.
+
+*   **PDB szekvencia kinyerési hiba:**
+    *   **Ok:** Kivétel a PDB fájl olvasása és a SEQRES sorok feldolgozása során.
+    *   **Teendő:** Ellenőrizze a PDB fájl integritását és a SEQRES sorok formátumát.
+
+*   **PDB koordináta kinyerési hiba:**
+    *   **Ok:** Kivétel a PDB fájl olvasása és az ATOM sorok feldolgozása során (pl. hibás számformátum).
+    *   **Teendő:** Ellenőrizze a PDB fájl integritását és az ATOM sorok koordináta mezőinek formátumát.
+
+*   **PDB felbontás kinyerési hiba:**
+    *   **Ok:** Kivétel a PDB fájl olvasása és a REMARK 2 RESOLUTION sor feldolgozása során (pl. hiányzó vagy hibás felbontás érték).
+    *   **Teendő:** Ellenőrizze a PDB fájl REMARK 2 RESOLUTION sorának meglétét és formátumát.
+
+*   **Cache olvasási hiba:**
+    *   **Ok:** Kivétel a SQLite adatbázisból való olvasás során (pl. sérült adat, I/O hiba).
+    *   **Teendő:** Ellenőrizze a `/tmp/jaded_cache.db` fájl jogosultságait és integritását. Szükség esetén törölje a cache fájlt.
+
+*   **Cache írási hiba:**
+    *   **Ok:** Kivétel a SQLite adatbázisba való írás során.
+    *   **Teendő:** Ellenőrizze a `/tmp/jaded_cache.db` fájl jogosultságait és a lemezterületet.
+
+*   **Szekvencia túl rövid/hosszú (HTTP 400):**
+    *   **Ok:** A bemeneti szekvencia hossza kívül esik az `ALPHAFOLD3_MIN_SEQUENCE_LENGTH` és `ALPHAFOLD3_MAX_SEQUENCE_LENGTH` által meghatározott tartományon.
+    *   **Teendő:** Győződjön meg róla, hogy a bemeneti szekvencia hossza 16 és 5000 aminosav között van.
+
+*   **Nem támogatott organizmus (HTTP 400):**
+    *   **Ok:** Az AlphaGenome predikcióhoz megadott `organism` paraméter nem szerepel a `self.reference_genomes` listában.
+    *   **Teendő:** Válasszon egy támogatott organizmust a `homo_sapiens`, `mus_musculus`, `drosophila_melanogaster`, `arabidopsis_thaliana` közül.
