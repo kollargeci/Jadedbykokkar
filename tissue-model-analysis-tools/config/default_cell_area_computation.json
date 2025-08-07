@@ -1,0 +1,6 @@
+{
+    "dsamp_size": 512,
+    "sd_coef": 0,
+    "rs_seed": 0,
+    "batch_size": 4
+}

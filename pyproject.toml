@@ -3,7 +3,33 @@ name = "repl-nix-workspace"
 version = "0.1.0"
 description = "Add your description here"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "anthropic>=0.61.0",
+    "biopython>=1.85",
+    "cerebras-cloud-sdk>=1.46.0",
+    "dm-haiku>=0.0.14",
+    "exa-py>=1.14.20",
+    "fastapi>=0.116.1",
+    "google-api-core>=2.25.1",
+    "google-auth>=2.40.3",
+    "google-generativeai>=0.8.5",
+    "httpx>=0.28.1",
+    "jax>=0.7.0",
+    "matplotlib>=3.10.5",
+    "numpy>=2.3.2",
+    "openai>=1.99.1",
+    "optax>=0.2.5",
+    "pandas>=2.3.1",
+    "plotly>=6.2.0",
+    "pydantic>=2.11.7",
+    "pyranges>=0.1.4",
+    "pyyaml>=6.0.2",
+    "scipy>=1.16.1",
+    "seaborn>=0.13.2",
+    "sift-stack-py>=0.8.2",
+    "spyprot>=0.9.6",
+    "uvicorn>=0.35.0",
+]
 
 [[tool.uv.index]]
 explicit = true

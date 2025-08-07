@@ -2,7 +2,7 @@ modules = ["python-3.11"]
 
 [nix]
 channel = "stable-25_05"
-packages = ["bazel", "cairo", "curl", "double-conversion", "ffmpeg-full", "freetype", "ghostscript", "giflib", "gitFull", "glibcLocales", "gobject-introspection", "grpc", "gtk3", "jsoncpp", "libjpeg_turbo", "libxcrypt", "nsync", "openssl", "pkg-config", "qhull", "snappy", "tcl", "tk", "which", "xsimd", "zlib"]
+packages = ["bazel", "cairo", "curl", "double-conversion", "ffmpeg-full", "freetype", "ghostscript", "giflib", "gitFull", "glibcLocales", "gobject-introspection", "grpc", "gtk3", "jsoncpp", "libjpeg_turbo", "libxcrypt", "libyaml", "nsync", "openssl", "pkg-config", "qhull", "snappy", "tcl", "tk", "which", "xsimd", "zlib"]
 
 [workflows]
 runButton = "Project"
