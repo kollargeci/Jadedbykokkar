@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "sodium-ceremony-463403-q5",
+  "private_key_id": "9dc9e9081092ed9bdb9d9f4f14f4f0a37b4401e5",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCw9DaWBjbL93oH\ntzECdltyNaAj2VPYKhh9tB/Eh6QcNq9wjbrm8jQ/R6BHiuJsCMY/hw6jjKQ2RuQy\nL3/4esbMlHBTS4SKXSxJBzH8N+qLWorvu8qlzcO7C3ADk4X3d32fTsVFFNXG21Oj\nVRAMqdOeObEr4nGhpFimy8IyTyLAYRtK/A11/bHg5J+SLnkmYZ+ZQQLH8dXlQArl\n6ZtpUWbRwfNNJnAWqy30jb9IA30aHKRRUOcrjJZmlScYjuN32+RRImieNRv02x4V\nRh6yfT2UiukggEjSyEHpQhjeXIsjVTpI/CYRv1jpqlE7xM8nx+vY0tB5bQtJCZhc\nTx+Kj71tAgMBAAECggEAAiqP/oJhKlpDVeClJEATR4Pzi9M0LRAuEF/joauXBtQx\nwQfjJik7gLWddzK/XQ421+RzeYbi8POP0jN1qbLErncRiihONsY3baw9k7ZfIMln\neQU/nYvPnefg1t8rKfsXzRr3dd+9UqIw7tQ/dMA7FUbkh3W0T9CSWA+Xg+rAsXUz\nPqer7TBAmQAyBtSW22htf/WGV9Ti36BqOvPDAMYPJRQUEcAGT01r2UHpmlmXONEW\nYQeSQ+qK7vhSYyBAKERuqAoMlE7hpxWBIzz7vPwj1dLuRusTSzP4boeZgK7XEI/Z\ns/2BoLP8sNIibZfVfcBSHfZysikkHQbRZ3IOSJLV6wKBgQDmqRMH1TUImkOfAfmg\nHFQhzKNQ/NxZpfsJt7eHvxtupEbQhoAqdDdBQbRTTFNhKaDQSitFSSMcrdwEUCMX\nRnnyWJUM7mJ2MphNH/9ZMCZKLErJakE3hY4fJk4onrZVTQofEeDxUWJif84D8jnD\nn28S5k7ggVWMkFf/uNYFW68t6wKBgQDEZLykvEN7BhzUVIhrZ0L3mOqwPmQbDOwG\ntggZjn6eYDUtfPF+GoOC7fSvIU9O9VStmt2+o0NUSgQJyJGM6cB7WFbKAd8aroYC\nFU4+3cuyW5f/uWN4mHprev1ffIQ+pKOptGAGxMMB1Yr76ZNAH0TyYixtHEu8spbY\n6df0zyV0BwKBgQC8JsCqTAWFrehpBUBtlY4fQAEcaBcKXbVoGN9xsLccyo4lPQHB\nH6mO5pzEseb1w/I01bt0OhOVKlDlh8UIEGobAJ0cvju89Mp9ZxNw2jDxoi2jHLR0\nKNJkoGdzBPvwmvYdoATgdCWP+XbAi08JPr1pKkq/IWD6VyghJdIW7tH33wKBgQCn\n6DR8Z1UONlCpnEgyA0v24e8slXsCwY59wl20c+Z/Q2PTqzHQjZyIcSc0H7dtm0Q1\nVOVmmrDyvIEtWCRQpHzjN8ij1uvHJRT/bPXDu97uc27FvNt1fG+VusYrQArUf/BJ\nJCTBRLIwvECiVbWGKfXJgPPYqUt7XfioJW10KTItOwKBgGwfDTvXV+RKyv4N4MjU\n7Y5oLurVcuOAaEskqozGQ/ol2KKsLn0SS75fLEsO5mUpJbm2WPH4W2VyG1uuXPW8\n4XfmyrphR/W1oh1lIAlU0ePHwwQB2I7kphpntZaYPybLH4LkdFsYZe3itTrih8lw\nyTaPinxca8/y+AJN8gzB4DPa\n-----END PRIVATE KEY-----\n",
+  "client_email": "jaideaug@sodium-ceremony-463403-q5.iam.gserviceaccount.com",
+  "client_id": "107833695703535361188",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/jaideaug%40sodium-ceremony-463403-q5.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
