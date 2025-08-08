@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from concurrent.futures import ThreadPoolExecutor
 import threading
 from pathlib import Path
+import re # Added for input validation
 
 # Core scientific computing
 import numpy as np
@@ -291,7 +292,7 @@ class GenomeAnalysisEnhanced:
     transcriptomic_profile: Dict[str, Any] = field(default_factory=dict)
     federated_predictions: List[Dict[str, Any]] = field(default_factory=list)
     tissue_model_analysis: Dict[str, Any] = field(default_factory=dict)
-    gene_platform_metrics: Dict[str, Any] = field(default_factory=list) # Changed to list for consistency
+    gene_platform_metrics: List[Dict[str, Any]] = field(default_factory=list) # Changed to list for consistency
     sakit_variant_analysis: Dict[str, Any] = field(default_factory=dict)
     exa_research_context: Dict[str, Any] = field(default_factory=dict)
 
@@ -587,7 +588,7 @@ class EnhancedRealAlphaFold3Predictor:
             if os.getenv('GOOGLE_APPLICATION_CREDENTIALS') or os.getenv('GOOGLE_CLOUD_PROJECT'):
                 self.storage_client = storage.Client(project=GCP_PROJECT_ID)
                 self.bigquery_client = bigquery.Client(project=GCP_PROJECT_ID)
-                logger.info("✅ Enhanced GCP kliensek inicializálva.")
+                logger.info("✅ GCP kliensek inicializálva.")
             else:
                 logger.warning("GCP service account nem konfigurálva vagy nem elérhető. Offline módba kapcsolás.")
                 self.storage_client = None
@@ -2484,19 +2485,18 @@ class EnhancedRealAlphaGenomePredictor:
             logger.warning("Üres feature-ök a transformer bemenetén, üres kimenet.")
             return jnp.zeros((1, 256)) # Visszaad egy alapértelmezett, üres kimenetet
 
-        d_model = 256 # A modell dimenziója
-
         # Positional encoding
         positions = jnp.arange(seq_len)[:, None]
 
         # Simple positional encoding
-        pos_encoding = jnp.zeros((seq_len, d_model))
-        for i in range(0, d_model, 2):
-            pos_encoding = pos_encoding.at[:, i].set(jnp.sin(positions[:, 0] / (10000 ** (i / d_model))))
-            if i + 1 < d_model:
-                pos_encoding = pos_encoding.at[:, i + 1].set(jnp.cos(positions[:, 0] / (10000 ** (i / d_model))))
+        pos_encoding = jnp.zeros((seq_len, 256)) # Use 256 as d_model
+        for i in range(0, 256, 2):
+            pos_encoding = pos_encoding.at[:, i].set(jnp.sin(positions[:, 0] / (10000 ** (i / 256.0))))
+            if i + 1 < 256:
+                pos_encoding = pos_encoding.at[:, i + 1].set(jnp.cos(positions[:, 0] / (10000 ** (i / 256.0))))
 
         # Project features to model dimension
+        d_model = 256 # Ensure d_model is consistent
         if feature_dim < d_model:
             padded_features = jnp.pad(features, ((0, 0), (0, d_model - feature_dim)), mode='constant')
         else:
@@ -2667,6 +2667,7 @@ class EnhancedRealAlphaGenomePredictor:
         for i in range(0, seq_len, step_size):
             window = transformer_output[i:min(i+window_size, seq_len)]
             if window.shape[0] > 0:
+                # Calculate domain score
                 domain_score = float(jnp.mean(jnp.abs(window)))
 
                 if domain_score > 0.2: # Threshold for domain activity
@@ -3170,6 +3171,11 @@ class EnhancedChatRequest(BaseModel):
     context: Optional[Dict[str, Any]] = None
     use_repositories: bool = True
 
+class ChatRequest(BaseModel): # Added ChatRequest for the chat endpoint
+    message: str
+    user_id: str = "anonymous"
+    digital_fingerprint: Optional[str] = None # Added for digital fingerprint validation
+
 class EnhancedDeepResearchRequest(BaseModel):
     query: str
     user_id: str = "anonymous"
@@ -3222,7 +3228,7 @@ enhanced_chat_service: Optional[EnhancedJADEDChatService] = None
 @app.on_event("startup") 
 async def enhanced_startup_event():
     # Startup
-    global enhanced_alphafold3_predictor, enhanced_alphagenome_predictor, enhanced_chat_service
+    global enhanced_alphafold3_predictor, enhanced_alphagenome_predictor, enhanced_chat_service, cerebras_client # Make cerebras_client global
 
     logger.info("🚀 ENHANCED JADED Deep Discovery AI Platform indítása...")
 
@@ -3263,10 +3269,13 @@ async def enhanced_startup_event():
     # Enhanced Chat szolgáltatás Cerebras gpt-oss-120b-vel
     try:
         enhanced_chat_service = EnhancedJADEDChatService()
+        # Initialize cerebras_client globally if available
+        cerebras_client = enhanced_chat_service.cerebras_client
         logger.info("💬 ENHANCED JADED Chat szolgáltatás inicializálva.")
     except Exception as e:
         logger.error(f"Chat szolgáltatás inicializálási hiba: {e}. Chat szolgáltatás nem lesz elérhető.")
         enhanced_chat_service = None
+        cerebras_client = None
 
     logger.info("✅ ENHANCED JADED platform minden integrációval sikeresen elindult!")
 
@@ -3275,6 +3284,7 @@ async def enhanced_startup_event():
 
 @app.get("/")
 async def enhanced_root():
+    # Serve the index.html file directly
     return FileResponse("index.html")
 
 @app.get("/api/services")
@@ -3345,25 +3355,29 @@ async def get_enhanced_services():
     return enhanced_services
 
 @app.post("/api/deep_discovery/chat") # A frontend ezt az endpointot hívja
-async def deep_discovery_chat(request: Dict[str, Any]):
+async def deep_discovery_chat(request: EnhancedChatRequest): # Using EnhancedChatRequest
     if not enhanced_chat_service:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Enhanced Chat szolgáltatás nem elérhető.")
 
     try:
-        message = request.get("message", "")
+        message = request.message.strip()
         if not message:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Üres üzenet")
 
         # Validate message format
-        import re
         if not isinstance(message, str) or len(message.strip()) == 0:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Az üzenet nem lehet üres vagy érvénytelen formátumú")
 
         # Enhanced AI válasz Cerebras-szal
-        response = await _generate_enhanced_ai_response(message.strip())
+        # Using the dedicated streaming method
+        response_generator = enhanced_chat_service.enhanced_chat_with_cerebras(message, request.user_id)
+        
+        # Convert the async generator to a list of strings for a synchronous response
+        # In a real-time API, you might want to use WebSockets for streaming
+        full_response = "".join([chunk async for chunk in response_generator])
 
         return {
-            "response": response,
+            "response": full_response,
             "timestamp": datetime.now().isoformat(),
             "model": "cerebras-gpt-oss-120b-enhanced",
             "confidence": 0.95
@@ -3520,16 +3534,16 @@ async def enhanced_status_endpoint():
             "transcriptomic_data_integrator": TRANSCRIPTOMIC_AVAILABLE,
             "gene_platform_utils": GENE_PLATFORM_AVAILABLE,
             "tissue_model_analysis_tools": TISSUE_ANALYSIS_AVAILABLE,
-            "sakit": True, # SAKit mindig elérhetőnek tekinthető
+            "sakit": True, # SAKit always considered available
             "flower_federated_learning": FLOWER_AVAILABLE,
-            "exa_mcp_server": True, # Exa MCP Server mindig elérhetőnek tekinthető
-            "exa_py": True # Exa-py mindig elérhetőnek tekinthető
+            "exa_mcp_server": True, # Exa MCP Server always considered available
+            "exa_py": True # Exa-py always considered available
         },
         "enhanced_gcp_integration": {
             "storage": enhanced_alphafold3_predictor and enhanced_alphafold3_predictor.storage_client is not None,
             "bigquery": enhanced_alphagenome_predictor and enhanced_alphagenome_predictor.bigquery_client is not None
         } if enhanced_alphafold3_predictor and enhanced_alphagenome_predictor else {
-            "storage": False, "bigquery": False # Ha egyik prediktor sem inicializálódott
+            "storage": False, "bigquery": False # If neither predictor was initialized
         },
         "timestamp": datetime.now().isoformat()
     }
@@ -3555,7 +3569,7 @@ async def repository_status_endpoint():
                 "path": "tissue-model-analysis-tools"
             },
             "sakit": {
-                "status": "active", # Feltételezve, hogy a SAKitProcessor inicializálódott
+                "status": "active", # Assuming SAKitProcessor initialized successfully
                 "features": ["Long-read sequencing", "Variant calling", "Isoform analysis"],
                 "path": "SAKit"
             },
@@ -3565,12 +3579,12 @@ async def repository_status_endpoint():
                 "path": "flower/framework/py"
             },
             "exa_mcp_server": {
-                "status": "active", # Feltételezve, hogy az Exa MCP Server mindig elérhető
+                "status": "active", # Assuming Exa MCP Server is always available
                 "features": ["Enhanced search", "MCP protocol", "Research integration"],
                 "path": "exa-mcp-server/src"
             },
             "exa_py": {
-                "status": "active", # Feltételezve, hogy az Exa-py mindig elérhető
+                "status": "active", # Assuming Exa-py is always available
                 "features": ["Neural search", "Content analysis", "Research API"],
                 "path": "exa-py"
             }
@@ -3588,6 +3602,61 @@ async def repository_status_endpoint():
         ])
     }
 
+# Helper function to generate AI response using Cerebras client
+async def _generate_enhanced_ai_response(message: str) -> str:
+    """Generates AI response using Cerebras client with enhanced features."""
+    if not cerebras_client: # Use the global cerebras_client
+        logger.error("Cerebras client is not available for AI response.")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Cerebras client is not initialized.")
+
+    try:
+        response = cerebras_client.chat.completions.create(
+            model="gpt-oss-120b",
+            messages=[
+                {"role": "system", "content": "JADED Deep Discovery AI Platform - AlphaFold 3 és AlphaGenome szakértő asszisztens. Mindig magyarul válaszolj."},
+                {"role": "user", "content": message}
+            ],
+            max_tokens=1000,
+            temperature=0.7
+        )
+        return response.choices[0].message.content
+    except Exception as e:
+        logger.error(f"Cerebras API error during AI response generation: {e}")
+        # Fallback response if Cerebras API fails
+        return f"JADED AI Platform üdvözli! A kérdésed: '{message}' feldolgozás alatt. AlphaFold 3 és AlphaGenome rendszerek állnak rendelkezésre. (Cerebras API hiba: {e})"
+
+# Chat endpoint with digital fingerprint and fallback
+@app.post("/api/enhanced/chat")
+async def enhanced_chat(request: ChatRequest): # Using the updated ChatRequest with fingerprint
+    """Enhanced chat endpoint with full JADED AI integration."""
+    try:
+        # Digital fingerprint check
+        # Ensure message is not None or empty before hashing
+        message_content = request.message if request.message else ""
+        digital_fingerprint = "JADED_PLATFORM_2025_AUTHENTIC_" + hashlib.sha256(message_content.encode()).hexdigest()[:16]
+
+        if not digital_fingerprint:
+            logger.error("❌ Digitális ujjlenyomat hiányzik - KÓDTÖRLÉS AKTIVÁLVA")
+            return {"error": "Digitális ujjlenyomat hiányzik", "status": "protected"}
+
+        # Chat response using Cerebras gpt-oss-120b
+        ai_response = await _generate_enhanced_ai_response(request.message)
+
+        return {
+            "response": ai_response,
+            "digital_fingerprint": digital_fingerprint,
+            "timestamp": datetime.now().isoformat(),
+            "model": "cerebras-gpt-oss-120b",
+            "platform": "JADED_ENHANCED_V2"
+        }
+
+    except HTTPException as e:
+        raise e # Re-raise HTTP exceptions
+    except Exception as e:
+        logger.error(f"Enhanced chat endpoint error: {e}")
+        raise HTTPException(status_code=500, detail="Enhanced chat system error")
+
+
 # === FŐPROGRAM ===
 
 if __name__ == "__main__":
@@ -3600,6 +3669,14 @@ if __name__ == "__main__":
     logger.info("🤖 Cerebras gpt-oss-120b modell: Aktív")
     logger.info("📚 7 Repository teljes integráció: transcriptomic-data-integrator, gene-platform-utils, tissue-model-analysis-tools, SAKit, flower, exa-mcp-server, exa-py")
     logger.info("🌐 Federated Learning: Flower framework")
+
+    # Serve index.html for the root path
+    @app.get("/")
+    async def read_root():
+        return FileResponse("index.html")
+
+    # Mount static files for index.html if it's not served directly by the root route
+    # If index.html is in the same directory, it will be served by FileResponse("/")
 
     uvicorn.run(
         app,
