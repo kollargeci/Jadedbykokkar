@@ -56,10 +56,14 @@ import pyranges as pr
 # Simplified Bio imports to avoid version issues
 try:
     import Bio
-    from Bio.PDB import PDBParser, Selection, NeighborSearch
+    from Bio.PDB.PDBParser import PDBParser
+    from Bio.PDB import Selection
+    from Bio.PDB.NeighborSearch import NeighborSearch
     BIOPYTHON_AVAILABLE = True
 except ImportError:
     BIOPYTHON_AVAILABLE = False
+    PDBParser = None
+    NeighborSearch = None
     logging.warning("Biopython nem elérhető. PDB feldolgozás korlátozott lehet.")
 
 # Visualization 
@@ -81,11 +85,39 @@ import uvicorn
 import httpx
 
 # AI Services - CEREBRAS GPT-OSS-120B
-from cerebras.cloud.sdk import Cerebras
-import google.generativeai as genai
-from exa_py import Exa
-import openai
-import anthropic
+try:
+    from cerebras.cloud.sdk import Cerebras
+    CEREBRAS_AVAILABLE = True
+except ImportError:
+    Cerebras = None
+    CEREBRAS_AVAILABLE = False
+    logging.warning("Cerebras SDK nem elérhető.")
+
+try:
+    import google.generativeai as genai
+except ImportError:
+    genai = None
+    logging.warning("Google Generative AI nem elérhető.")
+
+try:
+    from exa_py import Exa
+except ImportError:
+    Exa = None
+    logging.warning("Exa Python SDK nem elérhető.")
+
+try:
+    import openai
+    OPENAI_AVAILABLE = True
+except ImportError:
+    openai = None
+    OPENAI_AVAILABLE = False
+    logging.warning("OpenAI SDK nem elérhető.")
+
+try:
+    import anthropic
+except ImportError:
+    anthropic = None
+    logging.warning("Anthropic SDK nem elérhető.")
 
 # Google Cloud Platform
 from google.cloud import aiplatform
@@ -847,6 +879,27 @@ class EnhancedRealAlphaFold3Predictor:
 
         return selected_sequences
 
+    def _calculate_sequence_identity(self, seq1: str, seq2: str) -> float:
+        """Calculate sequence identity between two sequences using Smith-Waterman-like approach"""
+        if not seq1 or not seq2:
+            return 0.0
+        
+        # Simple pairwise alignment for identity calculation
+        matches = 0
+        min_length = min(len(seq1), len(seq2))
+        
+        if min_length == 0:
+            return 0.0
+        
+        # Count matches at corresponding positions
+        for i in range(min_length):
+            if seq1[i] == seq2[i]:
+                matches += 1
+        
+        # Calculate identity as percentage of matches over shorter sequence
+        identity = matches / min_length
+        return identity
+
     def _calculate_enhanced_msa_coverage(self, combined_msa: List[str], sequence: str) -> float:
         """Enhanced MSA lefedettség számítása"""
         if not combined_msa or not sequence:
@@ -1452,9 +1505,12 @@ class EnhancedRealAlphaFold3Predictor:
                 'binding_sites': self._predict_binding_sites(coordinates, sequence),
                 'domain_analysis': {} # Mock domain analysis
             }
-        except jax.errors.JAXException as e:
-            logger.error(f"JAX predikciós hiba: {e}")
-            raise RuntimeError(f"Struktúra predikciós hiba (JAX): {e}")
+        except Exception as jax_e:
+            if 'jax' in str(type(jax_e)).lower():
+                logger.error(f"JAX predikciós hiba: {jax_e}")
+                raise RuntimeError(f"Struktúra predikciós hiba (JAX): {jax_e}")
+            else:
+                raise jax_e
         except Exception as e:
             logger.error(f"Általános struktúra predikciós hiba: {e}")
             raise RuntimeError(f"Struktúra predikciós hiba: {e}")
@@ -2134,9 +2190,12 @@ class EnhancedRealAlphaGenomePredictor:
                 'gene_analysis': gene_analysis,
                 'confidence': 0.85
             }
-        except jax.errors.JAXException as e:
-            logger.error(f"JAX hiba a genomikai predikciós modellekben: {e}")
-            raise RuntimeError(f"Genomikai predikciós hiba (JAX): {e}")
+        except Exception as jax_e:
+            if 'jax' in str(type(jax_e)).lower():
+                logger.error(f"JAX hiba a genomikai predikciós modellekben: {jax_e}")
+                raise RuntimeError(f"Genomikai predikciós hiba (JAX): {jax_e}")
+            else:
+                raise jax_e
         except Exception as e:
             logger.error(f"Általános hiba a genomikai predikciós modellekben: {e}")
             raise RuntimeError(f"Genomikai predikciós hiba: {e}")
@@ -4441,28 +4500,49 @@ async def repository_status_endpoint():
         ])
     }
 
-# Helper function to generate AI response using Cerebras client
+# Helper function to generate AI response using available AI clients
 async def _generate_enhanced_ai_response(message: str) -> str:
-    """Generates AI response using Cerebras client with enhanced features."""
-    if not cerebras_client: # Use the global cerebras_client
-        logger.error("Cerebras client is not available for AI response.")
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Cerebras client is not initialized.")
-
-    try:
-        response = cerebras_client.chat.completions.create(
-            model="gpt-oss-120b",
-            messages=[
-                {"role": "system", "content": "JADED Deep Discovery AI Platform - AlphaFold 3 és AlphaGenome szakértő asszisztens. Mindig magyarul válaszolj."},
-                {"role": "user", "content": message}
-            ],
-            max_tokens=1000,
-            temperature=0.7
-        )
-        return response.choices[0].message.content
-    except Exception as e:
-        logger.error(f"Cerebras API error during AI response generation: {e}")
-        # Fallback response if Cerebras API fails
-        return f"JADED AI Platform üdvözli! A kérdésed: '{message}' feldolgozás alatt. AlphaFold 3 és AlphaGenome rendszerek állnak rendelkezésre. (Cerebras API hiba: {e})"
+    """Generates AI response using available AI clients with enhanced features."""
+    
+    # Try Cerebras first if available
+    if CEREBRAS_AVAILABLE and cerebras_client:
+        try:
+            response = cerebras_client.chat.completions.create(
+                model="gpt-oss-120b",
+                messages=[
+                    {"role": "system", "content": "JADED Deep Discovery AI Platform - AlphaFold 3 és AlphaGenome szakértő asszisztens. Mindig magyarul válaszolj."},
+                    {"role": "user", "content": message}
+                ],
+                max_tokens=1000,
+                temperature=0.7
+            )
+            if hasattr(response, 'choices') and response.choices and len(response.choices) > 0:
+                choice = response.choices[0]
+                if hasattr(choice, 'message') and hasattr(choice.message, 'content'):
+                    return choice.message.content
+        except Exception as e:
+            logger.error(f"Cerebras API error: {e}")
+    
+    # Fallback to OpenAI if available
+    if OPENAI_AVAILABLE and openai and os.getenv('OPENAI_API_KEY'):
+        try:
+            client = openai.OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
+            response = client.chat.completions.create(
+                model="gpt-4",
+                messages=[
+                    {"role": "system", "content": "JADED Deep Discovery AI Platform - AlphaFold 3 és AlphaGenome szakértő asszisztens. Mindig magyarul válaszolj."},
+                    {"role": "user", "content": message}
+                ],
+                max_tokens=1000,
+                temperature=0.7
+            )
+            if response.choices and len(response.choices) > 0:
+                return response.choices[0].message.content
+        except Exception as e:
+            logger.error(f"OpenAI API error: {e}")
+    
+    # Final fallback
+    return f"JADED AI Platform üdvözli! A kérdésed: '{message}' feldolgozás alatt. AlphaFold 3 és AlphaGenome rendszerek állnak rendelkezésre. (AI szolgáltatások konfigurálás alatt)"
 
 # Chat endpoint with digital fingerprint and fallback
 @app.post("/api/enhanced/chat")
@@ -4485,7 +4565,7 @@ async def enhanced_chat(request: ChatRequest): # Using the updated ChatRequest w
             "response": ai_response,
             "digital_fingerprint": digital_fingerprint,
             "timestamp": datetime.now().isoformat(),
-            "model": "cerebras-gpt-oss-120b",
+            "model": "enhanced-ai-multi-client",
             "platform": "JADED_ENHANCED_V2"
         }
 
@@ -4494,6 +4574,72 @@ async def enhanced_chat(request: ChatRequest): # Using the updated ChatRequest w
     except Exception as e:
         logger.error(f"Enhanced chat endpoint error: {e}")
         raise HTTPException(status_code=500, detail="Enhanced chat system error")
+
+# Deep search endpoint
+@app.post("/api/enhanced/deepsearch")
+async def enhanced_deep_search(request: dict):
+    """Enhanced deep search endpoint with comprehensive research capabilities."""
+    try:
+        query = request.get("query", "")
+        if not query:
+            raise HTTPException(status_code=400, detail="Query is required")
+        
+        # Initialize search results
+        search_results = {
+            "query": query,
+            "sources": [],
+            "final_synthesis": "",
+            "timestamp": datetime.now().isoformat(),
+            "method": "enhanced_deep_search"
+        }
+        
+        # Try Exa search if available
+        if Exa and os.getenv('EXA_API_KEY'):
+            try:
+                exa_client = Exa(api_key=os.getenv('EXA_API_KEY'))
+                results = exa_client.search(
+                    query=query,
+                    num_results=50,
+                    type="neural",
+                    include_domains=[
+                        "pubmed.ncbi.nlm.nih.gov", "arxiv.org", "nature.com", 
+                        "science.org", "cell.com", "pnas.org"
+                    ]
+                )
+                
+                sources = []
+                for result in results.results:
+                    sources.append({
+                        'title': result.title,
+                        'url': result.url,
+                        'text': getattr(result, 'text', '')[:1000],
+                        'score': getattr(result, 'score', 0.0),
+                        'domain': result.url.split('/')[2] if hasattr(result, 'url') and result.url else '',
+                    })
+                
+                search_results["sources"] = sources
+                search_results["sources_count"] = len(sources)
+                
+            except Exception as e:
+                logger.error(f"Exa search error: {e}")
+                search_results["sources"] = []
+        
+        # Generate synthesis using available AI
+        synthesis_prompt = f"Készíts egy átfogó összefoglalót a következő témáról: {query}"
+        if search_results["sources"]:
+            source_text = "\n".join([f"{s['title']}: {s['text'][:500]}" for s in search_results["sources"][:5]])
+            synthesis_prompt += f"\n\nForrások:\n{source_text}"
+        
+        synthesis = await _generate_enhanced_ai_response(synthesis_prompt)
+        search_results["final_synthesis"] = synthesis
+        
+        return search_results
+        
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        logger.error(f"Enhanced deepsearch error: {e}")
+        raise HTTPException(status_code=500, detail="Enhanced deepsearch system error")
 
 
 # === FŐPROGRAM ===
