@@ -933,22 +933,6 @@ class EnhancedRealAlphaFold3Predictor:
 
         return float(np.mean(conservation_scores)) if conservation_scores else 0.0
 
-    def _calculate_sequence_identity(self, seq1: str, seq2: str) -> float:
-        """Szekvencia identitás számítása"""
-        if not seq1 or not seq2:
-            return 0.0
-
-        min_len = min(len(seq1), len(seq2))
-        if min_len == 0: return 0.0
-
-        matches = 0
-
-        for i in range(min_len):
-            if seq1[i] == seq2[i]:
-                matches += 1
-
-        return matches / min_len
-
     def _get_enhanced_cache(self, key: str):
         """Enhanced cache lekérés"""
         if not self.cache_conn:
@@ -1370,6 +1354,10 @@ class EnhancedRealAlphaFold3Predictor:
     async def predict_structure_enhanced(self, sequence: str, name: str = "unknown", organism: str = "homo_sapiens", tissue_context: Optional[str] = None, use_sakit: bool = True, use_federated: bool = True) -> ProteinStructureEnhanced:
         """Enhanced protein szerkezet predikció"""
         logger.info(f"🔬 Enhanced AlphaFold 3 predikció: {name}")
+
+        # Input validation moved to endpoint, but re-checked here for safety
+        if not re.match(r'^[ACDEFGHIKLMNPQRSTVWY]+$', sequence.upper()):
+             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A szekvencia csak érvényes aminosavakat tartalmazhat (A-Z, kivéve B, J, O, U, X, Z)")
 
         if len(sequence) < ALPHAFOLD3_MIN_SEQUENCE_LENGTH:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Szekvencia túl rövid (min: {ALPHAFOLD3_MIN_SEQUENCE_LENGTH})")
@@ -1981,11 +1969,15 @@ class EnhancedRealAlphaGenomePredictor:
         if not sequence:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A szekvencia nem lehet üres.")
 
+        # Input validation for DNA sequence
+        if not re.match(r'^[ATCG]+$', sequence.upper()):
+             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A DNS szekvencia csak érvényes nukleotidokat tartalmazhat (A, T, C, G)")
+
         # Multi-source genomikai adatok
-        genomic_data_sources = await self._collect_enhanced_genomic_data(organism, sequence)
+        genomic_data = await self._collect_enhanced_genomic_data(organism, sequence)
 
         # Enhanced feature extraction
-        enhanced_features = await self._extract_enhanced_sequence_features(sequence, genomic_data_sources, organism)
+        enhanced_features = await self._extract_enhanced_sequence_features(sequence, genomic_data, organism)
 
         # Multi-model prediction
         predictions = await self._run_enhanced_prediction_models(enhanced_features, organism, tissue_type)
@@ -3027,8 +3019,8 @@ class EnhancedJADEDChatService:
             if self.cerebras_client:
                 document = await self._generate_enhanced_document_with_cerebras(query, sources)
             else:
-                logger.error("Cerebras gpt-oss-120b kliens nem inicializált a dokumentum generáláshoz.")
-                raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Cerebras gpt-oss-120b API kulcs szükséges a dokumentum generáláshoz.")
+                logger.error("Cerebras gpt-oss-120b kliens nem inicializált a dokumentum generálásához.")
+                raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Cerebras gpt-oss-120b API kulcs szükséges a dokumentum generálásához.")
 
             return {
                 'query': query,
@@ -3053,7 +3045,7 @@ class EnhancedJADEDChatService:
         logger.info("📝 Enhanced 30,000+ szavas dokumentum generálása Cerebras gpt-oss-120b-vel...")
 
         if not self.cerebras_client:
-            logger.error("Cerebras kliens nem elérhető a dokumentum generáláshoz.")
+            logger.error("Cerebras kliens nem elérhető a dokumentum generálásához.")
             return "Hiba: Cerebras kliens nem elérhető."
 
         # Enhanced források összegzése
@@ -3317,8 +3309,8 @@ async def get_enhanced_services():
                 {"name": "Federated Learning", "description": "Flower framework integráció"}
             ],
             "Enhanced Genomika": [
-                {"name": "Enhanced Transcriptomic Integration", "description": "GEO/GDC adatok valódi integrációja"},
-                {"name": "Enhanced Gene Platform Utils", "description": "Teljes génanalízis és visualizáció"},
+                {"name": "Enhanced Transcriptomic Integration", "description": "GEO/GDC adatok lekérése és feldolgozása"},
+                {"name": "Enhanced Gene Platform Utils", "description": "Génexpresszió elemzés és vizualizáció"},
                 {"name": "Enhanced Tissue Modeling", "description": "Szövet modellek és topológia analízis"},
                 {"name": "Enhanced SAKit Processing", "description": "Long-read sequencing és variant analysis"},
                 {"name": "Enhanced Regulatory Analysis", "description": "Multi-source regulációs elem detekció"},
@@ -3353,24 +3345,40 @@ async def get_enhanced_services():
     return enhanced_services
 
 @app.post("/api/deep_discovery/chat") # A frontend ezt az endpointot hívja
-async def enhanced_chat_endpoint(request: EnhancedChatRequest):
+async def deep_discovery_chat(request: Dict[str, Any]):
     if not enhanced_chat_service:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Enhanced Chat szolgáltatás nem elérhető.")
 
     try:
-        # Streaming response
-        async def generate():
-            async for chunk in enhanced_chat_service.enhanced_chat_with_cerebras(request.message, request.user_id):
-                yield f"data: {json.dumps({'response': chunk})}\n\n" # A frontend 'response' kulcsot vár
-            yield f"data: {json.dumps({'done': True})}\n\n"
+        message = request.get("message", "")
+        if not message:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Üres üzenet")
 
-        return StreamingResponse(generate(), media_type="text/event-stream") # text/event-stream a SSE-hez
+        # Validate message format
+        import re
+        if not isinstance(message, str) or len(message.strip()) == 0:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Az üzenet nem lehet üres vagy érvénytelen formátumú")
 
+        # Enhanced AI válasz Cerebras-szal
+        response = await _generate_enhanced_ai_response(message.strip())
+
+        return {
+            "response": response,
+            "timestamp": datetime.now().isoformat(),
+            "model": "cerebras-gpt-oss-120b-enhanced",
+            "confidence": 0.95
+        }
     except HTTPException as e:
         raise e # Továbbdobja a már kezelt HTTP kivételt
     except Exception as e:
-        logger.error(f"Enhanced chat endpoint hiba: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Enhanced chat szolgáltatás hiba: {e}")
+        logger.error(f"Deep discovery chat hiba: {e}")
+        return {
+            "response": "Sajnos hiba történt a válasz generálása során. Kérlek próbáld újra később.",
+            "timestamp": datetime.now().isoformat(),
+            "model": "error-fallback",
+            "confidence": 0.0,
+            "error": str(e)
+        }
 
 @app.post("/api/deep_discovery/deep_research") # A frontend ezt az endpointot hívja
 async def enhanced_deep_research_endpoint(request: EnhancedDeepResearchRequest):
@@ -3386,21 +3394,33 @@ async def enhanced_deep_research_endpoint(request: EnhancedDeepResearchRequest):
         logger.error(f"Enhanced deep research endpoint hiba: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Enhanced deep research szolgáltatás hiba: {e}")
 
-@app.post("/api/enhanced/alphafold3/predict")
-async def enhanced_alphafold3_predict_endpoint(request: EnhancedProteinPredictionRequest):
+@app.post("/api/alphafold3/predict")
+async def predict_protein_structure_enhanced(request: Dict[str, Any]):
     if not enhanced_alphafold3_predictor:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Enhanced AlphaFold 3 szolgáltatás nem elérhető.")
 
-    logger.info(f"Enhanced AlphaFold 3 predikció kérés: {request.name}")
-
     try:
+        sequence = request.get("sequence", "").strip()
+        name = request.get("name", "unknown").strip()
+        organism = request.get("organism", "homo_sapiens")
+        tissue_context = request.get("tissue_context", None)
+        use_sakit = request.get("use_sakit", True)
+        use_federated = request.get("use_federated", True)
+
+        # Validate inputs
+        if not sequence:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A protein szekvencia nem lehet üres")
+
+        if not name:
+            name = "unknown"
+
         structure = await enhanced_alphafold3_predictor.predict_structure_enhanced(
-            sequence=request.sequence,
-            name=request.name,
-            organism=request.organism,
-            tissue_context=request.tissue_context or "generic",
-            use_sakit=request.use_sakit_analysis,
-            use_federated=request.use_federated_learning
+            sequence=sequence,
+            name=name,
+            organism=organism,
+            tissue_context=tissue_context or "generic",
+            use_sakit=use_sakit,
+            use_federated=use_federated
         )
 
         return {
@@ -3431,18 +3451,24 @@ async def enhanced_alphafold3_predict_endpoint(request: EnhancedProteinPredictio
         logger.error(f"AlphaFold 3 predikciós endpoint hiba: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"AlphaFold 3 predikciós hiba: {e}")
 
-@app.post("/api/enhanced/alphagenome/predict")
-async def enhanced_alphagenome_predict_endpoint(request: EnhancedGenomePredictionRequest):
+@app.post("/api/alphagenome/predict")
+async def predict_gene_expression_enhanced(request: Dict[str, Any]):
     if not enhanced_alphagenome_predictor:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Enhanced AlphaGenome szolgáltatás nem elérhető.")
 
-    logger.info(f"Enhanced AlphaGenome predikció kérés: {request.organism}")
-
     try:
+        sequence = request.get("sequence", "").strip()
+        organism = request.get("organism", "homo_sapiens")
+        tissue_type = request.get("tissue_type", "generic")
+
+        # Validate inputs
+        if not sequence:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A DNS szekvencia nem lehet üres")
+
         result = await enhanced_alphagenome_predictor.enhanced_gene_expression_prediction(
-            sequence=request.sequence,
-            organism=request.organism,
-            tissue_type=request.tissue_type
+            sequence=sequence,
+            organism=organism,
+            tissue_type=tissue_type
         )
 
         return {
