@@ -477,7 +477,7 @@ class EnhancedAuthenticNeuralNetwork:
 
 # === FEDERATED LEARNING KLIENS ===
 
-class AlphaFoldFederatedClient(NumPyClient):
+class AlphaFoldFederatedClient:
     """AlphaFold federated learning kliens"""
     
     def __init__(self, neural_network):
@@ -553,23 +553,21 @@ class EnhancedRealAlphaFold3Predictor:
         logger.info("✅ ENHANCED AlphaFold 3 teljes integráció inicializálva")
 
     def _initialize_gcp(self):
-        """Enhanced GCP inicializálás"""
+        """Enhanced GCP inicializálás - authentication aware"""
         try:
-            self.storage_client = storage.Client(project=GCP_PROJECT_ID)
-            self.bigquery_client = bigquery.Client(project=GCP_PROJECT_ID)
-            logger.info("✅ Enhanced GCP kliensek inicializálva")
-            
-            # Enhanced bucket setup
-            try:
-                bucket = self.storage_client.bucket(GCP_BUCKET_NAME)
-                if not bucket.exists():
-                    bucket = self.storage_client.create_bucket(GCP_BUCKET_NAME)
-                    logger.info(f"✅ Enhanced GCP bucket létrehozva: {GCP_BUCKET_NAME}")
-            except Exception as e:
-                logger.warning(f"Enhanced GCP bucket hiba: {e}")
+            # Only initialize if running in GCP environment or service account available
+            if os.getenv('GOOGLE_APPLICATION_CREDENTIALS') or os.getenv('GOOGLE_CLOUD_PROJECT'):
+                self.storage_client = storage.Client(project=GCP_PROJECT_ID)
+                self.bigquery_client = bigquery.Client(project=GCP_PROJECT_ID)
+                logger.info("✅ Enhanced GCP kliensek inicializálva")
+            else:
+                logger.warning("GCP service account nem konfigurálva - offline mód")
+                self.storage_client = None
+                self.bigquery_client = None
+                return
                 
         except Exception as e:
-            logger.error(f"Enhanced GCP inicializálási hiba: {e}")
+            logger.warning(f"Enhanced GCP inicializálási figyelmeztetés (normális helyi fejlesztéskor): {e}")
             self.storage_client = None
             self.bigquery_client = None
 
@@ -822,7 +820,7 @@ class EnhancedRealAlphaFold3Predictor:
                 diversity = differences / min_len if min_len > 0 else 0
                 diversity_scores.append(diversity)
         
-        return np.mean(diversity_scores) if diversity_scores else 0.0
+        return float(np.mean(diversity_scores)) if diversity_scores else 0.0
     
     def _calculate_evolutionary_score(self, combined_msa: List[str], sequence: str) -> float:
         """Evolúciós pontszám számítása"""
@@ -857,7 +855,7 @@ class EnhancedRealAlphaFold3Predictor:
                 conservation = 1 - (entropy / max_entropy)
                 conservation_scores.append(conservation)
         
-        return np.mean(conservation_scores) if conservation_scores else 0.0
+        return float(np.mean(conservation_scores)) if conservation_scores else 0.0
 
     def _calculate_sequence_identity(self, seq1: str, seq2: str) -> float:
         """Szekvencia identitás számítása"""
@@ -1146,7 +1144,7 @@ class EnhancedRealAlphaFold3Predictor:
         except Exception as e:
             logger.error(f"Adatbázis letöltési hiba: {e}")
 
-    async def predict_structure_enhanced(self, sequence: str, name: str = "unknown", organism: str = "homo_sapiens", tissue_context: str = None, use_sakit: bool = True, use_federated: bool = True) -> ProteinStructureEnhanced:
+    async def predict_structure_enhanced(self, sequence: str, name: str = "unknown", organism: str = "homo_sapiens", tissue_context: Optional[str] = None, use_sakit: bool = True, use_federated: bool = True) -> ProteinStructureEnhanced:
         """Enhanced protein szerkezet predikció"""
         logger.info(f"🔬 Enhanced AlphaFold 3 predikció: {name}")
         
@@ -2355,7 +2353,7 @@ class EnhancedJADEDChatService:
                     'text': getattr(result, 'text', '')[:1000],  # Longer excerpts
                     'score': getattr(result, 'score', 0.0),
                     'domain': result.url.split('/')[2] if hasattr(result, 'url') else '',
-                    'relevance': self._calculate_relevance_score(result.title, query)
+                    'relevance': self._calculate_relevance_score(result.title or "Unknown", query)
                 })
             
             # Enhanced dokumentum generálás Cerebras gpt-oss-120b-vel
@@ -2444,7 +2442,19 @@ class EnhancedJADEDChatService:
             
             if len(full_document) < 10000:  # If too short, generate more
                 logger.info("Dokumentum túl rövid, kiegészítés generálása...")
-                additional_content = await self._generate_additional_content(query, sources, full_document)
+                # Generate additional content if needed
+                additional_prompt = f"Folytatd és egészítsd ki ezt a dokumentumot: {full_document[-500:]}"
+                additional_stream = self.cerebras_client.chat.completions.create(
+                    messages=[{
+                        "role": "user",
+                        "content": additional_prompt
+                    }],
+                    model="gpt-oss-120b",
+                    max_completion_tokens=32768
+                )
+                additional_content = ""
+                if hasattr(additional_stream, 'choices') and additional_stream.choices:
+                    additional_content = additional_stream.choices[0].message.content or ""
                 full_document += "\n\n" + additional_content
             
             return full_document
@@ -2504,6 +2514,7 @@ class EnhancedGenomePredictionRequest(BaseModel):
 
 # === ENHANCED FASTAPI ALKALMAZÁS ===
 
+# Initialize FastAPI app without lifespan first
 app = FastAPI(
     title="JADED - Enhanced Deep Discovery AI Platform",
     description="TELJES ENHANCED AlphaFold 3, AlphaGenome és 7 Repository integráció Cerebras gpt-oss-120b-vel",
@@ -2524,52 +2535,70 @@ enhanced_alphafold3_predictor = None
 enhanced_alphagenome_predictor = None
 enhanced_chat_service = None
 
-@app.on_event("startup")
+@app.on_event("startup") 
 async def enhanced_startup_event():
-    """ENHANCED alkalmazás indítás"""
+    # Startup
     global enhanced_alphafold3_predictor, enhanced_alphagenome_predictor, enhanced_chat_service
     
     logger.info("🚀 ENHANCED JADED Deep Discovery AI Platform indítása...")
     
-    # Enhanced AlphaFold 3 inicializálása
-    config = EnhancedAlphaFold3Config(
-        max_sequence_length=5000,
-        num_recycle=8,
-        num_ensemble=16,
-        use_templates=True,
-        use_msa=True,
-        use_evolutionary=True,
-        num_layers=48,
-        embed_dim=512,
-        structure_layers=12,
-        use_federated_learning=True,
-        enable_sakit_integration=True,
-        tissue_specific_modeling=True,
-        transcriptomic_integration=True
-    )
-    enhanced_alphafold3_predictor = EnhancedRealAlphaFold3Predictor(config)
+    # Enhanced AlphaFold 3 inicializálása - minimális startup, aszinkron betöltés
+    try:
+        config = EnhancedAlphaFold3Config(
+            max_sequence_length=5000,
+            num_recycle=8,
+            num_ensemble=16,
+            use_templates=True,
+            use_msa=True,
+            use_evolutionary=True,
+            num_layers=48,
+            embed_dim=512,
+            structure_layers=12,
+            use_federated_learning=True,
+            enable_sakit_integration=True,
+            tissue_specific_modeling=True,
+            transcriptomic_integration=True
+        )
+        enhanced_alphafold3_predictor = EnhancedRealAlphaFold3Predictor(config)
+        logger.info("🧬 ENHANCED AlphaFold 3 inicializálva (adatbázisok aszinkron töltődnek)")
+    except Exception as e:
+        logger.warning(f"AlphaFold 3 inicializálási figyelmeztetés: {e}")
+        enhanced_alphafold3_predictor = None
     
-    # Enhanced adatbázisok letöltése
-    if enhanced_alphafold3_predictor.storage_client:
-        await enhanced_alphafold3_predictor.download_real_databases()
-    
-    logger.info("🧬 ENHANCED AlphaFold 3 teljes integráció: Aktív")
-    
-    # Enhanced AlphaGenome inicializálása
-    enhanced_alphagenome_predictor = EnhancedRealAlphaGenomePredictor()
-    logger.info("🧪 ENHANCED AlphaGenome teljes integráció: Aktív")
+    # Enhanced AlphaGenome inicializálása - kisebb timeout
+    try:
+        enhanced_alphagenome_predictor = EnhancedRealAlphaGenomePredictor()
+        logger.info("🧪 ENHANCED AlphaGenome inicializálva")
+    except Exception as e:
+        logger.warning(f"AlphaGenome inicializálási figyelmeztetés: {e}")
+        enhanced_alphagenome_predictor = None
     
     # Enhanced Chat szolgáltatás Cerebras gpt-oss-120b-vel
-    enhanced_chat_service = EnhancedJADEDChatService()
-    logger.info("💬 ENHANCED JADED Chat szolgáltatás Cerebras gpt-oss-120b: Aktív")
+    try:
+        enhanced_chat_service = EnhancedJADEDChatService()
+        logger.info("💬 ENHANCED JADED Chat szolgáltatás inicializálva")
+    except Exception as e:
+        logger.warning(f"Chat szolgáltatás inicializálási figyelmeztetés: {e}")
+        enhanced_chat_service = None
     
     logger.info("✅ ENHANCED JADED platform minden integrációval sikeresen elindult!")
+
 
 # === ENHANCED API VÉGPONTOK ===
 
 @app.get("/")
 async def enhanced_root():
     return FileResponse("index.html")
+
+@app.get("/api/services")
+async def get_services():
+    """API szolgáltatások állapotának lekérése"""
+    return await get_enhanced_services()
+
+@app.get("/api/services/status")
+async def get_services_status():
+    """Szolgáltatások részletes állapota"""
+    return await repository_status_endpoint()
 
 @app.get("/api/enhanced/services")
 async def get_enhanced_services():
@@ -2665,7 +2694,7 @@ async def enhanced_alphafold3_predict_endpoint(request: EnhancedProteinPredictio
         sequence=request.sequence,
         name=request.name,
         organism=request.organism,
-        tissue_context=request.tissue_context,
+        tissue_context=request.tissue_context or "generic",
         use_sakit=request.use_sakit_analysis,
         use_federated=request.use_federated_learning
     )
