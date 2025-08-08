@@ -411,10 +411,26 @@
                     { primary: '#E51284', secondary: '#0A61F7' }, { primary: '#39FF14', secondary: '#FFFF00' }
                 ];
                 this.currentIndex = 0;
+                this.initializeBaseTheme();
                 this.updateColors(this.colorPairs[0]);
                 setInterval(() => this.cyclePalette(), 30000);
                 setTimeout(() => this.auroraBlobs.forEach(b => b.classList.add('visible')), 500);
             }
+            initializeBaseTheme = () => {
+                // Set base black theme colors
+                this.root.style.setProperty('--bg', '#000000');
+                this.root.style.setProperty('--surface', 'rgba(15, 15, 15, 0.8)');
+                this.root.style.setProperty('--glass', 'rgba(255, 255, 255, 0.05)');
+                this.root.style.setProperty('--glass-strong', 'rgba(255, 255, 255, 0.1)');
+                this.root.style.setProperty('--border', 'rgba(255, 255, 255, 0.15)');
+                this.root.style.setProperty('--text', 'rgba(255, 255, 255, 0.9)');
+                this.root.style.setProperty('--text-muted', 'rgba(255, 255, 255, 0.6)');
+                this.root.style.setProperty('--radius-sm', '6px');
+                this.root.style.setProperty('--radius-md', '10px');
+                this.root.style.setProperty('--radius-lg', '16px');
+                this.root.style.setProperty('--transition-curve', 'cubic-bezier(0.4, 0, 0.2, 1)');
+                this.root.style.setProperty('--transition-color-slow', 'color 2s ease-in-out, background-color 2s ease-in-out, border-color 2s ease-in-out');
+            };
             updateColors = (pair) => {
                 const primaryRGB = this.hexToRgb(pair.primary);
                 this.root.style.setProperty('--primary', pair.primary);
@@ -571,9 +587,6 @@
 
         async function handleChatMessage(message) {
             showTypingIndicator();
-            const aiMessageElement = getEl('typingIndicator').parentElement;
-            const aiContentElement = aiMessageElement.querySelector('.ai-content');
-            aiContentElement.innerHTML = '';
 
             try {
                 const response = await fetch(`${API_BASE_URL}/chat`, {
@@ -582,45 +595,22 @@
                     body: JSON.stringify({ message: message, user_id: AppState.userId })
                 });
 
-                if (!response.body) {
-                    throw new Error("A válasz nem streamelhető.");
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
                 }
 
-                const reader = response.body.getReader();
-                const decoder = new TextDecoder();
-                let buffer = '';
-
-                while (true) {
-                    const { value, done } = await reader.read();
-                    if (done) break;
-
-                    buffer += decoder.decode(value, { stream: true });
-                    const lines = buffer.split('\n\n');
-                    buffer = lines.pop(); // Keep incomplete line in buffer
-
-                    for (const line of lines) {
-                        if (line.startsWith('data: ')) {
-                            const dataStr = line.substring(6);
-                            try {
-                                const data = JSON.parse(dataStr);
-                                if (data.content) {
-                                    aiContentElement.innerHTML += data.content;
-                                    scrollToBottom();
-                                }
-                                if (data.done) {
-                                    hideTypingIndicator();
-                                    aiContentElement.innerHTML = marked.parse(aiContentElement.innerHTML);
-                                    aiContentElement.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
-                                    return;
-                                }
-                            } catch (e) {
-                                console.error("Hiba a JSON feldolgozása közben:", e, dataStr);
-                            }
-                        }
-                    }
+                const data = await response.json();
+                hideTypingIndicator();
+                
+                if (data.response) {
+                    addAiMessage(data.response);
+                } else {
+                    addAiMessage("Válasz érkezett, de üres tartalom.");
                 }
+                
             } catch (error) {
-                console.error("Streaming hiba:", error);
+                console.error("Chat hiba:", error);
                 hideTypingIndicator();
                 addAiMessage(`Hiba történt a chat során: ${error.message}`);
             }
