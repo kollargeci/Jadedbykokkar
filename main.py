@@ -129,6 +129,16 @@ GCP_PROJECT_ID = os.getenv('GOOGLE_CLOUD_PROJECT', 'jaded-platform')
 GCP_BUCKET_NAME = 'jaded-alphafold-data'
 BIGQUERY_DATASET = 'jaded_genomics'
 
+# Pydantic modellek az API végpontokhoz
+class EnhancedProteinPredictionRequest(BaseModel):
+    sequence: str = Field(..., description="Aminosav szekvencia")
+    name: str = Field(default="unknown_protein", description="Protein neve")
+
+class EnhancedGenomePredictionRequest(BaseModel):
+    sequence: str = Field(..., description="DNS szekvencia")
+    organism: str = Field(..., description="Organizmus neve")
+    tissue_type: str = Field(..., description="Szövet típus")
+
 # Támogatott organizmusok
 SUPPORTED_ORGANISMS = {
     'homo_sapiens': {
@@ -419,7 +429,9 @@ class EnhancedJADEDChatService:
 
     async def enhanced_chat_with_cerebras(self, message: str, user_id: str = "anonymous") -> AsyncGenerator[str, None]:
         if not self.cerebras_client:
-            raise HTTPException(status_code=503, detail="Cerebras API nem elérhető")
+            # Fallback válasz ha a Cerebras nem elérhető
+            yield f"Sajnálom, a chat szolgáltatás jelenleg nem elérhető. Üzenet: {message}\n"
+            return
         try:
             stream = self.cerebras_client.chat.completions.create(
                 messages=[
@@ -522,9 +534,9 @@ async def chat_endpoint(request: Request):
     message = data.get("message", "").strip()
     if not message:
         raise HTTPException(status_code=400, detail="Üres üzenet nem küldhető")
+    if not enhanced_chat_service:
+        raise HTTPException(status_code=503, detail="Chat szolgáltatás nem elérhető")
     try:
-        async for chunk in enhanced_chat_service.enhanced_chat_with_cerebras(message):
-            yield chunk
         return StreamingResponse(
             enhanced_chat_service.enhanced_chat_with_cerebras(message),
             media_type="text/plain"
