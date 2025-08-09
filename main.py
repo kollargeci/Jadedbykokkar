@@ -179,7 +179,7 @@ GCP_BUCKET_NAME = 'jaded-alphafold-data'
 BIGQUERY_DATASET = 'jaded_genomics'
 
 # AlphaFold 3 paths and defaults
-_HOME_DIR = pathlib.Path(os.environ.get('HOME', '/home/runner'))
+_HOME_DIR = Path(os.environ.get('HOME', '/home/runner'))
 _DEFAULT_MODEL_DIR = _HOME_DIR / 'models'
 _DEFAULT_DB_DIR = _HOME_DIR / 'public_databases'
 
