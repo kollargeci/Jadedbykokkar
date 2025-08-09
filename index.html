@@ -220,11 +220,59 @@
         .service-item:hover .service-icon { transform: scale(1.1) rotate(5deg); box-shadow: 0 4px 10px var(--border-glow); border-color: var(--border-glow); }
         .service-info h4 { font-size: 0.8rem; font-weight: 600; margin-bottom: 2px; }
         .service-info p { font-size: 0.7rem; color: var(--text-muted); }
-        .main-content { flex: 1; margin-left: 0; display: flex; flex-direction: column; transition: margin-left 0.4s var(--transition-curve); min-height: 100vh; min-height: -webkit-fill-available; max-height: 100vh; max-height: -webkit-fill-available; overflow: hidden; }
-        .header { padding: 8px 12px; height: 48px; background: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .main-content { 
+            flex: 1; 
+            margin-left: 0; 
+            display: flex; 
+            flex-direction: column; 
+            transition: margin-left 0.4s var(--transition-curve); 
+            min-height: 100vh; 
+            min-height: -webkit-fill-available; 
+            max-height: 100vh; 
+            max-height: -webkit-fill-available; 
+            overflow: hidden;
+            padding-right: var(--safe-area-right);
+        }
+        .header { 
+            padding: 8px 12px; 
+            height: var(--header-height); 
+            background: var(--surface); 
+            backdrop-filter: blur(60px) saturate(180%); 
+            border-bottom: 1px solid var(--border); 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100;
+            padding-top: calc(8px + var(--safe-area-top));
+            touch-action: manipulation;
+        }
         .header-title { font-size: 1rem; font-weight: 600; margin: 0; }
-        .menu-toggle { background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px; color: var(--text); cursor: pointer; transition: all 0.2s var(--transition-curve); font-size: 0.9rem; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; will-change: transform; }
-        .menu-toggle:hover { background: var(--glass-strong); border-color: var(--border-glow); transform: scale(1.05); }
+        .menu-toggle { 
+            background: var(--glass-strong); 
+            border: 1px solid var(--border); 
+            border-radius: var(--radius-sm); 
+            padding: 6px; 
+            color: var(--text); 
+            cursor: pointer; 
+            transition: all 0.2s var(--transition-curve); 
+            font-size: 0.9rem; 
+            width: 36px; 
+            height: 36px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            will-change: transform;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .menu-toggle:active { background: var(--glass-strong); border-color: var(--border-glow); transform: scale(0.95); }
+        @media (hover: hover) {
+            .menu-toggle:hover { background: var(--glass-strong); border-color: var(--border-glow); transform: scale(1.05); }
+        }
         .chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
         .messages-container { padding: 12px; overflow-y: auto; flex: 1; }
         .welcome-screen { text-align: center; max-width: 500px; margin: 0 auto; padding: 30px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; animation: fadeIn 1s var(--transition-curve); }
@@ -241,12 +289,40 @@
         .ai-content { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm); padding: 10px 14px; line-height: 1.5; font-size: 0.9rem; }
         .ai-content pre { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin: 12px 0; font-size: 0.85rem; overflow-x: auto; }
         .ai-content code { font-family: 'SF Mono', 'Fira Code', monospace; }
-        .input-area { padding: 8px 12px; background: rgba(5, 2, 10, 0.5); backdrop-filter: blur(30px) saturate(150%); border-top: 1px solid var(--border); position: sticky; bottom: 0; z-index: 50; flex-shrink: 0; }
-        @supports (padding: max(0px)) { .input-area { padding-bottom: max(8px, env(safe-area-inset-bottom)); } }
+        .input-area { 
+            padding: 8px 12px; 
+            background: rgba(5, 2, 10, 0.5); 
+            backdrop-filter: blur(30px) saturate(150%); 
+            border-top: 1px solid var(--border); 
+            position: sticky; 
+            bottom: 0; 
+            z-index: 50; 
+            flex-shrink: 0;
+            padding-bottom: calc(8px + var(--safe-area-bottom));
+            touch-action: manipulation;
+        }
         .input-wrapper { display: flex; gap: 8px; align-items: flex-end; }
         .deep-search-toggle { width: 40px; height: 40px; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9rem; color: var(--text-muted); transition: all 0.2s var(--transition-curve); flex-shrink: 0; }
         .deep-search-toggle:hover, .deep-search-toggle.active { background: var(--glass-strong); border-color: var(--primary); color: var(--primary); transform: scale(1.05); }
-        .message-input { flex: 1; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 20px; padding: 10px 14px; color: var(--text); font-size: 0.9rem; resize: none; outline: none; transition: all 0.2s var(--transition-curve); min-height: 40px; max-height: 140px; font-family: inherit; line-height: 1.4; }
+        .message-input { 
+            flex: 1; 
+            background: var(--glass-strong); 
+            border: 1px solid var(--border); 
+            border-radius: 20px; 
+            padding: 10px 14px; 
+            color: var(--text); 
+            font-size: 0.9rem; 
+            resize: none; 
+            outline: none; 
+            transition: all 0.2s var(--transition-curve); 
+            min-height: 40px; 
+            max-height: 140px; 
+            font-family: inherit; 
+            line-height: 1.4;
+            -webkit-appearance: none;
+            -webkit-user-select: text;
+            touch-action: manipulation;
+        }
         .send-btn-container { width: 40px; height: 40px; flex-shrink: 0; }
         .send-btn { width: 100%; height: 100%; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--glass-strong); color: var(--text-muted); transition: all 0.2s var(--transition-curve); font-size: 0.9rem; }
         .send-btn.active { color: var(--primary); border-color: var(--primary); }
@@ -265,6 +341,7 @@
         <div class="aurora two"></div>
     </div>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="gesture-indicator" id="gestureIndicator"></div>
 
     <div class="container">
         <aside class="sidebar" id="sidebar" role="navigation">
@@ -394,6 +471,171 @@
             if (!logoContainer) return;
             logoContainer.innerHTML = `<svg viewBox="0 0 100 100" width="28" height="28"><rect width="100" height="100" fill="none" rx="22"/><path d="M 30 28 C 30 50 50 72 70 72" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="30" cy="72" r="6" fill="currentColor"/></svg>`;
         }
+
+        // --- Advanced iOS Gesture Handler ---
+        class iOSGestureHandler {
+            constructor() {
+                this.isGesturing = false;
+                this.startX = 0;
+                this.startY = 0;
+                this.currentX = 0;
+                this.sidebarWidth = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-width'));
+                this.threshold = 50;
+                this.gestureIndicator = getEl('gestureIndicator');
+                this.initializeGestures();
+            }
+
+            initializeGestures() {
+                // Touch events for sidebar gesture
+                document.addEventListener('touchstart', this.handleTouchStart.bind(this), { passive: false });
+                document.addEventListener('touchmove', this.handleTouchMove.bind(this), { passive: false });
+                document.addEventListener('touchend', this.handleTouchEnd.bind(this), { passive: false });
+                
+                // Edge swipe detection
+                document.addEventListener('touchstart', this.detectEdgeSwipe.bind(this), { passive: true });
+                
+                // Prevent overscroll on iOS
+                document.addEventListener('touchmove', this.preventOverscroll.bind(this), { passive: false });
+            }
+
+            detectEdgeSwipe(e) {
+                const touch = e.touches[0];
+                if (touch.clientX < 20 && !sidebar.classList.contains('open')) {
+                    this.showGestureIndicator();
+                }
+            }
+
+            showGestureIndicator() {
+                this.gestureIndicator.classList.add('visible');
+                setTimeout(() => {
+                    this.gestureIndicator.classList.remove('visible');
+                }, 2000);
+            }
+
+            handleTouchStart(e) {
+                if (e.touches.length !== 1) return;
+                
+                const touch = e.touches[0];
+                this.startX = touch.clientX;
+                this.startY = touch.clientY;
+                this.currentX = touch.clientX;
+                
+                // Check if starting from edge or sidebar area
+                const isEdgeSwipe = this.startX < 20;
+                const isSidebarOpen = sidebar.classList.contains('open');
+                const isSidebarArea = isSidebarOpen && this.startX < this.sidebarWidth;
+                
+                if (isEdgeSwipe || isSidebarArea) {
+                    this.isGesturing = true;
+                    sidebar.classList.add('dragging');
+                    e.preventDefault();
+                }
+            }
+
+            handleTouchMove(e) {
+                if (!this.isGesturing || e.touches.length !== 1) return;
+                
+                const touch = e.touches[0];
+                this.currentX = touch.clientX;
+                const deltaX = this.currentX - this.startX;
+                const deltaY = Math.abs(touch.clientY - this.startY);
+                
+                // Cancel if vertical scroll is more dominant
+                if (deltaY > Math.abs(deltaX) * 2) {
+                    this.isGesturing = false;
+                    sidebar.classList.remove('dragging');
+                    return;
+                }
+                
+                const isSidebarOpen = sidebar.classList.contains('open');
+                let progress = 0;
+                
+                if (!isSidebarOpen && deltaX > 0) {
+                    // Opening gesture
+                    progress = Math.min(deltaX / this.sidebarWidth, 1);
+                    const translateX = -this.sidebarWidth + (progress * this.sidebarWidth);
+                    sidebar.style.transform = `translateX(${translateX}px)`;
+                    sidebarOverlay.style.opacity = progress * 0.5;
+                } else if (isSidebarOpen && deltaX < 0) {
+                    // Closing gesture
+                    progress = Math.max(deltaX / this.sidebarWidth, -1);
+                    sidebar.style.transform = `translateX(${progress * this.sidebarWidth}px)`;
+                    sidebarOverlay.style.opacity = (1 + progress) * 0.5;
+                }
+                
+                e.preventDefault();
+            }
+
+            handleTouchEnd(e) {
+                if (!this.isGesturing) return;
+                
+                this.isGesturing = false;
+                sidebar.classList.remove('dragging');
+                
+                const deltaX = this.currentX - this.startX;
+                const isSidebarOpen = sidebar.classList.contains('open');
+                
+                // Determine if gesture should complete
+                let shouldToggle = false;
+                
+                if (!isSidebarOpen && deltaX > this.threshold) {
+                    shouldToggle = true;
+                } else if (isSidebarOpen && deltaX < -this.threshold) {
+                    shouldToggle = true;
+                }
+                
+                // Reset transforms
+                sidebar.style.transform = '';
+                sidebarOverlay.style.opacity = '';
+                
+                if (shouldToggle) {
+                    toggleSidebar();
+                }
+            }
+
+            preventOverscroll(e) {
+                // Prevent rubber band scrolling on iOS
+                if (e.touches.length > 1) return;
+                
+                const element = e.target;
+                const scrollTop = element.scrollTop;
+                const scrollHeight = element.scrollHeight;
+                const height = element.clientHeight;
+                const deltaY = e.touches[0].clientY - (this.startY || 0);
+                
+                if ((scrollTop <= 0 && deltaY > 0) || (scrollTop + height >= scrollHeight && deltaY < 0)) {
+                    e.preventDefault();
+                }
+            }
+        }
+
+        // --- Touch Ripple Effect ---
+        function createTouchRipple(element, x, y) {
+            if (!element || !element.querySelector) return;
+            
+            const ripple = document.createElement('span');
+            const rect = element.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            
+            ripple.className = 'touch-ripple';
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (x - rect.left - size / 2) + 'px';
+            ripple.style.top = (y - rect.top - size / 2) + 'px';
+            
+            element.style.position = 'relative';
+            element.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        // Add ripple to interactive elements
+        document.addEventListener('touchstart', (e) => {
+            const target = e.target.closest('.menu-toggle, .service-item, .start-btn, .send-btn');
+            if (target && e.touches.length === 1) {
+                const touch = e.touches[0];
+                createTouchRipple(target, touch.clientX, touch.clientY);
+            }
+        });
 
         // --- API Kommunikáció ---
         async function fetchAPI(endpoint, options = {}) {
@@ -715,11 +957,36 @@
         // --- Alkalmazás Inicializálása ---
         document.addEventListener('DOMContentLoaded', () => {
             window.themeManager = new DynamicThemeManager();
+            window.gestureHandler = new iOSGestureHandler();
             createSVGLogo();
             setupEventListeners();
             loadServices();
+            
+            // iOS specific optimizations
+            if (navigator.userAgent.includes('iPhone') || navigator.userAgent.includes('iPad')) {
+                document.body.style.setProperty('-webkit-user-select', 'none');
+                document.body.style.setProperty('-webkit-touch-callout', 'none');
+                
+                // Prevent zoom on double tap
+                let lastTouchEnd = 0;
+                document.addEventListener('touchend', (e) => {
+                    const now = (new Date()).getTime();
+                    if (now - lastTouchEnd <= 300) {
+                        e.preventDefault();
+                    }
+                    lastTouchEnd = now;
+                }, false);
+            }
+            
+            // Register service worker for PWA
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').catch(e => 
+                    console.log('Service worker registration failed:', e)
+                );
+            }
+            
             messageInput.focus();
-            console.log('🚀 JADED Deep Discovery AI Platform betöltve (Enhanced v2)');
+            console.log('🚀 JADED Deep Discovery AI Platform betöltve (Enhanced iOS PWA v3)');
         });
 
     </script>
