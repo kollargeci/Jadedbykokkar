@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>JADED - Deep Discovery AI Platform</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JADED">
+    <meta name="theme-color" content="#000000">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000' rx='22'/%3E%3Cpath d='M 30 28 C 30 50 50 72 70 72' stroke='white' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='72' r='6' fill='white'/%3E%3C/svg%3E">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22JADED%20-%20Deep%20Discovery%20AI%20Platform%22%2C%22short_name%22%3A%22JADED%22%2C%22description%22%3A%22Fejlett%20AI%20platform%20tudom%C3%A1nyos%20%C3%A9s%20innov%C3%A1ci%C3%B3s%20szolg%C3%A1ltat%C3%A1sokkal%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22theme_color%22%3A%22%2305020a%22%2C%22background_color%22%3A%22%23000000%22%2C%22scope%22%3A%22%2F%22%2C%22lang%22%3A%22hu%22%2C%22categories%22%3A%5B%22productivity%22%2C%22education%22%2C%22utilities%22%5D%7D">
+
+    <!-- Külső erőforrások optimalizált betöltéssel -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" xintegrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" xintegrity="sha512-Jk4AqjWsdSzSWCSuQTPSuNrZB9krzMLvKfrLSvynroPnSZPACE/dOi5JTc9LzS/fNENgHTgrBI8UuTqI7S2saw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" xintegrity="sha512-D9gUyxqja7hBtkWpPWGt9wfb5F/sc7FpdaSMfPMrJc3CkzXPgAenPhJ4HCWJeQ30/eIs40+o8SjF9WZpBFjJ2w==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary: #0A61F7; --secondary: #0A61F7; --accent: #0A61F7;
+            --border-glow: rgba(10, 97, 247, 0.5); --primary-rgb: 10, 97, 247; --secondary-rgb: 10, 97, 247;
+            --bg: #000000; --surface: rgba(10, 10, 10, 0.7); --glass: rgba(255, 255, 255, 0.02);
+            --glass-strong: rgba(255, 255, 255, 0.05); --border: rgba(255, 255, 255, 0.08);
+            --text: #f0f0f0; --text-muted: #94a3b8; --radius-lg: 24px; --radius-md: 16px; --radius-sm: 12px;
+            --shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+            --transition-curve: cubic-bezier(0.25, 0.8, 0.25, 1); 
+            --transition-color-slow: 15s ease-in-out; /* Nagyon lassú, szinkronizált színváltás */
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { height: 100%; height: -webkit-fill-available; scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+            min-height: 100vh; min-height: -webkit-fill-available; overflow: hidden;
+            -webkit-font-smoothing: antialiased; font-size: 15px;
+        }
+        .aurora-background { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; overflow: hidden; will-change: transform; }
+        .aurora { position: absolute; border-radius: 50%; mix-blend-mode: screen; filter: blur(120px); opacity: 0; transition: background-color var(--transition-color-slow), opacity 8s ease-in-out; animation: pulse 30s ease-in-out infinite alternate; will-change: transform, opacity; }
+        .aurora.visible { opacity: 0.3; }
+        .aurora.one { width: 80vmax; height: 80vmax; animation-name: move-one, pulse; animation-duration: 1200s, 35s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate; }
+        .aurora.two { width: 70vmax; height: 70vmax; animation-name: move-two, pulse; animation-duration: 1050s, 40s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate; }
+        @keyframes move-one { from { transform: translate(-20vw, -20vh) scale(1); } to { transform: translate(50vw, 80vh) scale(1.2); } }
+        @keyframes move-two { from { transform: translate(80vw, 30vh) scale(1); } to { transform: translate(-10vw, 60vh) scale(1.3); } }
+        @keyframes pulse { from { opacity: 0.2; } to { opacity: 0.4; } }
+        .container { display: flex; min-height: 100vh; min-height: -webkit-fill-available; position: relative; }
+        
+        .welcome-title, .modal-title, .header-title,
+        .category-title i, .ai-message strong, .typing-dot {
+            transition: color var(--transition-color-slow), background var(--transition-color-slow), text-shadow var(--transition-color-slow);
+        }
+        .progress-fill { transition: background var(--transition-color-slow); }
+        
+        .welcome-title, .modal-title, .header-title { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header-title { text-shadow: 0 0 15px var(--border-glow); }
+        .category-title i, .ai-message strong { color: var(--accent); }
+        .typing-dot { background-color: var(--primary); }
+        .service-item:hover { border-left-color: var(--primary); }
+        .input-wrapper:focus-within { border-color: var(--primary); box-shadow: 0 0 15px -2px var(--primary); }
+        
+        .sidebar { width: 260px; background: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-right: 1px solid var(--border); overflow-x: hidden; position: fixed; height: 100vh; height: -webkit-fill-available; z-index: 1000; transform: translateX(-100%); transition: transform 0.4s var(--transition-curve); display: flex; flex-direction: column; will-change: transform; }
+        .sidebar.open { transform: translateX(0); }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); z-index: 999; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease; will-change: opacity; }
+        .sidebar-overlay.active { opacity: 1; visibility: visible; }
+        .sidebar-header { padding: 12px; border-bottom: 1px solid var(--border); }
+        .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .logo-icon { width: 28px; height: 28px; transition: transform 0.3s var(--transition-curve); }
+        .logo:hover .logo-icon { transform: scale(1.15) rotate(10deg); }
+        .logo-text h1 { font-size: 1.1rem; font-weight: 700; line-height: 1.1; color: rgba(255,255,255,0.9); background: none; -webkit-text-fill-color: initial; transition: none; }
+        .logo-text p { font-size: 0.7rem; color: var(--text-muted); margin-top: 1px; font-weight: 500; }
+        .new-chat-btn { width: 100%; background: var(--glass-strong); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-md); padding: 8px 10px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s var(--transition-curve); will-change: transform, box-shadow; }
+        .new-chat-btn:hover { transform: translateY(-2px); border-color: var(--border-glow); box-shadow: 0 4px 15px -5px rgba(0,0,0,0.4), 0 0 10px -5px var(--border-glow); }
+        .sidebar-content { padding: 12px; flex-grow: 1; overflow-y: auto; }
+        .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); }
+        .made-by { font-size: 0.7rem; color: var(--text-muted); text-align: center; }
+        .service-category { margin-bottom: 12px; }
+        .category-header { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; transition: all 0.2s var(--transition-curve); min-height: 40px; }
+        .category-header .fa-chevron-down { transition: transform 0.3s var(--transition-curve); }
+        .category-header:hover { background: var(--glass-strong); border-color: var(--border-glow); transform: translateY(-1px); }
+        .category-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.8rem; }
+        .category-services { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease-out; }
+        .category-services > div { overflow: hidden; }
+        .category-services.open { grid-template-rows: 1fr; }
+        .service-item { background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 4px; cursor: pointer; transition: all 0.2s var(--transition-curve); display: flex; align-items: center; gap: 8px; margin-left: 6px; border-left: 2px solid var(--border); min-height: 44px; will-change: transform; }
+        .service-item:hover { background: var(--glass-strong); border-color: transparent transparent transparent var(--primary); transform: translateX(4px); color: #fff; }
+        .service-icon { width: 28px; height: 28px; background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; color: var(--accent); transition: all 0.3s var(--transition-curve), color var(--transition-color-slow); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+        .service-item:hover .service-icon { transform: scale(1.1) rotate(5deg); box-shadow: 0 4px 10px var(--border-glow); border-color: var(--border-glow); }
+        .service-info h4 { font-size: 0.8rem; font-weight: 600; margin-bottom: 2px; }
+        .service-info p { font-size: 0.7rem; color: var(--text-muted); }
+        .main-content { flex: 1; margin-left: 0; display: flex; flex-direction: column; transition: margin-left 0.4s var(--transition-curve); min-height: 100vh; min-height: -webkit-fill-available; max-height: 100vh; max-height: -webkit-fill-available; overflow: hidden; }
+        .header { padding: 8px 12px; height: 48px; background: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .header-title { font-size: 1rem; font-weight: 600; margin: 0; }
+        .menu-toggle { background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px; color: var(--text); cursor: pointer; transition: all 0.2s var(--transition-curve); font-size: 0.9rem; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; will-change: transform; }
+        .menu-toggle:hover { background: var(--glass-strong); border-color: var(--border-glow); transform: scale(1.05); }
+        .chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .messages-container { padding: 12px; overflow-y: auto; flex: 1; }
+        .welcome-screen { text-align: center; max-width: 500px; margin: 0 auto; padding: 30px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; animation: fadeIn 1s var(--transition-curve); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .welcome-title { font-size: 2.2rem; margin-bottom: 0.5rem; font-weight: 800; }
+        .welcome-subtitle { font-size: 0.9rem; line-height: 1.5; margin-bottom: 1.2rem; color: var(--text-muted); }
+        .start-btn { padding: 10px 20px; font-size: 0.9rem; min-height: 42px; background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text); font-weight: 600; cursor: pointer; transition: all 0.2s var(--transition-curve); display: inline-flex; align-items: center; gap: 8px; }
+        .start-btn:hover { border-color: var(--border-glow); transform: translateY(-2px) scale(1.03); }
+        .message { margin-bottom: 20px; animation: messageSlideIn 0.4s var(--transition-curve); }
+        @keyframes messageSlideIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .user-message { display: flex; justify-content: flex-end; }
+        .user-bubble { color: #fff; padding: 10px 14px; border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg); max-width: 80%; font-weight: 500; font-size: 0.9rem; line-height: 1.4; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .ai-message { display: flex; flex-direction: column; max-width: 90%; }
+        .ai-content { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm); padding: 10px 14px; line-height: 1.5; font-size: 0.9rem; }
+        .ai-content pre { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin: 12px 0; font-size: 0.85rem; overflow-x: auto; }
+        .ai-content code { font-family: 'SF Mono', 'Fira Code', monospace; }
+        .input-area { padding: 8px 12px; background: rgba(5, 2, 10, 0.5); backdrop-filter: blur(30px) saturate(150%); border-top: 1px solid var(--border); position: sticky; bottom: 0; z-index: 50; flex-shrink: 0; }
+        @supports (padding: max(0px)) { .input-area { padding-bottom: max(8px, env(safe-area-inset-bottom)); } }
+        .input-wrapper { display: flex; gap: 8px; align-items: flex-end; }
+        .deep-search-toggle { width: 40px; height: 40px; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9rem; color: var(--text-muted); transition: all 0.2s var(--transition-curve); flex-shrink: 0; }
+        .deep-search-toggle:hover, .deep-search-toggle.active { background: var(--glass-strong); border-color: var(--primary); color: var(--primary); transform: scale(1.05); }
+        .message-input { flex: 1; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 20px; padding: 10px 14px; color: var(--text); font-size: 0.9rem; resize: none; outline: none; transition: all 0.2s var(--transition-curve); min-height: 40px; max-height: 140px; font-family: inherit; line-height: 1.4; }
+        .send-btn-container { width: 40px; height: 40px; flex-shrink: 0; }
+        .send-btn { width: 100%; height: 100%; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--glass-strong); color: var(--text-muted); transition: all 0.2s var(--transition-curve); font-size: 0.9rem; }
+        .send-btn.active { color: var(--primary); border-color: var(--primary); }
+        .send-btn:hover { transform: scale(1.05); box-shadow: 0 0 12px var(--border-glow); border-color: var(--border-glow); color: var(--primary);}
+        .typing-indicator { display: flex; gap: 6px; }
+        .typing-dot { width: 7px; height: 7px; border-radius: 50%; animation: typing-bounce 1.4s infinite ease-in-out; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing-bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); } }
+        .research-indicator { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 300px; }
+        .research-header { display: flex; align-items: center; gap: 10px; justify-content: center; }
+        .research-indicator .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top: 2px solid var(--primary); border-radius: 50%; animation: spin 1.2s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .research-indicator h4 { font-weight: 600; color: var(--text); font-size: 0.85rem; margin: 0; text-align: center; }
+        .progress-section { display: flex; flex-direction: column; gap: 6px; }
+        .progress-bar { width: 100%; height: 5px; background: var(--glass-strong); border-radius: 2.5px; overflow: hidden; }
+        .progress-fill { height: 100%; transition: width 0.5s ease; background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .progress-text { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); }
+        .phase-indicator { text-align: center; font-size: 0.75rem; color: var(--text); line-height: 1.4; }
+        .phases-completed { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+        .phase-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--glass-strong); transition: all 0.3s ease; }
+        .phase-dot.completed { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+        .research-complete { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .completion-stats h3 { display: flex; align-items: center; gap: 8px; color: var(--secondary); margin-bottom: 10px; font-size: 1rem; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .stat-item { text-align: center; }
+        .stat-number { display: block; font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 0.7rem; color: var(--text-muted); }
+        .document-preview { background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all 0.2s ease; }
+        .document-preview:hover { background: var(--glass-strong); border-color: var(--primary); transform: translateY(-2px); }
+        .document-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; }
+        .document-info h4 { margin: 0 0 2px 0; font-size: 0.85rem; color: var(--text); }
+        .document-info p { margin: 0; font-size: 0.7rem; color: var(--text-muted); }
+    </style>
+</head>
+
+<body>
+    <div class="aurora-background">
+        <div class="aurora one"></div>
+        <div class="aurora two"></div>
+    </div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="container">
+        <aside class="sidebar" id="sidebar" role="navigation">
+            <header class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon" id="logo-icon-container"></div>
+                    <div class="logo-text">
+                        <h1>JADED</h1>
+                        <p>Deep Discovery AI</p>
+                    </div>
+                </div>
+                <button class="new-chat-btn" onclick="newChat()">
+                    <i class="fas fa-plus"></i>
+                    Új beszélgetés
+                </button>
+            </header>
+            <div class="sidebar-content" id="sidebarContent"></div>
+            <footer class="sidebar-footer">
+                <p class="made-by">JADED v2 by Sándor Kollár</p>
+            </footer>
+        </aside>
+
+        <main class="main-content" id="mainContent">
+            <header class="header">
+                <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menü megnyitása/bezárása">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="header-title">JADED AI Platform</h1>
+            </header>
+
+            <div class="chat-area">
+                <section class="messages-container" id="messagesContainer" aria-live="polite">
+                    <header class="welcome-screen" id="welcomeScreen">
+                        <h1 class="welcome-title">JADED</h1>
+                        <p class="welcome-subtitle">
+                            Fejlett AI asszisztensed, a Deep Discovery erejével.
+                        </p>
+                        <button class="start-btn" onclick="hideWelcome()">
+                            <i class="fas fa-rocket"></i>
+                            Kezdjük el!
+                        </button>
+                    </header>
+                </section>
+
+                <footer class="input-area">
+                    <div class="input-wrapper">
+                        <button class="deep-search-toggle" id="deepSearchToggle" onclick="toggleDeepSearch()" title="Deep Search aktiválása" aria-label="Deep Search aktiválása">
+                            <i class="fas fa-microscope"></i>
+                        </button>
+                        <textarea 
+                            class="message-input" 
+                            id="messageInput" 
+                            placeholder="Írj egy üzenetet..."
+                            rows="1"
+                            aria-label="Üzenet beviteli mező"
+                        ></textarea>
+                        <div class="send-btn-container">
+                            <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Üzenet küldése">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- Globális Állapot és Konfiguráció ---
+        const AppState = {
+            isTyping: false,
+            // A 'service_type' mostantól dinamikusan változik a felhasználó választása alapján
+            selectedService: 'general', 
+            isDeepSearchActive: false,
+        };
+        const API_BASE_URL = '/api';
+
+        // --- DOM Elemek Gyors Elérése ---
+        const getEl = (id) => document.getElementById(id);
+        const sidebar = getEl('sidebar'), sidebarOverlay = getEl('sidebarOverlay'),
+              sidebarContent = getEl('sidebarContent'),
+              messagesContainer = getEl('messagesContainer'), messageInput = getEl('messageInput'),
+              sendBtn = getEl('sendBtn'), deepSearchToggle = getEl('deepSearchToggle'),
+              headerTitle = getEl('mainContent').querySelector('.header-title');
+        let welcomeScreen = getEl('welcomeScreen');
+
+        // --- Szinkronizált Téma Kezelő (Változatlan) ---
+        class DynamicThemeManager {
+            constructor() {
+                this.root = document.documentElement;
+                this.auroraBlobs = document.querySelectorAll('.aurora-background .aurora');
+                this.colorPairs = [
+                    { primary: '#0A61F7', secondary: '#39FF14' }, { primary: '#0A61F7', secondary: '#FF2D55' },
+                    { primary: '#FF2D55', secondary: '#AF52DE' }, { primary: '#AF52DE', secondary: '#E51284' },
+                    { primary: '#E51284', secondary: '#0A61F7' }, { primary: '#39FF14', secondary: '#FFFF00' }
+                ];
+                this.currentIndex = 0;
+                this.updateColors(this.colorPairs[0]);
+                setInterval(this.cyclePalette, 30000);
+                setTimeout(() => this.auroraBlobs.forEach(b => b.classList.add('visible')), 500);
+            }
+            updateColors = (pair) => {
+                const primaryRGB = this.hexToRgb(pair.primary);
+                this.root.style.setProperty('--primary', pair.primary);
+                this.root.style.setProperty('--secondary', pair.secondary);
+                this.root.style.setProperty('--accent', pair.primary);
+                this.root.style.setProperty('--border-glow', `rgba(${primaryRGB}, 0.5)`);
+                this.root.style.setProperty('--primary-rgb', primaryRGB);
+                this.auroraBlobs.forEach((blob, i) => {
+                    blob.style.backgroundColor = i % 2 === 0 ? pair.primary : pair.secondary;
+                });
+            };
+            hexToRgb = (hex) => {
+                let r=0,g=0,b=0;
+                if(hex.length==7){r=parseInt(hex.substring(1,3),16);g=parseInt(hex.substring(3,5),16);b=parseInt(hex.substring(5,7),16);}
+                return `${r},${g},${b}`;
+            };
+            cyclePalette = () => { 
+                this.currentIndex = (this.currentIndex + 1) % this.colorPairs.length; 
+                this.updateColors(this.colorPairs[this.currentIndex]); 
+            };
+        }
+
+        // --- API Kommunikáció (Frissítve) ---
+        async function fetchAPI(endpoint, options = {}) {
+            try {
+                const url = `${API_BASE_URL}${endpoint}`;
+                const response = await fetch(url, {
+                    method: 'POST', // Default to POST
+                    ...options,
+                    headers: { 'Content-Type': 'application/json', ...options.headers }
+                });
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`HTTP ${response.status}: ${errorData.detail || response.statusText}`);
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                hideTypingIndicator();
+                addAiMessage(`Hiba történt a szerverrel való kommunikáció során: ${error.message}`);
+                throw error;
+            }
+        }
+
+        // --- UI Kezelő Függvények (Frissítve) ---
+        function createSVGLogo() {
+            const container = getEl('logo-icon-container');
+            if(container) container.innerHTML = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;"><path d="M 30 28 C 30 50 50 72 70 72" stroke="rgba(255,255,255,0.8)" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="30" cy="72" r="6" fill="rgba(255,255,255,0.8)"/></svg>`;
+        }
+
+        function toggleSidebar() { sidebar.classList.toggle('open'); sidebarOverlay.classList.toggle('active'); }
+        function closeSidebar() { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); }
+        function hideWelcome() { if (welcomeScreen) { welcomeScreen.style.display = 'none'; welcomeScreen = null; } }
+
+        function newChat() {
+            messagesContainer.innerHTML = '';
+            const newWelcomeScreen = document.createElement('header');
+            newWelcomeScreen.className = 'welcome-screen';
+            newWelcomeScreen.id = 'welcomeScreen';
+            newWelcomeScreen.innerHTML = `<h1 class="welcome-title">JADED</h1><p class="welcome-subtitle">Készen állok a következő feladatra. Válassz egy szolgáltatást, vagy kérdezz bármit!</p><button class="start-btn" onclick="hideWelcome()"><i class="fas fa-rocket"></i> Kezdjük el!</button>`;
+            messagesContainer.appendChild(newWelcomeScreen);
+            welcomeScreen = getEl('welcomeScreen');
+            messageInput.value = '';
+            messageInput.dispatchEvent(new Event('input'));
+            messageInput.focus();
+            AppState.selectedService = 'general';
+            headerTitle.innerText = 'JADED AI Platform';
+            closeSidebar();
+        }
+
+        function toggleDeepSearch() {
+            AppState.isDeepSearchActive = !AppState.isDeepSearchActive;
+            deepSearchToggle.classList.toggle('active', AppState.isDeepSearchActive);
+            messageInput.placeholder = AppState.isDeepSearchActive ? 'Deep Search kutatási téma...' : 'Írj egy üzenetet...';
+        }
+
+        // --- Szolgáltatások Betöltése (Teljesen Újraírva) ---
+        async function loadServices() {
+            try {
+                const data = await fetchAPI('/services', { method: 'GET' });
+                const { services } = data;
+                sidebarContent.innerHTML = ''; 
+
+                const categoryMeta = {
+                    structural_biology: { name: 'Strukturális Biológia', icon: 'fa-dna' },
+                    genomics: { name: 'Genomika', icon: 'fa-sitemap' },
+                    ai_assistant: { name: 'AI Asszisztensek', icon: 'fa-robot' },
+                    default: { name: 'Egyéb Szolgáltatások', icon: 'fa-star' }
+                };
+                
+                const categories = {};
+                services.forEach(service => {
+                    const categoryId = service.category || 'default';
+                    if (!categories[categoryId]) {
+                        categories[categoryId] = [];
+                    }
+                    categories[categoryId].push(service);
+                });
+
+                for (const categoryId in categories) {
+                    const serviceList = categories[categoryId];
+                    const meta = categoryMeta[categoryId] || categoryMeta.default;
+                    
+                    let servicesHTML = serviceList.map(service => {
+                        const safeServiceName = escapeHtml(service.name);
+                        const safeDescription = escapeHtml(service.description);
+                        const statusClass = service.status !== 'active' ? 'disabled' : '';
+                        const statusTitle = service.status !== 'active' ? ' (nem elérhető)' : '';
+
+                        return `<div class="service-item ${statusClass}" onclick="selectService('${service.id}', '${safeServiceName}')" title="${safeDescription}${statusTitle}">
+                                    <div class="service-icon"><i class="fas ${meta.icon}"></i></div>
+                                    <div class="service-info"><h4>${safeServiceName}</h4><p>${safeDescription}</p></div>
+                                </div>`;
+                    }).join('');
+
+                    const categoryDiv = document.createElement('div');
+                    categoryDiv.className = 'service-category';
+                    categoryDiv.innerHTML = `
+                        <div class="category-header" onclick="toggleCategory(this)">
+                            <div class="category-title"><i class="fas ${meta.icon}"></i><span>${meta.name}</span></div>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="category-services"><div>${servicesHTML}</div></div>`;
+                    sidebarContent.appendChild(categoryDiv);
+                }
+            } catch (error) {
+                sidebarContent.innerHTML = '<p style="padding:1rem;color:var(--text-muted);">Szolgáltatások betöltése sikertelen.</p>';
+            }
+        }
+
+        function toggleCategory(headerElement) {
+            const services = headerElement.nextElementSibling;
+            const chevron = headerElement.querySelector('.fa-chevron-down');
+            const isOpen = services.classList.toggle('open');
+            chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+        
+        function selectService(serviceId, serviceName) {
+            AppState.selectedService = serviceId;
+            headerTitle.innerText = serviceName;
+            
+            hideWelcome();
+            
+            let prompt = `Kiválasztott szolgáltatás: ${serviceName}. Adj meg egy releváns bemenetet (pl. protein szekvencia, DNS szekvencia, vagy egy kérdés).`;
+            if (serviceId.includes('alphafold')) {
+                prompt = 'Add meg a protein szekvenciát az AlphaFold 3 elemzéshez.';
+            } else if (serviceId.includes('alphagenome')) {
+                prompt = 'Add meg a DNS/RNS szekvenciát a genomikai elemzéshez.';
+            }
+
+            addAiMessage(prompt);
+            messageInput.focus();
+            closeSidebar();
+        }
+
+        // --- Üzenetküldés és Megjelenítés (Frissítve) ---
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || AppState.isTyping) return;
+
+            hideWelcome();
+            addUserMessage(message);
+            messageInput.value = '';
+            messageInput.dispatchEvent(new Event('input'));
+            
+            showTypingIndicator();
+            try {
+                // A backend most már a service_type alapján irányít
+                const response = await fetchAPI('/chat', {
+                    body: JSON.stringify({ 
+                        message: message, 
+                        service_type: AppState.selectedService 
+                    })
+                });
+                hideTypingIndicator();
+                // A backend válasza komplex objektum lehet
+                handleBackendResponse(response);
+            } catch (error) {
+                // A hiba kezelése már megtörténik a fetchAPI-ban
+            }
+        }
+        
+        // --- Új függvény a komplex backend válaszok kezelésére ---
+        function handleBackendResponse(data) {
+            if (data.response) {
+                addAiMessage(data.response);
+            }
+            
+            // Speciális biológiai elemzések megjelenítése
+            if (data.biological_analysis) {
+                data.biological_analysis.forEach(analysis => {
+                    if (analysis.type === 'protein_analysis' && analysis.analysis.structure_prediction) {
+                        const pdbContent = analysis.analysis.structure_prediction.pdb_structure;
+                        const confidence = analysis.analysis.structure_prediction.confidence_scores.overall.mean_plddt.toFixed(2);
+                        let analysisHtml = `<strong>Protein Elemzés Eredménye:</strong><br>
+                                            Átlagos pLDDT Konfidencia: <strong>${confidence}</strong><br>
+                                            <details>
+                                                <summary>PDB Struktúra Megtekintése</summary>
+                                                <pre><code>${escapeHtml(pdbContent)}</code></pre>
+                                            </details>`;
+                        addAiMessage(analysisHtml);
+                    } else if (analysis.type === 'genomic_analysis' && analysis.analysis.genomic_analysis) {
+                         const gcContent = (analysis.analysis.genomic_analysis.sequence_info.gc_content * 100).toFixed(2);
+                         let analysisHtml = `<strong>Genomikai Elemzés Eredménye:</strong><br>
+                                            GC Tartalom: <strong>${gcContent}%</strong><br>
+                                            A részletesebb elemzés a backend logokban érhető el.`;
+                        addAiMessage(analysisHtml);
+                    }
+                });
+            }
+        }
+
+
+        function addUserMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.innerHTML = `<div class="user-bubble">${escapeHtml(message)}</div>`;
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function addAiMessage(content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai-message';
+            // A marked.parse() már kezeli a HTML-t, ha van benne
+            const parsedContent = window.marked ? marked.parse(content) : escapeHtml(content);
+            messageDiv.innerHTML = `<div class="ai-content">${parsedContent}</div>`;
+            messagesContainer.appendChild(messageDiv);
+            messageDiv.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            if (AppState.isTyping) return;
+            AppState.isTyping = true;
+            sendBtn.disabled = true;
+            const indicator = document.createElement('div');
+            indicator.id = 'typingIndicator';
+            indicator.className = 'message ai-message';
+            indicator.innerHTML = `<div class="ai-content" style="padding:14px 16px;width:min-content;"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+            messagesContainer.appendChild(indicator);
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            AppState.isTyping = false;
+            sendBtn.disabled = false;
+            getEl('typingIndicator')?.remove();
+        }
+        
+        // --- Segédfüggvények ---
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        function scrollToBottom() {
+            messagesContainer.scrollTo({ top: messagesContainer.scrollHeight, behavior: 'smooth' });
+        }
+
+        // --- Eseménykezelők Beállítása ---
+        function setupEventListeners() {
+            messageInput.addEventListener('input', () => {
+                sendBtn.classList.toggle('active', messageInput.value.trim().length > 0);
+                messageInput.style.height = 'auto';
+                messageInput.style.height = `${Math.min(messageInput.scrollHeight, 140)}px`;
+            });
+            messageInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!sendBtn.disabled) sendMessage(); }
+            });
+            sidebarOverlay.addEventListener('click', closeSidebar);
+        }
+
+        // --- Alkalmazás Inicializálása ---
+        document.addEventListener('DOMContentLoaded', () => {
+            window.themeManager = new DynamicThemeManager();
+            createSVGLogo();
+            setupEventListeners();
+            loadServices();
+            messageInput.focus();
+        });
+
+    </script>
+</body>
+</html>
