@@ -440,6 +440,15 @@ class EnhancedJADEDChatService:
             logger.error(f"Cerebras chat hiba: {e}")
             raise HTTPException(status_code=503, detail=str(e))
 
+class EnhancedProteinPredictionRequest(BaseModel):
+    sequence: str = Field(..., description="Aminosav szekvencia")
+    name: str = Field(default="unknown_protein", description="Protein neve")
+
+class EnhancedGenomePredictionRequest(BaseModel):
+    sequence: str = Field(..., description="DNS szekvencia")
+    organism: str = Field(..., description="Organizmus neve")
+    tissue_type: str = Field(..., description="Szövet típus")
+
 class TranscriptomicIntegrator:
     def __init__(self):
         self.initialized = TRANSCRIPTOMIC_AVAILABLE
@@ -523,8 +532,6 @@ async def chat_endpoint(request: Request):
     if not message:
         raise HTTPException(status_code=400, detail="Üres üzenet nem küldhető")
     try:
-        async for chunk in enhanced_chat_service.enhanced_chat_with_cerebras(message):
-            yield chunk
         return StreamingResponse(
             enhanced_chat_service.enhanced_chat_with_cerebras(message),
             media_type="text/plain"
