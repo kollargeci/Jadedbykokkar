@@ -2,16 +2,31 @@
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>JADED - Deep Discovery AI Platform</title>
 
-    <!-- PWA Meta Tags -->
+    <!-- Enhanced iOS PWA Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="JADED">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="format-detection" content="telephone=no">
     <meta name="theme-color" content="#000000">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000' rx='22'/%3E%3Cpath d='M 30 28 C 30 50 50 72 70 72' stroke='white' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='72' r='6' fill='white'/%3E%3C/svg%3E">
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22JADED%20-%20Deep%20Discovery%20AI%20Platform%22%2C%22short_name%22%3A%22JADED%22%2C%22description%22%3A%22Fejlett%20AI%20platform%20tudom%C3%A1nyos%20%C3%A9s%20innov%C3%A1ci%C3%B3s%20szolg%C3%A1ltat%C3%A1sokkal%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22theme_color%22%3A%22%2305020a%22%2C%22background_color%22%3A%22%23000000%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520100%2520100%27%253E%253Crect%2520width%3D%27100%27%2520height%3D%27100%27%2520fill%3D%27%2523000%27%2520rx%3D%2722%27%2F%253E%253Cpath%2520d%3D%27M%252030%252028%2520C%252030%252050%252050%252072%252070%252072%27%2520stroke%3D%27white%27%2520stroke-width%3D%278%27%2520fill%3D%27none%27%2520stroke-linecap%3D%27round%27%2F%253E%253Ccircle%2520cx%3D%2730%27%2520cy%3D%2772%27%2520r%3D%276%27%2520fill%3D%27white%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- iOS App Icons for all screen sizes -->
+    <link rel="apple-touch-icon" sizes="57x57" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 57 57'%3E%3Crect width='57' height='57' fill='%23000' rx='12'/%3E%3Cpath d='M 17 16 C 17 28 28 40 40 40' stroke='%230A61F7' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='40' r='3' fill='%230A61F7'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="60x60" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' fill='%23000' rx='13'/%3E%3Cpath d='M 18 17 C 18 29 29 42 42 42' stroke='%230A61F7' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='42' r='3' fill='%230A61F7'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="72x72" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' fill='%23000' rx='16'/%3E%3Cpath d='M 21 20 C 21 35 35 51 51 51' stroke='%230A61F7' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='51' r='4' fill='%230A61F7'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="76x76" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76'%3E%3Crect width='76' height='76' fill='%23000' rx='17'/%3E%3Cpath d='M 22 21 C 22 37 37 54 54 54' stroke='%230A61F7' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='54' r='4' fill='%230A61F7'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="114x114" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 114 114'%3E%3Crect width='114' height='114' fill='%23000' rx='25'/%3E%3Cpath d='M 34 32 C 34 55 55 80 80 80' stroke='%230A61F7' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='34' cy='80' r='6' fill='%230A61F7'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="120x120" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23000' rx='26'/%3E%3Cpath d='M 36 34 C 36 58 58 84 84 84' stroke='%230A61F7' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='36' cy='84' r='6' fill='%230A61F7'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="144x144" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Crect width='144' height='144' fill='%23000' rx='32'/%3E%3Cpath d='M 43 40 C 43 69 69 101 101 101' stroke='%230A61F7' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='101' r='7' fill='%230A61F7'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="152x152" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 152 152'%3E%3Crect width='152' height='152' fill='%23000' rx='33'/%3E%3Cpath d='M 45 42 C 45 73 73 107 107 107' stroke='%230A61F7' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='45' cy='107' r='7' fill='%230A61F7'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23000' rx='40'/%3E%3Cpath d='M 54 50 C 54 86 86 126 126 126' stroke='%230A61F7' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='126' r='8' fill='%230A61F7'/%3E%3C/svg%3E">
+    
+    <!-- Enhanced PWA Manifest -->
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22JADED%20-%20Deep%20Discovery%20AI%20Platform%22%2C%22short_name%22%3A%22JADED%22%2C%22description%22%3A%22Fejlett%20AI%20platform%20tudom%C3%A1nyos%20kutat%C3%A1shoz%20%C3%A9s%20AlphaFold%203%20implement%C3%A1ci%C3%B3val%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22theme_color%22%3A%22%23000000%22%2C%22background_color%22%3A%22%23000000%22%2C%22categories%22%3A%5B%22productivity%22%2C%22education%22%2C%22science%22%5D%2C%22prefer_related_applications%22%3Afalse%2C%22launch_handler%22%3A%7B%22client_mode%22%3A%22navigate-existing%22%7D%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520fill%3D%27%2523000%27%2520rx%3D%2742%27%2F%253E%253Cpath%2520d%3D%27M%252057%252054%2520C%252057%252092%252092%2520134%2520134%2520134%27%2520stroke%3D%27%25230A61F7%27%2520stroke-width%3D%2711%27%2520fill%3D%27none%27%2520stroke-linecap%3D%27round%27%2F%253E%253Ccircle%2520cx%3D%2757%27%2520cy%3D%27134%27%2520r%3D%279%27%2520fill%3D%27%25230A61F7%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520fill%3D%27%2523000%27%2520rx%3D%27112%27%2F%253E%253Cpath%2520d%3D%27M%2520153%2520144%2520C%2520153%2520245%2520245%2520358%2520358%2520358%27%2520stroke%3D%27%25230A61F7%27%2520stroke-width%3D%2728%27%2520fill%3D%27none%27%2520stroke-linecap%3D%27round%27%2F%253E%253Ccircle%2520cx%3D%27153%27%2520cy%3D%27358%27%2520r%3D%2724%27%2520fill%3D%27%25230A61F7%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%2C%22shortcuts%22%3A%5B%7B%22name%22%3A%22AlphaFold%25203%22%2C%22short_name%22%3A%22AlphaFold%22%2C%22url%22%3A%22%2F%3Fservice%3Dalphafold3%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%252096%252096%27%253E%253Crect%2520width%3D%2796%27%2520height%3D%2796%27%2520fill%3D%27%25230A61F7%27%2520rx%3D%2721%27%2F%253E%253Cpath%2520d%3D%27M%252028%252027%2520C%252028%252044%252044%252064%252064%252064%27%2520stroke%3D%27white%27%2520stroke-width%3D%276%27%2520fill%3D%27none%27%2520stroke-linecap%3D%27round%27%2F%253E%253Ccircle%2520cx%3D%2728%27%2520cy%3D%2764%27%2520r%3D%275%27%2520fill%3D%27white%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%2296x96%22%7D%5D%7D%2C%7B%22name%22%3A%22AlphaGenome%22%2C%22short_name%22%3A%22Genome%22%2C%22url%22%3A%22%2F%3Fservice%3Dalphagenome%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%252096%252096%27%253E%253Crect%2520width%3D%2796%27%2520height%3D%2796%27%2520fill%3D%27%25230A61F7%27%2520rx%3D%2721%27%2F%253E%253Cpath%2520d%3D%27M%252024%252024%2520L%252072%252024%2520L%252072%252048%2520L%252048%252048%2520L%252048%252072%2520L%252024%252072%2520Z%27%2520fill%3D%27none%27%2520stroke%3D%27white%27%2520stroke-width%3D%274%27%2520stroke-linejoin%3D%27round%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%2296x96%22%7D%5D%7D%5D%7D">
 
     <!-- Külső erőforrások optimalizált betöltéssel -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -33,6 +48,51 @@
             --shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
             --transition-curve: cubic-bezier(0.25, 0.8, 0.25, 1); 
             --transition-color-slow: 120s ease-in-out;
+            
+            /* iOS specific responsive variables */
+            --sidebar-width: 280px;
+            --header-height: 56px;
+            --safe-area-top: env(safe-area-inset-top, 0px);
+            --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-area-left: env(safe-area-inset-left, 0px);
+            --safe-area-right: env(safe-area-inset-right, 0px);
+        }
+        
+        /* iOS Device Specific Adaptations */
+        @supports (-webkit-touch-callout: none) {
+            :root {
+                --header-height: calc(56px + var(--safe-area-top));
+            }
+        }
+        
+        /* iPhone SE (1st gen, 5s) - 320px */
+        @media screen and (max-width: 320px) {
+            :root { --sidebar-width: 260px; --radius-lg: 18px; --radius-md: 14px; }
+            .welcome-title { font-size: 1.8rem; }
+            .sidebar { font-size: 14px; }
+        }
+        
+        /* iPhone 6/7/8 - 375px */
+        @media screen and (max-width: 375px) and (min-width: 321px) {
+            :root { --sidebar-width: 270px; }
+        }
+        
+        /* iPhone X/11/12/13/14 standard - 390px */
+        @media screen and (max-width: 414px) and (min-width: 376px) {
+            :root { --sidebar-width: 280px; }
+        }
+        
+        /* iPhone Plus/Max models - 428px+ */
+        @media screen and (min-width: 415px) {
+            :root { --sidebar-width: 300px; }
+            .welcome-title { font-size: 2.4rem; }
+        }
+        
+        /* Landscape orientation adjustments */
+        @media screen and (orientation: landscape) and (max-height: 500px) {
+            :root { --sidebar-width: 260px; --header-height: 44px; }
+            .welcome-screen { padding: 20px 15px; }
+            .welcome-title { font-size: 1.6rem; }
         }
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { height: 100%; height: -webkit-fill-available; scroll-behavior: smooth; }
@@ -63,10 +123,78 @@
         .typing-dot { background-color: var(--primary); }
         .service-item:hover { border-left-color: var(--primary); }
         
-        .sidebar { width: 260px; background: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-right: 1px solid var(--border); overflow-x: hidden; position: fixed; height: 100vh; height: -webkit-fill-available; z-index: 1000; transform: translateX(-100%); transition: transform 0.4s var(--transition-curve); display: flex; flex-direction: column; will-change: transform; }
+        .sidebar { 
+            width: var(--sidebar-width); 
+            background: var(--surface); 
+            backdrop-filter: blur(60px) saturate(180%); 
+            border-right: 1px solid var(--border); 
+            overflow-x: hidden; 
+            position: fixed; 
+            height: 100vh; 
+            height: -webkit-fill-available; 
+            z-index: 1000; 
+            transform: translateX(-100%); 
+            transition: transform 0.4s var(--transition-curve); 
+            display: flex; 
+            flex-direction: column; 
+            will-change: transform;
+            padding-top: var(--safe-area-top);
+            padding-left: var(--safe-area-left);
+            padding-bottom: var(--safe-area-bottom);
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+        }
         .sidebar.open { transform: translateX(0); }
-        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); z-index: 999; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease; will-change: opacity; }
+        .sidebar.dragging { transition: none; }
+        .sidebar-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100vw; 
+            height: 100vh; 
+            background: rgba(0, 0, 0, 0.5); 
+            backdrop-filter: blur(10px); 
+            z-index: 999; 
+            opacity: 0; 
+            visibility: hidden; 
+            transition: opacity 0.4s ease, visibility 0.4s ease; 
+            will-change: opacity;
+            touch-action: none;
+        }
         .sidebar-overlay.active { opacity: 1; visibility: visible; }
+        
+        /* iOS-style gesture indicator */
+        .gesture-indicator {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            width: 4px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 0 4px 4px 0;
+            transform: translateY(-50%) translateX(-2px);
+            opacity: 0;
+            transition: all 0.3s var(--transition-curve);
+            z-index: 1001;
+            pointer-events: none;
+        }
+        .gesture-indicator.visible {
+            opacity: 0.7;
+            transform: translateY(-50%) translateX(0);
+        }
+        
+        /* Enhanced touch feedback */
+        .touch-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            pointer-events: none;
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+        }
+        @keyframes ripple {
+            to { transform: scale(4); opacity: 0; }
+        }
         .sidebar-header { padding: 12px; border-bottom: 1px solid var(--border); }
         .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
         .logo-icon { width: 28px; height: 28px; transition: transform 0.3s var(--transition-curve); }
