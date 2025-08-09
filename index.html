@@ -403,7 +403,7 @@
             showTypingIndicator();
 
             try {
-                const response = await fetch(`${API_BASE_URL}/enhanced/chat`, {
+                const response = await fetch(`${API_BASE_URL}/chat`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ message: message, user_id: AppState.userId })
@@ -477,7 +477,7 @@
             showTypingIndicator();
 
             try {
-                const response = await fetch(`${API_BASE_URL}/enhanced/deepsearch`, {
+                const response = await fetch(`${API_BASE_URL}/deepsearch`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ query: query })
