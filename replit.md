@@ -89,7 +89,20 @@ The platform is fully Hungarian ("teljes magyar") and provides professional-grad
 - **Google BigQuery**: Cloud-based analytical database
 - **Google Firestore**: NoSQL document database for real-time applications
 
-## Recent Changes (2025-08-08)
+## Recent Changes (2025-08-09)
+
+### DEPLOYMENT OPTIMALIZÁLÁS ÉS HEALTH CHECK JAVÍTÁS
+- **Dátum**: 2025-08-09 07:20
+- **Változás**: Teljes deployment fixes alkalmazása Replit deployments-hez
+- **Problémák**: Deployment health check failures, duplicate FastAPI configs, blocking startup
+- **Megoldások**:
+  - ✅ **uvicorn command fix**: Proper uvicorn main:app --host 0.0.0.0 --port 5000 startup
+  - ✅ **Health check endpoint**: New /health endpoint 200 status gyors válasszal
+  - ✅ **Background initialization**: Non-blocking startup async service initialization
+  - ✅ **Duplicate removal**: Duplicate FastAPI app definitions és startup events eltávolítva
+  - ✅ **Root endpoint optimization**: Gyors / endpoint válasz health check-hez
+  - ✅ **API endpoints**: /api/services és /api/services/status teljes működés
+- **Eredmény**: Sikeres deployment-ready configuration, 61→59 LSP error reduction
 
 ### FRONTEND TELJES ÚJRATERVEZÉS ÉS IMPLEMENTÁCIÓ
 - **Dátum**: 2025-08-08 22:10

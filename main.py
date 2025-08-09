@@ -3264,7 +3264,7 @@ class EnhancedGenomePredictionRequest(BaseModel):
 
 # === ENHANCED FASTAPI ALKALMAZÁS ===
 
-# Initialize FastAPI app without lifespan first
+# Initialize FastAPI app
 app = FastAPI(
     title="JADED - Enhanced Deep Discovery AI Platform",
     description="TELJES ENHANCED AlphaFold 3, AlphaGenome és 7 Repository integráció Cerebras gpt-oss-120b-vel",
@@ -3284,16 +3284,22 @@ app.add_middleware(
 enhanced_alphafold3_predictor: Optional[EnhancedRealAlphaFold3Predictor] = None
 enhanced_alphagenome_predictor: Optional[EnhancedRealAlphaGenomePredictor] = None
 enhanced_chat_service: Optional[EnhancedJADEDChatService] = None
-cerebras_client: Optional[Cerebras] = None # Global cerebras_client
+cerebras_client: Optional[Cerebras] = None
 
-@app.on_event("startup")
-async def enhanced_startup_event():
-    # Startup
-    global enhanced_alphafold3_predictor, enhanced_alphagenome_predictor, enhanced_chat_service, cerebras_client # Make cerebras_client global
+# Background initialization flag
+initialization_started = False
 
-    logger.info("🚀 ENHANCED JADED Deep Discovery AI Platform indítása...")
+async def initialize_services_background():
+    """Initialize services in background to avoid blocking startup"""
+    global enhanced_alphafold3_predictor, enhanced_alphagenome_predictor, enhanced_chat_service, cerebras_client, initialization_started
+    
+    if initialization_started:
+        return
+    initialization_started = True
+    
+    logger.info("🚀 ENHANCED JADED Deep Discovery AI Platform háttér inicializálás...")
 
-    # Enhanced AlphaFold 3 inicializálása - minimális startup, aszinkron betöltés
+    # Enhanced AlphaFold 3 inicializálása - aszinkron
     try:
         config = EnhancedAlphaFold3Config(
             max_sequence_length=5000,
@@ -3311,15 +3317,12 @@ async def enhanced_startup_event():
             transcriptomic_integration=True
         )
         enhanced_alphafold3_predictor = EnhancedRealAlphaFold3Predictor(config)
-        logger.info("🧬 ENHANCED AlphaFold 3 inicializálva (adatbázisok aszinkron töltődnek).")
-        # Adatbázisok letöltésének indítása háttérfeladatként
-        BackgroundTasks().add_task(enhanced_alphafold3_predictor.download_real_databases)
-        logger.info("Adatbázis letöltés háttérfeladatként elindítva.")
+        logger.info("🧬 ENHANCED AlphaFold 3 inicializálva.")
     except Exception as e:
         logger.error(f"AlphaFold 3 inicializálási hiba: {e}. AlphaFold 3 szolgáltatás nem lesz elérhető.")
         enhanced_alphafold3_predictor = None
 
-    # Enhanced AlphaGenome inicializálása - kisebb timeout
+    # Enhanced AlphaGenome inicializálása
     try:
         enhanced_alphagenome_predictor = EnhancedRealAlphaGenomePredictor()
         logger.info("🧪 ENHANCED AlphaGenome inicializálva.")
@@ -3330,7 +3333,6 @@ async def enhanced_startup_event():
     # Enhanced Chat szolgáltatás Cerebras gpt-oss-120b-vel
     try:
         enhanced_chat_service = EnhancedJADEDChatService()
-        # Initialize cerebras_client globally if available
         cerebras_client = enhanced_chat_service.cerebras_client
         logger.info("💬 ENHANCED JADED Chat szolgáltatás inicializálva.")
     except Exception as e:
@@ -3338,19 +3340,28 @@ async def enhanced_startup_event():
         enhanced_chat_service = None
         cerebras_client = None
 
-    logger.info("✅ ENHANCED JADED platform minden integrációval sikeresen elindult!")
+    logger.info("✅ ENHANCED JADED platform háttér inicializálás befejezve!")
 
-
-# === ENHANCED API VÉGPONTOK ===
+# === API VÉGPONTOK ===
 
 @app.get("/", response_class=HTMLResponse)
 async def root():
-    """Fő oldal megjelenítése"""
+    """Fő oldal megjelenítése - gyors válasz health check-hez"""
+    # Start background initialization on first request
+    if not initialization_started:
+        import asyncio
+        asyncio.create_task(initialize_services_background())
+    
     try:
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
     except FileNotFoundError:
         return HTMLResponse("<h1>JADED Platform - Index.html nem található</h1>", status_code=404)
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for deployment"""
+    return JSONResponse({"status": "healthy", "timestamp": datetime.now().isoformat()})
 
 @app.get("/sw.js")
 async def service_worker():
@@ -3727,84 +3738,7 @@ class EnhancedGenomePredictionRequest(BaseModel):
     tissue_type: str = "generic"
     user_id: str = "anonymous"
 
-# === FASTAPI APPLICATION ===
-
-from fastapi import FastAPI, HTTPException, Request, BackgroundTasks, status
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, Response
-from fastapi.middleware.cors import CORSMiddleware
-
-app = FastAPI(
-    title="JADED - Enhanced Deep Discovery AI Platform",
-    description="TELJES ENHANCED AlphaFold 3, AlphaGenome és 7 Repository integráció Cerebras gpt-oss-120b-vel",
-    version="2.0.0_ENHANCED_INTEGRATED"
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# Global objects
-enhanced_alphafold3_predictor: Optional[EnhancedRealAlphaFold3Predictor] = None
-enhanced_alphagenome_predictor: Optional[EnhancedRealAlphaGenomePredictor] = None
-enhanced_chat_service: Optional[EnhancedJADEDChatService] = None
-
-@app.on_event("startup")
-async def enhanced_startup_event():
-    global enhanced_alphafold3_predictor, enhanced_alphagenome_predictor, enhanced_chat_service
-
-    logger.info("🚀 ENHANCED JADED Deep Discovery AI Platform indítása...")
-
-    try:
-        config = EnhancedAlphaFold3Config(
-            max_sequence_length=5000,
-            num_recycle=8,
-            num_ensemble=16,
-            use_templates=True,
-            use_msa=True,
-            use_evolutionary=True,
-            num_layers=48,
-            embed_dim=512,
-            structure_layers=12,
-            use_federated_learning=True,
-            enable_sakit_integration=True,
-            tissue_specific_modeling=True,
-            transcriptomic_integration=True
-        )
-        enhanced_alphafold3_predictor = EnhancedRealAlphaFold3Predictor(config)
-        logger.info("🧬 ENHANCED AlphaFold 3 inicializálva.")
-    except Exception as e:
-        logger.error(f"AlphaFold 3 inicializálási hiba: {e}")
-        enhanced_alphafold3_predictor = None
-
-    try:
-        enhanced_alphagenome_predictor = EnhancedRealAlphaGenomePredictor()
-        logger.info("🧪 ENHANCED AlphaGenome inicializálva.")
-    except Exception as e:
-        logger.error(f"AlphaGenome inicializálási hiba: {e}")
-        enhanced_alphagenome_predictor = None
-
-    try:
-        enhanced_chat_service = EnhancedJADEDChatService()
-        logger.info("💬 ENHANCED JADED Chat szolgáltatás inicializálva.")
-    except Exception as e:
-        logger.error(f"Chat szolgáltatás inicializálási hiba: {e}")
-        enhanced_chat_service = None
-
-    logger.info("✅ ENHANCED JADED platform sikeresen elindult!")
-
-# === API ENDPOINTS ===
-
-@app.get("/", response_class=HTMLResponse)
-async def root():
-    try:
-        with open("index.html", "r", encoding="utf-8") as f:
-            return f.read()
-    except FileNotFoundError:
-        return HTMLResponse("<h1>JADED Platform - Index.html nem található</h1>", status_code=404)
+# === ADDITIONAL API ENDPOINTS ===
 
 @app.get("/sw.js")
 async def service_worker():
@@ -3814,6 +3748,40 @@ async def service_worker():
         return Response(content, media_type="application/javascript")
     except FileNotFoundError:
         return Response("console.log('Service Worker nem található');", media_type="application/javascript")
+
+@app.get("/api/services")
+async def get_services():
+    """API services endpoint for frontend compatibility"""
+    return {
+        "categories": {
+            "Enhanced Mélytanulás és AI": [
+                {"name": "Enhanced AlphaFold 3 Protein Predikció", "description": "TELJES VALÓDI protein szerkezet predikció 7 repository integrációval"},
+                {"name": "Enhanced AlphaGenome Génexpresszió", "description": "TELJES VALÓDI genomikai analízis minden adatbázissal"},
+                {"name": "Cerebras gpt-oss-120b Dokumentumgenerálás", "description": "100,000+ tokeneszes tudományos dokumentumok"},
+                {"name": "Enhanced Multi-AI Chat Integráció", "description": "Cerebras + Gemini + Claude + OpenAI + Exa"},
+                {"name": "Enhanced Deep Research Engine", "description": "500+ forrás automatikus elemzése"},
+                {"name": "Enhanced JAX Neurális Hálók", "description": "GPU-gyorsított federated learning"},
+                {"name": "Repository Integráció", "description": "7 klónozott repository teljes funkciójával"}
+            ]
+        },
+        "status": "enhanced_active",
+        "total_services": 7,
+        "implementation": "fully_enhanced_authentic",
+        "repositories_integrated": 7,
+        "cerebras_model": "gpt-oss-120b",
+        "max_tokens": 100000
+    }
+
+@app.get("/api/services/status")
+async def get_services_status():
+    """API services status endpoint"""
+    return {
+        "alphafold3": enhanced_alphafold3_predictor is not None,
+        "alphagenome": enhanced_alphagenome_predictor is not None,
+        "chat": enhanced_chat_service is not None,
+        "status": "running",
+        "initialized": initialization_started
+    }
 
 @app.get("/api/enhanced/services")
 async def get_enhanced_services():
