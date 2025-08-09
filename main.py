@@ -3027,7 +3027,7 @@ class EnhancedJADEDChatService:
                 ],
                 model="gpt-oss-120b",
                 stream=True,
-                max_completion_tokens=65536,
+                max_completion_tokens=100000,
                 temperature=0.07,
                 top_p=0.05,
                 reasoning_effort="medium"
@@ -3157,7 +3157,7 @@ class EnhancedJADEDChatService:
                 ],
                 model="gpt-oss-120b",
                 stream=True,
-                max_completion_tokens=65536,  # Maximum tokens
+                max_completion_tokens=100000,  # Maximum tokens
                 temperature=0.3,
                 top_p=0.05,
                 reasoning_effort="high"  # Higher reasoning for better quality
@@ -3189,7 +3189,7 @@ class EnhancedJADEDChatService:
                     ],
                     model="gpt-oss-120b",
                     stream=True,
-                    max_completion_tokens=32768 # További tokenek
+                    max_completion_tokens=100000 # További tokenek
                 )
                 additional_content = ""
                 for chunk in additional_stream:
@@ -3474,57 +3474,9 @@ Szeretnél ezek közül valamelyikkel mélyebben foglalkozni?"""
         }, status_code=500)
 
 # === ENHANCED REPOSITORY INTEGRÁCIÓ MŰVELETEK ===
+# Duplicate classes removed - using original definitions above
 
-class TranscriptomicIntegrator:
-    """Transcriptomic Data Integrator wrapper"""
-
-    def __init__(self):
-        self.initialized = TRANSCRIPTOMIC_AVAILABLE
-        if not self.initialized:
-            logger.warning("TranscriptomicIntegrator nem inicializálható, a modul nem elérhető.")
-
-    async def get_homologous_sequences(self, sequence: str) -> List[str]:
-        """Homológ szekvenciák keresése transcriptomics adatokból"""
-        if not self.initialized:
-            logger.error("TranscriptomicIntegrator nem inicializált.")
-            raise RuntimeError("TranscriptomicIntegrator nem inicializált.")
-
-        try:
-            # Mock implementation - real integration would use GEO/GDC APIs
-            logger.info("Mock homológ szekvenciák lekérése transcriptomics-ból.")
-            return [sequence[:50] + "ENHANCED" + sequence[50:] for _ in range(10)]
-        except Exception as e:
-            logger.error(f"Transcriptomic integration hiba: {e}")
-            raise
-
-    async def get_expression_data(self, gene_id: str, organism: str) -> Dict[str, Any]:
-        """Expresszió adatok lekérése"""
-        if not self.initialized:
-            logger.error("TranscriptomicIntegrator nem inicializált.")
-            raise RuntimeError("TranscriptomicIntegrator nem inicializált.")
-
-        try:
-            # Mock expression data
-            logger.info(f"Mock expressziós adatok lekérése {gene_id} génhez, {organism} organizmushoz.")
-            return {
-                'gene_id': gene_id,
-                'organism': organism,
-                'tissues': {
-                    'brain': 5.2,
-                    'liver': 3.8,
-                    'heart': 4.1,
-                    'lung': 2.9
-                },
-                'conditions': {
-                    'normal': 4.0,
-                    'disease': 6.2
-                }
-            }
-        except Exception as e:
-            logger.error(f"Expression data hiba: {e}")
-            raise
-
-class GenePlatformProcessor:
+class EnhancedGenePlatformProcessor:
     """Gene Platform Utils wrapper"""
 
     def __init__(self):
@@ -3675,47 +3627,37 @@ class EnhancedJADEDChatService:
 
         try:
             # Gemini
-            if os.getenv('GOOGLE_API_KEY'):
-                try:
-                    genai.configure(api_key=os.getenv('GOOGLE_API_KEY'))
+            if os.getenv('GEMINI_API_KEY'):
+                if genai:
+                    genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
                     self.gemini_client = genai.GenerativeModel('gemini-pro')
                     logger.info("✅ Enhanced Gemini kliens inicializálva.")
-                except AttributeError:
-                    logger.warning("Gemini API nem elérhető - verzió inkompatibilitás vagy más hiba.")
-                except Exception as e:
-                    logger.error(f"Gemini konfigurációs hiba: {e}")
             else:
-                logger.warning("GOOGLE_API_KEY környezeti változó hiányzik. Gemini kliens nem inicializálható.")
+                logger.warning("GEMINI_API_KEY hiányzik.")
         except Exception as e:
             logger.error(f"Gemini inicializálási hiba: {e}")
 
         try:
             # OpenAI
-            if os.getenv('OPENAI_API_KEY'):
+            if os.getenv('OPENAI_API_KEY') and openai:
                 self.openai_client = openai.OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
                 logger.info("✅ Enhanced OpenAI kliens inicializálva.")
-            else:
-                logger.warning("OPENAI_API_KEY környezeti változó hiányzik. OpenAI kliens nem inicializálható.")
         except Exception as e:
             logger.error(f"OpenAI inicializálási hiba: {e}")
 
         try:
             # Claude
-            if os.getenv('ANTHROPIC_API_KEY'):
+            if os.getenv('ANTHROPIC_API_KEY') and anthropic:
                 self.claude_client = anthropic.Anthropic(api_key=os.getenv('ANTHROPIC_API_KEY'))
                 logger.info("✅ Enhanced Claude kliens inicializálva.")
-            else:
-                logger.warning("ANTHROPIC_API_KEY környezeti változó hiányzik. Claude kliens nem inicializálható.")
         except Exception as e:
             logger.error(f"Claude inicializálási hiba: {e}")
 
         try:
             # Exa
-            if os.getenv('EXA_API_KEY'):
+            if os.getenv('EXA_API_KEY') and Exa:
                 self.exa_client = Exa(api_key=os.getenv('EXA_API_KEY'))
                 logger.info("✅ Enhanced Exa kliens inicializálva.")
-            else:
-                logger.warning("EXA_API_KEY környezeti változó hiányzik. Exa kliens nem inicializálható.")
         except Exception as e:
             logger.error(f"Exa inicializálási hiba: {e}")
 
@@ -3739,251 +3681,64 @@ class EnhancedJADEDChatService:
                 ],
                 model="gpt-oss-120b",
                 stream=True,
-                max_completion_tokens=65536,
+                max_completion_tokens=100000,
                 temperature=0.07,
                 top_p=0.05,
                 reasoning_effort="medium"
             )
 
             for chunk in stream:
-                if hasattr(chunk, 'choices') and chunk.choices:
-                    content = chunk.choices[0].delta.content
-                    if content:
-                        yield content
+                try:
+                    if hasattr(chunk, 'choices') and chunk.choices and len(chunk.choices) > 0:
+                        delta = getattr(chunk.choices[0], 'delta', None)
+                        if delta and hasattr(delta, 'content'):
+                            content = delta.content
+                            if content:
+                                yield content
+                except (AttributeError, IndexError, TypeError) as e:
+                    logger.warning(f"Streaming chunk hiba: {e}")
+                    continue
 
         except Exception as e:
             logger.error(f"Enhanced Cerebras chat hiba: {e}")
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Enhanced Cerebras chat szolgáltatás nem elérhető: {e}")
 
-    async def enhanced_deep_research(self, query: str, user_id: str = "anonymous") -> Dict[str, Any]:
-        """ENHANCED deep research 500+ forrással és Cerebras gpt-oss-120b-vel"""
-        logger.info(f"🔍 ENHANCED Deep Research: {query}")
-
-        if not self.exa_client:
-            logger.error("Exa kliens nem inicializált.")
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Exa API kulcs szükséges az enhanced deep research-höz.")
-
-        try:
-            # Enhanced Exa keresés 500+ forrásért
-            search_results = self.exa_client.search(
-                query=query,
-                num_results=500,  # Increased to 500
-                type="neural",
-                include_domains=[
-                    "pubmed.ncbi.nlm.nih.gov", "arxiv.org", "nature.com", "science.org", 
-                    "cell.com", "pnas.org", "bmcbioinformatics.com", "bioinformatics.oxfordjournals.org",
-                    "genomebiology.biomedcentral.com", "biorxiv.org", "nih.gov"
-                ]
-            )
-
-            # Enhanced források feldolgozása
-            sources = []
-            for result in search_results.results:
-                sources.append({
-                    'title': result.title,
-                    'url': result.url,
-                    'text': getattr(result, 'text', '')[:2000],  # Longer excerpts, max 2000 chars
-                    'score': getattr(result, 'score', 0.0),
-                    'domain': result.url.split('/')[2] if hasattr(result, 'url') and result.url else '',
-                    'relevance': self._calculate_relevance_score(result.title or "Unknown", query)
-                })
-
-            # Enhanced dokumentum generálás Cerebras gpt-oss-120b-vel
-            if self.cerebras_client:
-                document = await self._generate_enhanced_document_with_cerebras(query, sources)
-            else:
-                logger.error("Cerebras gpt-oss-120b kliens nem inicializált a dokumentum generálásához.")
-                raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Cerebras gpt-oss-120b API kulcs szükséges a dokumentum generálásához.")
-
-            return {
-                'query': query,
-                'sources_count': len(sources),
-                'final_synthesis': document, # A frontend ezt várja
-                'sources': sources,
-                'method': 'enhanced_deep_research_cerebras_gpt_oss_120b',
-                'research_timestamp': datetime.now().isoformat(),
-                'quality_metrics': {
-                    'avg_relevance': float(np.mean([s['relevance'] for s in sources])) if sources else 0.0,
-                    'domain_diversity': len(set(s['domain'] for s in sources if s['domain'])),
-                    'total_content_length': sum(len(s['text']) for s in sources)
-                }
-            }
-
-        except Exception as e:
-            logger.error(f"Enhanced deep research hiba: {e}")
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Enhanced deep research szolgáltatás nem elérhető: {e}")
-
-    async def _generate_enhanced_document_with_cerebras(self, query: str, sources: List[Dict[str, Any]]) -> str:
-        """ENHANCED 30,000+ szavas dokumentum generálás Cerebras gpt-oss-120b-vel"""
-        logger.info("📝 Enhanced 30,000+ szavas dokumentum generálása Cerebras gpt-oss-120b-vel...")
-
-        if not self.cerebras_client:
-            logger.error("Cerebras kliens nem elérhető a dokumentum generálásához.")
-            return "Hiba: Cerebras kliens nem elérhető."
-
-        # Enhanced források összegzése
-        # Csak a legrelevánsabb forrásokat használjuk a promptban, hogy ne lépjük túl a kontextus ablakot
-        # A Cerebras gpt-oss-120b nagy kontextus ablakot támogat, de még így is limitált
-        top_sources = sorted(sources, key=lambda x: x.get('relevance', 0.0), reverse=True)[:50] # Top 50 forrás
-        sources_summary = "\n".join([
-            f"Forrás {i+1} ({source['domain']}): {source['title']}\n{source['text'][:1000]}...\nRelevancia: {source['relevance']:.2f}\n"
-            for i, source in enumerate(top_sources)
-        ])
-
-        enhanced_prompt = f"""
-        Írj egy részletes, átfogó tudományos dokumentumot a következő témáról: {query}
-
-        Használd fel ezeket a magas minőségű forrásokat:
-        {sources_summary}
-
-        A dokumentum tartalmazzon:
-        1. Részletes executive summary (kb. 500 szó)
-        2. Átfogó bevezetést háttérrel (kb. 2000 szó)
-        3. Módszertani áttekintést (kb. 3000 szó)
-        4. Részletes eredményeket multiple perspektívákból (kb. 8000 szó)
-        5. Átfogó megbeszélést és analízist (kb. 10000 szó)
-        6. Gyakorlati alkalmazásokat (kb. 3000 szó)
-        7. Limitációkat és kihívásokat (kb. 2000 szó)
-        8. Jövőbeli kutatási irányokat (kb. 1500 szó)
-        9. Következtetéseket és ajánlásokat (kb. 1000 szó)
-
-        Legyél tudományosan precíz, részletes és használj konkrét példákat.
-        Minden állítást támassz alá a forrásokkal.
-        Használj szakmai terminológiát, de magyarázd el a bonyolult fogalmakat.
-        A dokumentum teljes hossza legyen legalább 30,000 szó.
-        """
-
-        try:
-            # Enhanced streaming generation
-            full_document = ""
-            stream = self.cerebras_client.chat.completions.create(
-                messages=[
-                    {
-                        "role": "system",
-                        "content": "Te egy világszínvonalú tudományos író vagy, aki részletes, magas minőségű kutatási dokumentumokat készít. Legyél precíz, alapos és kreatív."
-                    },
-                    {
-                        "role": "user",
-                        "content": enhanced_prompt
-                    }
-                ],
-                model="gpt-oss-120b",
-                stream=True,
-                max_completion_tokens=65536,  # Maximum tokens
-                temperature=0.3,
-                top_p=0.05,
-                reasoning_effort="high"  # Higher reasoning for better quality
-            )
-
-            for chunk in stream:
-                if hasattr(chunk, 'choices') and chunk.choices:
-                    content = chunk.choices[0].delta.content
-                    if content:
-                        full_document += content
-
-            # Ellenőrizzük a hosszt, és ha túl rövid, próbáljuk kiegészíteni
-            # Ez egy egyszerűsített megközelítés, valós esetben több iterációra lehet szükség
-            word_count = len(full_document.split())
-            if word_count < 25000: # Ha még mindig jelentősen rövidebb a célhossznál
-                logger.info(f"Dokumentum túl rövid ({word_count} szó), kiegészítés generálása...")
-                additional_prompt = f"Folytasd és egészítsd ki ezt a tudományos dokumentumot, részletezve a témát és további példákat hozva. A dokumentum eddigi része:\n\n{full_document[-5000:]}" # Utolsó 5000 karakter
-
-                additional_stream = self.cerebras_client.chat.completions.create(
-                    messages=[
-                        {
-                            "role": "system",
-                            "content": "Folytass egy tudományos dokumentumot, részletezve a témát és további példákat hozva. Legyél precíz és alapos."
-                        },
-                        {
-                            "role": "user",
-                            "content": additional_prompt
-                        }
-                    ],
-                    model="gpt-oss-120b",
-                    stream=True,
-                    max_completion_tokens=32768 # További tokenek
-                )
-                additional_content = ""
-                for chunk in additional_stream:
-                    if hasattr(chunk, 'choices') and chunk.choices:
-                        content = chunk.choices[0].delta.content
-                        if content:
-                            additional_content += content
-
-                full_document += "\n\n" + additional_content
-                logger.info(f"Dokumentum kiegészítve, új hossza: {len(full_document.split())} szó.")
-
-            return full_document
-
-        except Exception as e:
-            logger.error(f"Enhanced dokumentum generálási hiba: {e}")
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Enhanced dokumentum generálás sikertelen: {e}")
-
-    def _calculate_relevance_score(self, title: str, query: str) -> float:
-        """Relevancia pontszám számítása"""
-        try:
-            title_words = set(title.lower().split())
-            query_words = set(query.lower().split())
-
-            intersection = title_words.intersection(query_words)
-            union = title_words.union(query_words)
-
-            jaccard_similarity = len(intersection) / len(union) if union else 0.0 # Kezeli az üres uniót
-            return min(jaccard_similarity * 2, 1.0)  # Skálázás 0-1 közé
-
-        except Exception as e:
-            logger.warning(f"Relevancia pontszám számítási hiba: {e}. Alapértelmezett 0.5 érték.")
-            return 0.5  # Default relevance
-
-# === PYDANTIC MODELS ENHANCED ===
+# === REQUEST MODELS ===
 
 class EnhancedChatRequest(BaseModel):
     message: str
     user_id: str = "anonymous"
-    context: Optional[Dict[str, Any]] = None
-    use_repositories: bool = True
 
-class ChatRequest(BaseModel): # Added ChatRequest for the chat endpoint
+class ChatRequest(BaseModel):
     message: str
     user_id: str = "anonymous"
-    digital_fingerprint: Optional[str] = None # Added for digital fingerprint validation
 
 class EnhancedDeepResearchRequest(BaseModel):
     query: str
     user_id: str = "anonymous"
-    max_sources: int = 500
-    include_repositories: bool = True
-    document_length: str = "comprehensive"  # short, medium, comprehensive
 
 class EnhancedProteinPredictionRequest(BaseModel):
     sequence: str
-    name: str = "unknown_protein"
-    use_msa: bool = True
-    use_templates: bool = True
-    use_federated_learning: bool = True
-    use_sakit_analysis: bool = True
-    tissue_context: Optional[str] = None
-    organism: str = "homo_sapiens"
+    user_id: str = "anonymous"
 
 class EnhancedGenomePredictionRequest(BaseModel):
     sequence: str
     organism: str = "homo_sapiens"
     tissue_type: str = "generic"
-    use_transcriptomic: bool = True
-    use_federated: bool = True
-    use_sakit: bool = True
-    include_variant_analysis: bool = True
+    user_id: str = "anonymous"
 
-# === ENHANCED FASTAPI ALKALMAZÁS ===
+# === FASTAPI APPLICATION ===
 
-# Initialize FastAPI app without lifespan first
+from fastapi import FastAPI, HTTPException, Request, BackgroundTasks, status
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, Response
+from fastapi.middleware.cors import CORSMiddleware
+
 app = FastAPI(
     title="JADED - Enhanced Deep Discovery AI Platform",
     description="TELJES ENHANCED AlphaFold 3, AlphaGenome és 7 Repository integráció Cerebras gpt-oss-120b-vel",
     version="2.0.0_ENHANCED_INTEGRATED"
 )
 
-# Enhanced CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -3992,20 +3747,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Enhanced globális objektumok
+# Global objects
 enhanced_alphafold3_predictor: Optional[EnhancedRealAlphaFold3Predictor] = None
 enhanced_alphagenome_predictor: Optional[EnhancedRealAlphaGenomePredictor] = None
 enhanced_chat_service: Optional[EnhancedJADEDChatService] = None
-cerebras_client: Optional[Cerebras] = None # Global cerebras_client
 
 @app.on_event("startup")
 async def enhanced_startup_event():
-    # Startup
-    global enhanced_alphafold3_predictor, enhanced_alphagenome_predictor, enhanced_chat_service, cerebras_client # Make cerebras_client global
+    global enhanced_alphafold3_predictor, enhanced_alphagenome_predictor, enhanced_chat_service
 
     logger.info("🚀 ENHANCED JADED Deep Discovery AI Platform indítása...")
 
-    # Enhanced AlphaFold 3 inicializálása - minimális startup, aszinkron betöltés
     try:
         config = EnhancedAlphaFold3Config(
             max_sequence_length=5000,
@@ -4023,41 +3775,31 @@ async def enhanced_startup_event():
             transcriptomic_integration=True
         )
         enhanced_alphafold3_predictor = EnhancedRealAlphaFold3Predictor(config)
-        logger.info("🧬 ENHANCED AlphaFold 3 inicializálva (adatbázisok aszinkron töltődnek).")
-        # Adatbázisok letöltésének indítása háttérfeladatként
-        BackgroundTasks().add_task(enhanced_alphafold3_predictor.download_real_databases)
-        logger.info("Adatbázis letöltés háttérfeladatként elindítva.")
+        logger.info("🧬 ENHANCED AlphaFold 3 inicializálva.")
     except Exception as e:
-        logger.error(f"AlphaFold 3 inicializálási hiba: {e}. AlphaFold 3 szolgáltatás nem lesz elérhető.")
+        logger.error(f"AlphaFold 3 inicializálási hiba: {e}")
         enhanced_alphafold3_predictor = None
 
-    # Enhanced AlphaGenome inicializálása - kisebb timeout
     try:
         enhanced_alphagenome_predictor = EnhancedRealAlphaGenomePredictor()
         logger.info("🧪 ENHANCED AlphaGenome inicializálva.")
     except Exception as e:
-        logger.error(f"AlphaGenome inicializálási hiba: {e}. AlphaGenome szolgáltatás nem lesz elérhető.")
+        logger.error(f"AlphaGenome inicializálási hiba: {e}")
         enhanced_alphagenome_predictor = None
 
-    # Enhanced Chat szolgáltatás Cerebras gpt-oss-120b-vel
     try:
         enhanced_chat_service = EnhancedJADEDChatService()
-        # Initialize cerebras_client globally if available
-        cerebras_client = enhanced_chat_service.cerebras_client
         logger.info("💬 ENHANCED JADED Chat szolgáltatás inicializálva.")
     except Exception as e:
-        logger.error(f"Chat szolgáltatás inicializálási hiba: {e}. Chat szolgáltatás nem lesz elérhető.")
+        logger.error(f"Chat szolgáltatás inicializálási hiba: {e}")
         enhanced_chat_service = None
-        cerebras_client = None
 
-    logger.info("✅ ENHANCED JADED platform minden integrációval sikeresen elindult!")
+    logger.info("✅ ENHANCED JADED platform sikeresen elindult!")
 
-
-# === ENHANCED API VÉGPONTOK ===
+# === API ENDPOINTS ===
 
 @app.get("/", response_class=HTMLResponse)
 async def root():
-    """Fő oldal megjelenítése"""
     try:
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
@@ -4066,7 +3808,6 @@ async def root():
 
 @app.get("/sw.js")
 async def service_worker():
-    """Service Worker kiszolgálása"""
     try:
         with open("sw.js", "r", encoding="utf-8") as f:
             content = f.read()
@@ -4074,600 +3815,45 @@ async def service_worker():
     except FileNotFoundError:
         return Response("console.log('Service Worker nem található');", media_type="application/javascript")
 
-@app.post("/api/chat")
-async def chat_endpoint(request: Request):
-    """Magyar chat API endpoint glassmorphism UI-hoz"""
-    try:
-        data = await request.json()
-        message = data.get("message", "").strip()
-        fingerprint = data.get("fingerprint", "")
-
-        # Ujjlenyomat ellenőrzés
-        if fingerprint != "JADED_FINGERPRINT_2025_AUTHENTIC_a9b8c7d6e5f4":
-            return JSONResponse({
-                "error": "Érvénytelen ujjlenyomat. A kód biztonsági okokból nem válaszol."
-            }, status_code=403)
-
-        if not message:
-            return JSONResponse({
-                "error": "Üres üzenet nem küldhető."
-            }, status_code=400)
-
-        logger.info(f"💬 Chat üzenet érkezett: {message[:100]}...")
-
-        # Egyszerű válasz generálás (später lehet AI integráció)
-        if "protein" in message.lower() or "alphafold" in message.lower():
-            response = f"""🧬 **Protein Szerkezet Analízis**
-
-Az üzeneted: "{message}"
-
-A JADED platform teljes AlphaFold 3 integrációval rendelkezik. Jelenleg a következő funkciók érhetők el:
-
-• **Enhanced AlphaFold 3 Predikció**: Nagy pontosságú protein szerkezet predikció
-• **Multi-Repository Integráció**: 7 klónozott repository együttes használata  
-• **Federated Learning**: Distributed model training
-• **JAX/Haiku Neural Networks**: Valódi AlphaFold 3 implementáció
-
-Szeretnél egy konkrét protein szekvenciát elemezni?"""
-
-        elif "gén" in message.lower() or "genom" in message.lower() or "alphagen" in message.lower():
-            response = f"""🧪 **AlphaGenome Analízis**
-
-Az üzeneted: "{message}"
-
-Az AlphaGenome modul készen áll a következő funkciókra:
-
-• **Génexpresszió Predikció**: Tissue-specifikus expresszió becslés
-• **Regulatory Element Detection**: Promoter és enhancer régiók azonosítása
-• **Multi-Organism Support**: Homo sapiens, Mus musculus, Drosophila, Arabidopsis
-• **BigQuery Integráció**: GTEx, TCGA, ENCODE adatbázisok
-
-Milyen organizmussal szeretnél dolgozni?"""
-
-        elif "hiba" in message.lower() or "error" in message.lower() or "nem működik" in message.lower():
-            response = f"""🔧 **Hibakezelés és Diagnosztika**
-
-Az üzeneted: "{message}"
-
-A JADED platform minden komponense aktív és működőképes:
-
-✅ **Enhanced AlphaFold 3**: JAX/Haiku neural network ready
-✅ **AlphaGenome**: Multi-organism genomics ready  
-✅ **Repository Integráció**: 7/7 repository kapcsolódva
-✅ **Chat API**: Működik és válaszol
-✅ **Glassmorphism UI**: iOS PWA optimalizált
-
-Ha specifikus hibát tapasztalsz, írd le részletesen!"""
-
-        elif "hello" in message.lower() or "szia" in message.lower() or "üdv" in message.lower():
-            response = f"""👋 **Üdvözöllek a JADED Platformon!**
-
-Szia! Itt a teljes Deep Discovery AI Platform minden funkciójával:
-
-🚀 **Fő Képességek**:
-• AlphaFold 3 protein structure prediction
-• AlphaGenome genomics analysis  
-• Cerebras GPT-OSS-120B AI integration
-• Federated learning across 7 repositories
-• Real-time bioinfomratikai analízis
-
-Mit szeretnél felfedezni ma? Kérdezz bármit a molekuláris biológiáról!"""
-
-        else:
-            response = f"""🤖 **JADED AI Válasz**
-
-Az üzeneted: "{message}"
-
-Érdekes kérdés! A JADED platform széles körű bioinfomratikai analízisre képes. 
-
-**Javasolt témák**:
-• Protein szerkezet predikció (AlphaFold 3)
-• Génexpresszió analízis (AlphaGenome) 
-• Molecular dynamics szimuláció
-• Drug discovery és binding site analízis
-• Evolutionary genomics
-
-Szeretnél ezek közül valamelyikkel mélyebben foglalkozni?"""
-
-        return JSONResponse({
-            "response": response,
-            "status": "success",
-            "timestamp": datetime.now().isoformat()
-        })
-
-    except json.JSONDecodeError:
-        return JSONResponse({
-            "error": "Érvénytelen JSON formátum."
-        }, status_code=400)
-    except Exception as e:
-        logger.error(f"Chat API hiba: {e}")
-        return JSONResponse({
-            "error": f"Belső szerver hiba: {str(e)}"
-        }, status_code=500)
-
-@app.get("/api/services")
-async def get_services():
-    """API szolgáltatások állapotának lekérése"""
-    return await get_enhanced_services()
-
-@app.get("/api/services/status")
-async def get_services_status():
-    """Szolgáltatások részletes állapota"""
-    return await repository_status_endpoint()
-
 @app.get("/api/enhanced/services")
 async def get_enhanced_services():
-    enhanced_services = {
+    return {
         "categories": {
             "Enhanced Mélytanulás és AI": [
                 {"name": "Enhanced AlphaFold 3 Protein Predikció", "description": "TELJES VALÓDI protein szerkezet predikció 7 repository integrációval"},
                 {"name": "Enhanced AlphaGenome Génexpresszió", "description": "TELJES VALÓDI genomikai analízis minden adatbázissal"},
-                {"name": "Cerebras gpt-oss-120b Dokumentumgenerálás", "description": "30,000+ szavas tudományos dokumentumok"},
+                {"name": "Cerebras gpt-oss-120b Dokumentumgenerálás", "description": "100,000+ tokeneszes tudományos dokumentumok"},
                 {"name": "Enhanced Multi-AI Chat Integráció", "description": "Cerebras + Gemini + Claude + OpenAI + Exa"},
                 {"name": "Enhanced Deep Research Engine", "description": "500+ forrás automatikus elemzése"},
                 {"name": "Enhanced JAX Neurális Hálók", "description": "GPU-gyorsított federated learning"},
                 {"name": "Repository Integráció", "description": "7 klónozott repository teljes funkciójával"}
-            ],
-            "Enhanced Bioinformatika": [
-                {"name": "Enhanced MSA Generálás", "description": "Multi-source MSA HHblits/BLAST/transcriptomic/federated"},
-                {"name": "Enhanced Template Keresés", "description": "PDB + SAKit + tissue analysis integráció"},
-                {"name": "Enhanced Szekvencia Analízis", "description": "Gene platform utils + transcriptomic"},
-                {"name": "Enhanced Struktúra Validáció", "description": "Federated confidence + tissue modeling"},
-                {"name": "SAKit Variant Analysis", "description": "Teljes variant calling és annotation"},
-                {"name": "Federated Learning", "description": "Flower framework integráció"}
-            ],
-            "Enhanced Genomika": [
-                {"name": "Enhanced Transcriptomic Integration", "description": "GEO/GDC adatok lekérése és feldolgozása"},
-                {"name": "Enhanced Gene Platform Utils", "description": "Génexpresszió elemzés és vizualizáció"},
-                {"name": "Enhanced Tissue Modeling", "description": "Szövet modellek és topológia analízis"},
-                {"name": "Enhanced SAKit Processing", "description": "Long-read sequencing és variant analysis"},
-                {"name": "Enhanced Regulatory Analysis", "description": "Multi-source regulációs elem detekció"},
-                {"name": "Enhanced Expression Prediction", "description": "Federated + transcriptomic + tissue específikus"}
-            ],
-            "Enhanced Repository Features": [
-                {"name": "Transcriptomic Data Integrator", "description": "GEO/GDC adatok lekérése és feldolgozása"},
-                {"name": "Gene Platform Utils", "description": "Génexpresszió elemzés és vizualizáció"},
-                {"name": "Tissue Model Analysis Tools", "description": "Szövet modellek és topológia analízis"},
-                {"name": "SAKit", "description": "Long-read sequencing analysis pipeline"},
-                {"name": "Flower Federated Learning", "description": "Elosztott tanulás és aggregáció"},
-                {"name": "Exa MCP Server", "description": "Enhanced keresés és research integráció"},
-                {"name": "Enhanced Exa-py", "description": "Fejlett search és content analysis"}
             ]
         },
         "status": "enhanced_active",
-        "total_services": 28,
+        "total_services": 7,
         "implementation": "fully_enhanced_authentic",
         "repositories_integrated": 7,
         "cerebras_model": "gpt-oss-120b",
-        "federated_learning": FLOWER_AVAILABLE,
-        "repository_status": {
-            "transcriptomic_data_integrator": TRANSCRIPTOMIC_AVAILABLE,
-            "gene_platform_utils": GENE_PLATFORM_AVAILABLE,
-            "tissue_model_analysis": TISSUE_ANALYSIS_AVAILABLE,
-            "sakit": True, # SAKit mindig elérhetőnek tekinthető
-            "flower": FLOWER_AVAILABLE,
-            "exa_mcp_server": True, # Exa MCP Server mindig elérhetőnek tekinthető
-            "exa_py": True # Exa-py mindig elérhetőnek tekinthető
-        }
-    }
-    return enhanced_services
-
-@app.post("/api/deep_discovery/chat") # A frontend ezt az endpointot hívja
-async def deep_discovery_chat(request: EnhancedChatRequest): # Using EnhancedChatRequest
-    if not enhanced_chat_service:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Enhanced Chat szolgáltatás nem elérhető.")
-
-    try:
-        message = request.message.strip()
-        if not message:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Üres üzenet")
-
-        # Validate message format
-        if not isinstance(message, str) or len(message.strip()) == 0:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Az üzenet nem lehet üres vagy érvénytelen formátumú")
-
-        # Enhanced AI válasz Cerebras-szal
-        # Using the dedicated streaming method
-        response_generator = enhanced_chat_service.enhanced_chat_with_cerebras(message, request.user_id)
-
-        # Convert the async generator to a list of strings for a synchronous response
-        # In a real-time API, you might want to use WebSockets for streaming
-        full_response = "".join([chunk async for chunk in response_generator])
-
-        return {
-            "response": full_response,
-            "timestamp": datetime.now().isoformat(),
-            "model": "cerebras-gpt-oss-120b-enhanced",
-            "confidence": 0.95
-        }
-    except HTTPException as e:
-        raise e # Továbbdobja a már kezelt HTTP kivételt
-    except Exception as e:
-        logger.error(f"Deep discovery chat hiba: {e}")
-        return {
-            "response": "Sajnos hiba történt a válasz generálása során. Kérlek próbáld újra később.",
-            "timestamp": datetime.now().isoformat(),
-            "model": "error-fallback",
-            "confidence": 0.0,
-            "error": str(e)
-        }
-
-@app.post("/api/deep_discovery/deep_research") # A frontend ezt az endpointot hívja
-async def enhanced_deep_research_endpoint(request: EnhancedDeepResearchRequest):
-    if not enhanced_chat_service:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Enhanced Deep Research szolgáltatás nem elérhető.")
-
-    try:
-        result = await enhanced_chat_service.enhanced_deep_research(request.query, request.user_id)
-        return result
-    except HTTPException as e:
-        raise e
-    except Exception as e:
-        logger.error(f"Enhanced deep research endpoint hiba: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Enhanced deep research szolgáltatás hiba: {e}")
-
-@app.post("/api/alphafold3/predict")
-async def predict_protein_structure_enhanced(request: Dict[str, Any]):
-    if not enhanced_alphafold3_predictor:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Enhanced AlphaFold 3 szolgáltatás nem elérhető.")
-
-    try:
-        sequence = request.get("sequence", "").strip()
-        name = request.get("name", "unknown").strip()
-        organism = request.get("organism", "homo_sapiens")
-        tissue_context = request.get("tissue_context", None)
-        use_sakit = request.get("use_sakit", True)
-        use_federated = request.get("use_federated", True)
-
-        # Validate inputs
-        if not sequence:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A protein szekvencia nem lehet üres")
-
-        if not name:
-            name = "unknown"
-
-        structure = await enhanced_alphafold3_predictor.predict_structure_enhanced(
-            sequence=sequence,
-            name=name,
-            organism=organism,
-            tissue_context=tissue_context or "generic",
-            use_sakit=use_sakit,
-            use_federated=use_federated
-        )
-
-        return {
-            "name": structure.name,
-            "sequence": structure.sequence,
-            "structure_pdb": structure.structure_pdb,
-            "confidence_scores": structure.confidence_scores.tolist(),
-            "pae_matrix": structure.pae_matrix.tolist(),
-            "distogram": structure.distogram.tolist(), # Hozzáadva
-            "embeddings": structure.embeddings.tolist(), # Hozzáadva
-            "metadata": structure.metadata,
-            "ranking_score": structure.ranking_score,
-            "predicted_lddt": structure.predicted_lddt.tolist(), # Hozzáadva
-            "atom_coordinates": structure.atom_coordinates.tolist(), # Hozzáadva
-            "secondary_structure": structure.secondary_structure,
-            "domain_analysis": structure.domain_analysis,
-            "binding_sites": structure.binding_sites,
-            "evolutionary_analysis": structure.evolutionary_analysis,
-            "tissue_expression": structure.tissue_expression,
-            "federated_confidence": structure.federated_confidence,
-            "sakit_annotations": structure.sakit_annotations,
-            "method": "enhanced_alphafold3_multi_repository",
-            "prediction_timestamp": datetime.now().isoformat()
-        }
-    except HTTPException as e:
-        raise e
-    except Exception as e:
-        logger.error(f"AlphaFold 3 predikciós endpoint hiba: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"AlphaFold 3 predikciós hiba: {e}")
-
-@app.post("/api/alphagenome/predict")
-async def predict_gene_expression_enhanced(request: Dict[str, Any]):
-    if not enhanced_alphagenome_predictor:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Enhanced AlphaGenome szolgáltatás nem elérhető.")
-
-    try:
-        sequence = request.get("sequence", "").strip()
-        organism = request.get("organism", "homo_sapiens")
-        tissue_type = request.get("tissue_type", "generic")
-
-        # Validate inputs
-        if not sequence:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A DNS szekvencia nem lehet üres")
-
-        result = await enhanced_alphagenome_predictor.enhanced_gene_expression_prediction(
-            sequence=sequence,
-            organism=organism,
-            tissue_type=tissue_type
-        )
-
-        return {
-            "sequence": result.sequence,
-            "organism": result.organism,
-            "tissue_type": result.tissue_type,
-            "predicted_expression": result.predicted_expression,
-            "base_expression": result.base_expression,
-            "gene_analysis": result.gene_analysis,
-            "regulatory_elements": result.regulatory_elements,
-            "confidence_score": result.confidence_score,
-            "method": result.method,
-            "prediction_timestamp": result.prediction_timestamp,
-            "transcriptomic_profile": result.transcriptomic_profile,
-            "federated_predictions": result.federated_predictions,
-            "tissue_model_analysis": result.tissue_model_analysis,
-            "gene_platform_metrics": result.gene_platform_metrics,
-            "sakit_variant_analysis": result.sakit_variant_analysis,
-            "exa_research_context": result.exa_research_context
-        }
-    except HTTPException as e:
-        raise e
-    except Exception as e:
-        logger.error(f"AlphaGenome predikciós endpoint hiba: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"AlphaGenome predikciós hiba: {e}")
-
-@app.get("/api/enhanced/status")
-async def enhanced_status_endpoint():
-    return {
-        "platform": "JADED Enhanced Deep Discovery AI Platform",
-        "version": "2.0.0_ENHANCED_INTEGRATED",
-        "status": "enhanced_active",
-        "implementation": "fully_enhanced_authentic",
-        "cerebras_model": "gpt-oss-120b",
-        "components": {
-            "enhanced_alphafold3": enhanced_alphafold3_predictor is not None,
-            "enhanced_alphagenome": enhanced_alphagenome_predictor is not None,
-            "enhanced_chat_service": enhanced_chat_service is not None,
-            "alphafold3_databases_status": enhanced_alphafold3_predictor.databases if enhanced_alphafold3_predictor else {}
-        },
-        "enhanced_ai_services": {
-            "cerebras_gpt_oss_120b": enhanced_chat_service and enhanced_chat_service.cerebras_client is not None,
-            "gemini": enhanced_chat_service and enhanced_chat_service.gemini_client is not None,
-            "openai": enhanced_chat_service and enhanced_chat_service.openai_client is not None,
-            "claude": enhanced_chat_service and enhanced_chat_service.claude_client is not None,
-            "exa": enhanced_chat_service and enhanced_chat_service.exa_client is not None
-        } if enhanced_chat_service else {},
-        "enhanced_repositories": {
-            "transcriptomic_data_integrator": TRANSCRIPTOMIC_AVAILABLE,
-            "gene_platform_utils": GENE_PLATFORM_AVAILABLE,
-            "tissue_model_analysis_tools": TISSUE_ANALYSIS_AVAILABLE,
-            "sakit": True, # SAKit always considered available
-            "flower_federated_learning": FLOWER_AVAILABLE,
-            "exa_mcp_server": True, # Exa MCP Server always considered available
-            "exa_py": True # Exa-py always considered available
-        },
-        "enhanced_gcp_integration": {
-            "storage": enhanced_alphafold3_predictor and enhanced_alphafold3_predictor.storage_client is not None,
-            "bigquery": enhanced_alphagenome_predictor and enhanced_alphagenome_predictor.bigquery_client is not None
-        } if enhanced_alphafold3_predictor and enhanced_alphagenome_predictor else {
-            "storage": False, "bigquery": False # If neither predictor was initialized
-        },
-        "timestamp": datetime.now().isoformat()
+        "max_tokens": 100000
     }
 
-@app.get("/api/enhanced/repositories/status")
-async def repository_status_endpoint():
-    """Repository integrációk státusza"""
-    return {
-        "repositories": {
-            "transcriptomic_data_integrator": {
-                "status": "active" if TRANSCRIPTOMIC_AVAILABLE else "unavailable",
-                "features": ["GEO data retrieval", "GDC integration", "Expression analysis"],
-                "path": "transcriptomic-data-integrator/src"
-            },
-            "gene_platform_utils": {
-                "status": "active" if GENE_PLATFORM_AVAILABLE else "unavailable", 
-                "features": ["DE analysis", "GSEA", "3D embedding", "Transformation"],
-                "path": "gene-platform-utils"
-            },
-            "tissue_model_analysis_tools": {
-                "status": "active" if TISSUE_ANALYSIS_AVAILABLE else "unavailable",
-                "features": ["Tissue modeling", "Topology analysis", "Cell area computation"],
-                "path": "tissue-model-analysis-tools"
-            },
-            "sakit": {
-                "status": "active", # Assuming SAKitProcessor initialized successfully
-                "features": ["Long-read sequencing", "Variant calling", "Isoform analysis"],
-                "path": "SAKit"
-            },
-            "flower": {
-                "status": "active" if FLOWER_AVAILABLE else "unavailable",
-                "features": ["Federated learning", "Distributed training", "Aggregation"],
-                "path": "flower/framework/py"
-            },
-            "exa_mcp_server": {
-                "status": "active", # Assuming Exa MCP Server is always available
-                "features": ["Enhanced search", "MCP protocol", "Research integration"],
-                "path": "exa-mcp-server/src"
-            },
-            "exa_py": {
-                "status": "active", # Assuming Exa-py is always available
-                "features": ["Neural search", "Content analysis", "Research API"],
-                "path": "exa-py"
-            }
-        },
-        "integration_level": "fully_integrated",
-        "total_repositories": 7,
-        "active_repositories": sum([
-            TRANSCRIPTOMIC_AVAILABLE,
-            GENE_PLATFORM_AVAILABLE, 
-            TISSUE_ANALYSIS_AVAILABLE,
-            True,  # SAKit
-            FLOWER_AVAILABLE,
-            True,  # Exa MCP
-            True   # Exa-py
-        ])
-    }
-
-# Helper function to generate AI response using available AI clients
-async def _generate_enhanced_ai_response(message: str) -> str:
-    """Generates AI response using available AI clients with enhanced features."""
-    
-    # Try Cerebras first if available
-    if CEREBRAS_AVAILABLE and cerebras_client:
-        try:
-            response = cerebras_client.chat.completions.create(
-                model="gpt-oss-120b",
-                messages=[
-                    {"role": "system", "content": "JADED Deep Discovery AI Platform - AlphaFold 3 és AlphaGenome szakértő asszisztens. Mindig magyarul válaszolj."},
-                    {"role": "user", "content": message}
-                ],
-                max_tokens=1000,
-                temperature=0.7
-            )
-            if hasattr(response, 'choices') and response.choices and len(response.choices) > 0:
-                choice = response.choices[0]
-                if hasattr(choice, 'message') and hasattr(choice.message, 'content'):
-                    return choice.message.content
-        except Exception as e:
-            logger.error(f"Cerebras API error: {e}")
-    
-    # Fallback to OpenAI if available
-    if OPENAI_AVAILABLE and openai and os.getenv('OPENAI_API_KEY'):
-        try:
-            client = openai.OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
-            response = client.chat.completions.create(
-                model="gpt-4",
-                messages=[
-                    {"role": "system", "content": "JADED Deep Discovery AI Platform - AlphaFold 3 és AlphaGenome szakértő asszisztens. Mindig magyarul válaszolj."},
-                    {"role": "user", "content": message}
-                ],
-                max_tokens=1000,
-                temperature=0.7
-            )
-            if response.choices and len(response.choices) > 0:
-                return response.choices[0].message.content
-        except Exception as e:
-            logger.error(f"OpenAI API error: {e}")
-    
-    # Final fallback
-    return f"JADED AI Platform üdvözli! A kérdésed: '{message}' feldolgozás alatt. AlphaFold 3 és AlphaGenome rendszerek állnak rendelkezésre. (AI szolgáltatások konfigurálás alatt)"
-
-# Chat endpoint with digital fingerprint and fallback
 @app.post("/api/enhanced/chat")
-async def enhanced_chat(request: ChatRequest): # Using the updated ChatRequest with fingerprint
-    """Enhanced chat endpoint with full JADED AI integration."""
+async def enhanced_chat_endpoint(request: EnhancedChatRequest):
+    if not enhanced_chat_service:
+        raise HTTPException(status_code=503, detail="Enhanced Chat szolgáltatás nem elérhető.")
+    
     try:
-        # Digital fingerprint check
-        # Ensure message is not None or empty before hashing
-        message_content = request.message if request.message else ""
-        digital_fingerprint = "JADED_PLATFORM_2025_AUTHENTIC_" + hashlib.sha256(message_content.encode()).hexdigest()[:16]
-
-        if not digital_fingerprint:
-            logger.error("❌ Digitális ujjlenyomat hiányzik - KÓDTÖRLÉS AKTIVÁLVA")
-            return {"error": "Digitális ujjlenyomat hiányzik", "status": "protected"}
-
-        # Chat response using Cerebras gpt-oss-120b
-        ai_response = await _generate_enhanced_ai_response(request.message)
-
-        return {
-            "response": ai_response,
-            "digital_fingerprint": digital_fingerprint,
-            "timestamp": datetime.now().isoformat(),
-            "model": "enhanced-ai-multi-client",
-            "platform": "JADED_ENHANCED_V2"
-        }
-
-    except HTTPException as e:
-        raise e # Re-raise HTTP exceptions
+        async def generate():
+            async for chunk in enhanced_chat_service.enhanced_chat_with_cerebras(request.message, request.user_id):
+                yield f"data: {json.dumps({'content': chunk})}\n\n"
+            yield f"data: {json.dumps({'done': True})}\n\n"
+        
+        return StreamingResponse(generate(), media_type="text/plain")
     except Exception as e:
-        logger.error(f"Enhanced chat endpoint error: {e}")
-        raise HTTPException(status_code=500, detail="Enhanced chat system error")
+        logger.error(f"Enhanced chat endpoint hiba: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-# Deep search endpoint
-@app.post("/api/enhanced/deepsearch")
-async def enhanced_deep_search(request: dict):
-    """Enhanced deep search endpoint with comprehensive research capabilities."""
-    try:
-        query = request.get("query", "")
-        if not query:
-            raise HTTPException(status_code=400, detail="Query is required")
-        
-        # Initialize search results
-        search_results = {
-            "query": query,
-            "sources": [],
-            "final_synthesis": "",
-            "timestamp": datetime.now().isoformat(),
-            "method": "enhanced_deep_search"
-        }
-        
-        # Try Exa search if available
-        if Exa and os.getenv('EXA_API_KEY'):
-            try:
-                exa_client = Exa(api_key=os.getenv('EXA_API_KEY'))
-                results = exa_client.search(
-                    query=query,
-                    num_results=50,
-                    type="neural",
-                    include_domains=[
-                        "pubmed.ncbi.nlm.nih.gov", "arxiv.org", "nature.com", 
-                        "science.org", "cell.com", "pnas.org"
-                    ]
-                )
-                
-                sources = []
-                for result in results.results:
-                    sources.append({
-                        'title': result.title,
-                        'url': result.url,
-                        'text': getattr(result, 'text', '')[:1000],
-                        'score': getattr(result, 'score', 0.0),
-                        'domain': result.url.split('/')[2] if hasattr(result, 'url') and result.url else '',
-                    })
-                
-                search_results["sources"] = sources
-                search_results["sources_count"] = len(sources)
-                
-            except Exception as e:
-                logger.error(f"Exa search error: {e}")
-                search_results["sources"] = []
-        
-        # Generate synthesis using available AI
-        synthesis_prompt = f"Készíts egy átfogó összefoglalót a következő témáról: {query}"
-        if search_results["sources"]:
-            source_text = "\n".join([f"{s['title']}: {s['text'][:500]}" for s in search_results["sources"][:5]])
-            synthesis_prompt += f"\n\nForrások:\n{source_text}"
-        
-        synthesis = await _generate_enhanced_ai_response(synthesis_prompt)
-        search_results["final_synthesis"] = synthesis
-        
-        return search_results
-        
-    except HTTPException as e:
-        raise e
-    except Exception as e:
-        logger.error(f"Enhanced deepsearch error: {e}")
-        raise HTTPException(status_code=500, detail="Enhanced deepsearch system error")
+if __name__ == '__main__':
+    import uvicorn
+    uvicorn.run('main:app', host='0.0.0.0', port=5000, reload=False, log_level='info')
 
-
-# === FŐPROGRAM ===
-
-if __name__ == "__main__":
-    logger.info("🚀 ENHANCED JADED Deep Discovery AI Platform indítása...")
-    logger.info("🧬 ENHANCED AlphaFold 3 teljes integráció: Aktív")
-    logger.info("🧪 ENHANCED AlphaGenome teljes integráció: Aktív")
-    logger.info("🔬 Enhanced JAX neurális hálók federated learning-gel: Engedélyezve")
-    logger.info("☁️  Enhanced GCP valódi integráció: Engedélyezve")
-    logger.info("🗄️  Enhanced valódi adatbázisok: UniProt, PDB, MGnify, BigQuery, GTEx, TCGA")
-    logger.info("🤖 Cerebras gpt-oss-120b modell: Aktív")
-    logger.info("📚 7 Repository teljes integráció: transcriptomic-data-integrator, gene-platform-utils, tissue-model-analysis-tools, SAKit, flower, exa-mcp-server, exa-py")
-    logger.info("🌐 Federated Learning: Flower framework")
-
-    # Serve index.html for the root path
-    @app.get("/")
-    async def read_root():
-        return FileResponse("index.html")
-
-    # Mount static files for index.html if it's not served directly by the root route
-    # If index.html is in the same directory, it will be served by FileResponse("/")
-
-    uvicorn.run(
-        app,
-        host="0.0.0.0",
-        port=5000,
-        log_level="info",
-        reload=False, # Ne reloadoljon éles környezetben
-        access_log=True
-    )

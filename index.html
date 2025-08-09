@@ -32,7 +32,7 @@
             --text: #f0f0f0; --text-muted: #94a3b8; --radius-lg: 24px; --radius-md: 16px; --radius-sm: 12px;
             --shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
             --transition-curve: cubic-bezier(0.25, 0.8, 0.25, 1); 
-            --transition-color-slow: 15s ease-in-out;
+            --transition-color-slow: 120s ease-in-out;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { height: 100%; height: -webkit-fill-available; scroll-behavior: smooth; }
@@ -42,10 +42,10 @@
             -webkit-font-smoothing: antialiased; font-size: 15px;
         }
         .aurora-background { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; overflow: hidden; will-change: transform; }
-        .aurora { position: absolute; border-radius: 50%; mix-blend-mode: screen; filter: blur(120px); opacity: 0; transition: background-color var(--transition-color-slow), opacity 8s ease-in-out; animation: pulse 30s ease-in-out infinite alternate; will-change: transform, opacity; }
+        .aurora { position: absolute; border-radius: 50%; mix-blend-mode: screen; filter: blur(120px); opacity: 0; transition: background-color var(--transition-color-slow), opacity 20s ease-in-out; animation: pulse 180s ease-in-out infinite alternate; will-change: transform, opacity; }
         .aurora.visible { opacity: 0.3; }
-        .aurora.one { width: 80vmax; height: 80vmax; animation-name: move-one, pulse; animation-duration: 1200s, 35s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate; }
-        .aurora.two { width: 70vmax; height: 70vmax; animation-name: move-two, pulse; animation-duration: 1050s, 40s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate; }
+        .aurora.one { width: 80vmax; height: 80vmax; animation-name: move-one, pulse; animation-duration: 2400s, 200s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate; }
+        .aurora.two { width: 70vmax; height: 70vmax; animation-name: move-two, pulse; animation-duration: 2100s, 220s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate; }
         @keyframes move-one { from { transform: translate(-20vw, -20vh) scale(1); } to { transform: translate(50vw, 80vh) scale(1.2); } }
         @keyframes move-two { from { transform: translate(80vw, 30vh) scale(1); } to { transform: translate(-10vw, 60vh) scale(1.3); } }
         @keyframes pulse { from { opacity: 0.2; } to { opacity: 0.4; } }
@@ -62,7 +62,6 @@
         .category-title i, .ai-message strong { color: var(--accent); }
         .typing-dot { background-color: var(--primary); }
         .service-item:hover { border-left-color: var(--primary); }
-        .input-wrapper:focus-within { border-color: var(--primary); box-shadow: 0 0 15px -2px var(--primary); }
         
         .sidebar { width: 260px; background: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-right: 1px solid var(--border); overflow-x: hidden; position: fixed; height: 100vh; height: -webkit-fill-available; z-index: 1000; transform: translateX(-100%); transition: transform 0.4s var(--transition-curve); display: flex; flex-direction: column; will-change: transform; }
         .sidebar.open { transform: translateX(0); }
@@ -123,7 +122,7 @@
         .send-btn-container { width: 40px; height: 40px; flex-shrink: 0; }
         .send-btn { width: 100%; height: 100%; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--glass-strong); color: var(--text-muted); transition: all 0.2s var(--transition-curve); font-size: 0.9rem; }
         .send-btn.active { color: var(--primary); border-color: var(--primary); }
-        .send-btn:hover { transform: scale(1.05); box-shadow: 0 0 12px var(--border-glow); border-color: var(--border-glow); color: var(--primary);}
+        .send-btn:hover { transform: scale(1.05); border-color: var(--primary); color: var(--primary);}
         .typing-indicator { display: flex; gap: 6px; }
         .typing-dot { width: 7px; height: 7px; border-radius: 50%; animation: typing-bounce 1.4s infinite ease-in-out; }
         .typing-dot:nth-child(2) { animation-delay: 0.2s; }
@@ -230,13 +229,13 @@
                 this.root = document.documentElement;
                 this.auroraBlobs = document.querySelectorAll('.aurora-background .aurora');
                 this.colorPairs = [
-                    { primary: '#0A61F7', secondary: '#39FF14' }, { primary: '#0A61F7', secondary: '#FF2D55' },
-                    { primary: '#FF2D55', secondary: '#AF52DE' }, { primary: '#AF52DE', secondary: '#E51284' },
-                    { primary: '#E51284', secondary: '#0A61F7' }, { primary: '#39FF14', secondary: '#FFFF00' }
+                    { primary: '#0A61F7', secondary: '#39FF14' }, { primary: '#0A61F7', secondary: '#00BFFF' },
+                    { primary: '#00BFFF', secondary: '#AF52DE' }, { primary: '#AF52DE', secondary: '#0080FF' },
+                    { primary: '#0080FF', secondary: '#0A61F7' }, { primary: '#39FF14', secondary: '#00FFFF' }
                 ];
                 this.currentIndex = 0;
                 this.updateColors(this.colorPairs[0]);
-                setInterval(() => this.cyclePalette(), 30000);
+                setInterval(() => this.cyclePalette(), 120000);
                 setTimeout(() => this.auroraBlobs.forEach(b => b.classList.add('visible')), 500);
             }
             updateColors = (pair) => {
@@ -481,10 +480,22 @@
         function addAiMessage(content) {
             const messageDiv = document.createElement('div');
             messageDiv.className = 'message ai-message';
-            const parsedContent = window.marked ? marked.parse(content) : escapeHtml(content);
+            
+            // Ensure proper content formatting
+            let formattedContent = String(content || '').trim();
+            if (!formattedContent) {
+                formattedContent = 'Üres válasz érkezett.';
+            }
+            
+            // Parse markdown properly
+            const parsedContent = window.marked ? marked.parse(formattedContent) : escapeHtml(formattedContent);
             messageDiv.innerHTML = `<div class="ai-content">${parsedContent}</div>`;
             messagesContainer.appendChild(messageDiv);
-            messageDiv.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+            
+            // Apply syntax highlighting to code blocks
+            messageDiv.querySelectorAll('pre code').forEach(el => {
+                if (window.hljs) hljs.highlightElement(el);
+            });
             scrollToBottom();
         }
 
