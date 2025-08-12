@@ -3,17 +3,17 @@
 # -*- coding: utf-8 -*-
 """
 JADED - Cerebras AI teszt script
-Magyar nyelvű AI válaszokkal - JAVÍTOTT VERZIÓ
+Magyar nyelvű AI válaszokkal
 """
 
 import os
 from cerebras.cloud.sdk import Cerebras
 
 # Digitális ujjlenyomat - JADED_CEREBRAS_TEST_2025_01_15_MAGYAR_AI_PLATFORM
-DIGITAL_FINGERPRINT = "JADED_CEREBRAS_2025_MAGYAR_TELJES_KOD_JAVITVA"
+DIGITAL_FINGERPRINT = "JADED_CEREBRAS_2025_MAGYAR_TELJES_KOD"
 
 def main():
-    """Cerebras API teszt javított paraméterekkel"""
+    """Cerebras API teszt magyar nyelvű válaszokkal"""
     
     # API key ellenőrzés
     api_key = os.environ.get("CEREBRAS_API_KEY")
@@ -31,7 +31,7 @@ def main():
         print("🌐 Platform: JADED Multi-Language AI")
         print("-" * 50)
         
-        # Streaming válasz JAVÍTOTT paraméterekkel
+        # Streaming válasz
         stream = client.chat.completions.create(
             messages=[
                 {
@@ -43,12 +43,12 @@ def main():
                     "content": "Mutatkozz be röviden és magyarázd el, mire képes a JADED platform!"
                 }
             ],
-            model="llama3.1-70b",  # ✅ JAVÍTVA: Érvényes Cerebras modell
+            model="llama3.1-70b",  # Cerebras támogatott modell
             stream=True,
-            max_completion_tokens=2000,  # ✅ JAVÍTVA: Ésszerű limit (65536 helyett)
-            temperature=0.3,  # ✅ JAVÍTVA: Kiegyensúlyozott érték (0.03 helyett)
-            top_p=0.9  # ✅ JAVÍTVA: Jobb diverzitás (0.01 helyett)
-            # ✅ ELTÁVOLÍTVA: reasoning_effort - nem támogatott Cerebras-nál
+            max_completion_tokens=2000,
+            temperature=0.3,
+            top_p=0.9
+            # reasoning_effort eltávolítva - nem támogatott Cerebras-nál
         )
         
         # Válasz megjelenítése
@@ -67,10 +67,6 @@ def main():
     except Exception as e:
         print(f"\n❌ Hiba történt: {str(e)}")
         print("Ellenőrizd az API key-t és a hálózati kapcsolatot.")
-        print("\n📋 Főbb hibaokok:")
-        print("• Érvénytelen API key")
-        print("• Hálózati kapcsolat probléma") 
-        print("• Nem támogatott modell vagy paraméter")
 
 if __name__ == "__main__":
     main()
