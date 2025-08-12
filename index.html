@@ -93,8 +93,7 @@
         .service-item:hover .service-icon { transform: scale(1.1) rotate(5deg); box-shadow: 0 4px 10px var(--border-glow); border-color: var(--border-glow); }
         .service-info h4 { font-size: 0.8rem; font-weight: 600; margin-bottom: 2px; }
         .service-info p { font-size: 0.7rem; color: var(--text-muted); }
-        .service-status { width: 8px; height: 8px; border-radius: 50%; margin-left: auto; }
-        .service-status.running { background: #00ff00; box-shadow: 0 0 6px #00ff00; }
+
         .main-content { flex: 1; margin-left: 0; display: flex; flex-direction: column; transition: margin-left 0.4s var(--transition-curve); min-height: 100vh; min-height: -webkit-fill-available; max-height: 100vh; max-height: -webkit-fill-available; overflow: hidden; }
         .header { padding: 8px 12px; height: 48px; background: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
         .header-title { font-size: 1rem; font-weight: 600; margin: 0; }
@@ -350,44 +349,47 @@
             messageInput.placeholder = AppState.isDeepSearchActive ? 'Deep Search kutatási téma...' : 'Írj egy üzenetet...';
         }
 
-        // --- Microservices Architecture Display ---
-        function loadServices() {
-            sidebarContent.innerHTML = '';
-            
-            const microservices = [
-                { name: 'Python Coordinator', desc: 'Fő koordinátor és HTTP routing', icon: 'fa-python', status: 'running' },
-                { name: 'Elixir Gateway', desc: 'API Gateway, szolgáltatás registry, circuit breakers', icon: 'fa-server', status: 'running' },
-                { name: 'Julia AlphaFold 3', desc: 'Nagy teljesítményű protein szerkezet predikció', icon: 'fa-dna', status: 'running' },
-                { name: 'Clojure AlphaGenome', desc: 'Funkcionális genomikai adatfeldolgozás', icon: 'fa-microscope', status: 'running' },
-                { name: 'Nim GCP Client', desc: 'Nagy teljesítményű felhő műveletek', icon: 'fa-cloud', status: 'running' },
-                { name: 'Pony Federated Learning', desc: 'Memóriabiztos federated tanulás', icon: 'fa-network-wired', status: 'running' },
-                { name: 'Zig System Utils', desc: 'Rendszerszintű optimalizált segédprogramok', icon: 'fa-cogs', status: 'running' },
-                { name: 'Prolog Logic Engine', desc: 'Logikai következtetés és tudás reprezentáció', icon: 'fa-brain', status: 'running' },
-                { name: 'J Statistics Engine', desc: 'Tömb orientált statisztikai számítás', icon: 'fa-chart-bar', status: 'running' },
-                { name: 'Pharo Visualization', desc: 'Objektum orientált interaktív vizualizáció', icon: 'fa-eye', status: 'running' },
-                { name: 'Haskell Protocol Engine', desc: 'Funkcionális protokoll validáció', icon: 'fa-shield-alt', status: 'running' }
-            ];
+        // --- Szolgáltatások Betöltése ---
+        async function loadServices() {
+            try {
+                const data = await fetchAPI('/services', { method: 'GET' });
+                const { categories } = data;
+                sidebarContent.innerHTML = '';
+                const categoryMeta = {
+                    biologiai_orvosi: { name: 'Biológiai & Orvosi', icon: 'fa-dna' },
+                    kemiai_anyagtudomanyi: { name: 'Kémiai & Anyagtudományi', icon: 'fa-atom' },
+                    kornyezeti_fenntarthato: { name: 'Környezeti & Fenntartható', icon: 'fa-leaf' },
+                    fizikai_asztrofizikai: { name: 'Fizikai & Asztrofizikai', icon: 'fa-satellite-dish' },
+                    technologiai_melymu: { name: 'Technológiai & Mélyműszaki', icon: 'fa-microchip' },
+                    tarsadalmi_gazdasagi: { name: 'Társadalmi & Gazdasági', icon: 'fa-chart-line' }
+                };
 
-            const categoryDiv = document.createElement('div');
-            categoryDiv.className = 'service-category';
-            categoryDiv.innerHTML = `
-                <div class="category-header" onclick="toggleCategory(this)">
-                    <div class="category-title"><i class="fas fa-microchip"></i><span>Multi-Language Microservices</span></div>
-                    <i class="fas fa-chevron-down"></i>
-                </div>
-                <div class="category-services open"><div>
-                    ${microservices.map(service => 
-                        `<div class="service-item">
-                            <div class="service-icon"><i class="fas ${service.icon}"></i></div>
-                            <div class="service-info">
-                                <h4>${service.name}</h4>
-                                <p>${service.desc}</p>
-                            </div>
-                            <div class="service-status ${service.status}"></div>
-                        </div>`
-                    ).join('')}
-                </div></div>`;
-            sidebarContent.appendChild(categoryDiv);
+                for (const categoryId in categories) {
+                    const category = categories[categoryId];
+                    const meta = categoryMeta[categoryId] || { name: categoryId, icon: 'fa-star' };
+                    let servicesHTML = Object.entries(category).map(([serviceName, description]) => {
+                        const safeServiceName = escapeHtml(serviceName);
+                        const safeDescription = escapeHtml(description);
+                        return `<div class="service-item" onclick="selectService('${safeServiceName.replace(/'/g, "\\'")}', '${safeDescription.replace(/'/g, "\\'")}')">
+                                    <div class="service-icon"><i class="fas fa-flask"></i></div>
+                                    <div class="service-info"><h4>${safeServiceName}</h4><p>${safeDescription}</p></div>
+                                </div>`;
+                    }).join('');
+
+                    const categoryDiv = document.createElement('div');
+                    categoryDiv.className = 'service-category';
+                    categoryDiv.innerHTML = `
+                        <div class="category-header" onclick="toggleCategory(this)">
+                            <div class="category-title"><i class="fas ${meta.icon}"></i><span>${meta.name}</span></div>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="category-services"><div>${servicesHTML}</div></div>`;
+                    sidebarContent.appendChild(categoryDiv);
+                }
+            } catch (error) {
+                console.error('Service loading error:', error);
+                sidebarContent.innerHTML = '<p style="color: var(--text-muted); padding: 10px;">Szolgáltatások betöltése sikertelen.</p>';
+            }
         }
 
         function toggleCategory(header) {
@@ -398,7 +400,12 @@
             chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
         }
 
-        // Remove selectService function since microservices are display-only
+        function selectService(serviceName, description) {
+            hideWelcome();
+            addUserMessage(`Szeretnék használni: ${serviceName}`);
+            addAiMessage(`Kiválasztottad: **${serviceName}**\n\n${description}\n\nHogyan segíthetek ezzel a szolgáltatással?`);
+            closeSidebar();
+        }
 
         // --- Üzenetküldés ---
         async function sendMessage() {
