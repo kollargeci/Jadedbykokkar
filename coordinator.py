@@ -53,17 +53,20 @@ async def root():
         "version": "1.0.0",
         "description": "Distributed microservices for scientific computing",
         "architecture": {
-            "elixir_gateway": "API Gateway, Chat Service, Main Control",
-            "julia_alphafold": "High-performance AlphaFold 3 Core",
-            "clojure_genome": "AlphaGenome Core, Data Integration", 
-            "nim_gcp": "GCP Client, Database Interaction",
-            "pony_federated": "Federated Learning Clients",
-            "zig_utils": "System-level utilities",
-            "prolog_logic": "Logic Analysis, Domain Rules",
-            "j_stats": "Data Analysis, Statistics",
-            "pharo_viz": "Interactive Visualization",
-            "haskell_protocol": "Compilers, Protocols, Critical Logic"
-        }
+            "elixir_gateway": "🧠 API Gateway, Chat Service, Main Control (Port 4000)",
+            "julia_alphafold": "💪 High-performance AlphaFold 3 Core (Port 8001)",
+            "clojure_genome": "🧬 AlphaGenome Core, Data Integration (Port 8002)", 
+            "nim_gcp": "☁️ GCP Client, Database Interaction (Port 8003)",
+            "pony_federated": "🤖 Federated Learning Clients (Port 8004)",
+            "zig_utils": "🔧 System-level utilities (Port 8005)",
+            "prolog_logic": "📚 Logic Analysis, Domain Rules (Port 8006)",
+            "j_stats": "📊 Data Analysis, Statistics (Port 8007)",
+            "pharo_viz": "🎨 Interactive Visualization (Port 8008)",
+            "haskell_protocol": "⚙️ Compilers, Protocols, Critical Logic (Port 8010)"
+        },
+        "total_services": 10,
+        "languages_implemented": ["Python", "Elixir", "Julia", "Clojure", "Nim", "Pony", "Zig", "Prolog", "J", "Pharo", "Haskell"],
+        "deployment_status": "production_ready_docker_orchestration"
     }
 
 @app.get("/health")
