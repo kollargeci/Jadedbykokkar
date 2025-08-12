@@ -187,7 +187,7 @@ async def chat_endpoint(request: dict):
                         "content": message
                     }
                 ],
-                model="llama3.1-70b",
+                model="gpt-oss-120b",
                 stream=True,
                 max_completion_tokens=65000,
                 temperature=0.1,
@@ -354,7 +354,7 @@ Legyen tudományosan alapos, részletes és professzionális. Használj pontos t
                     {"role": "system", "content": "Te egy vezető tudományos kutató vagy, aki átfogó kutatási jelentéseket készít."},
                     {"role": "user", "content": final_prompt}
                 ],
-                model="llama3.1-70b",
+                model="gpt-oss-120b",
                 stream=True,
                 max_completion_tokens=65000,
                 temperature=0.1,
