@@ -1,198 +1,341 @@
-# JADED Multi-Language Distributed Architecture
-# Docker Compose orchestration for the complete microservices ecosystem
+# JADED Multi-Language Microservices Platform
+# Complete 10-language distributed architecture for scientific computing
+
 version: '3.8'
-
-services:
-  # Elixir API Gateway - "A rendszer agyja és idegrendszere"
-  api-gateway:
-    build: ./services/elixir-gateway
-    ports:
-      - "4000:4000"
-    environment:
-      - PHOENIX_SECRET_KEY_BASE=${PHOENIX_SECRET_KEY_BASE}
-      - DATABASE_URL=${DATABASE_URL}
-    depends_on:
-      - postgresql
-      - redis
-    volumes:
-      - ./services/elixir-gateway:/app
-    networks:
-      - jaded-network
-
-  # Julia AlphaFold 3 Core - "A számítási izom" 
-  alphafold-core:
-    build: ./services/julia-alphafold
-    ports:
-      - "8001:8001"
-    environment:
-      - JULIA_NUM_THREADS=8
-      - JULIA_GPU_ENABLED=true
-    volumes:
-      - ./services/julia-alphafold:/app
-      - ./data/alphafold:/data
-    networks:
-      - jaded-network
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-
-  # Clojure AlphaGenome Core - "A genomikai agy"
-  alphagenome-core:
-    build: ./services/clojure-genome
-    ports:
-      - "8002:8002"
-    environment:
-      - GOOGLE_APPLICATION_CREDENTIALS=/secrets/gcp-service-account.json
-      - BIGQUERY_PROJECT_ID=${BIGQUERY_PROJECT_ID}
-    volumes:
-      - ./services/clojure-genome:/app
-      - ./secrets/gcp-service-account.json:/secrets/gcp-service-account.json:ro
-    networks:
-      - jaded-network
-
-  # Nim GCP Client - "A felhő-kapcsolat"
-  gcp-client:
-    build: ./services/nim-gcp
-    ports:
-      - "8003:8003"
-    environment:
-      - GOOGLE_APPLICATION_CREDENTIALS=/secrets/gcp-service-account.json
-      - GCP_PROJECT_ID=${GCP_PROJECT_ID}
-    volumes:
-      - ./services/nim-gcp:/app
-      - ./secrets/gcp-service-account.json:/secrets/gcp-service-account.json:ro
-    networks:
-      - jaded-network
-
-  # Pony Federated Learning - "A megbízható tanuló"
-  federated-learning:
-    build: ./services/pony-federated
-    ports:
-      - "8004:8004"
-    environment:
-      - FLOWER_SERVER_ADDRESS=flower-server:8080
-    volumes:
-      - ./services/pony-federated:/app
-      - ./data/federated:/data
-    networks:
-      - jaded-network
-
-  # Zig System Utilities - "A precíziós eszköz"
-  system-utils:
-    build: ./services/zig-utils
-    ports:
-      - "8005:8005"
-    volumes:
-      - ./services/zig-utils:/app
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./data:/data
-    privileged: true
-    networks:
-      - jaded-network
-
-  # Prolog Logic Analysis - "A tudásmotor"
-  logic-engine:
-    build: ./services/prolog-logic
-    ports:
-      - "8006:8006"
-    volumes:
-      - ./services/prolog-logic:/app
-      - ./data/knowledge-base:/data
-    networks:
-      - jaded-network
-
-  # J Statistical Analysis - "A matematikai gyorsító"
-  stats-engine:
-    build: ./services/j-stats
-    ports:
-      - "8007:8007"
-    volumes:
-      - ./services/j-stats:/app
-      - ./data/statistics:/data
-    networks:
-      - jaded-network
-
-  # Pharo Interactive Visualization - "A vizuális labor"
-  visualization:
-    build: ./services/pharo-viz
-    ports:
-      - "8008:8008"
-      - "5900:5900"  # VNC for interactive GUI
-    volumes:
-      - ./services/pharo-viz:/app
-      - ./data/visualizations:/data
-    networks:
-      - jaded-network
-
-  # Haskell Protocol Engine - "A típusbiztos protokoll"
-  protocol-engine:
-    build: ./services/haskell-protocol
-    ports:
-      - "8009:8009"
-    volumes:
-      - ./services/haskell-protocol:/app
-    networks:
-      - jaded-network
-
-  # Supporting Infrastructure
-  postgresql:
-    image: postgres:15
-    environment:
-      - POSTGRES_DB=jaded
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
-    networks:
-      - jaded-network
-
-  redis:
-    image: redis:7-alpine
-    volumes:
-      - redis_data:/data
-    networks:
-      - jaded-network
-
-  # Flower Federated Learning Server
-  flower-server:
-    image: flwr/flwr:latest
-    command: flower-server --insecure
-    ports:
-      - "8080:8080"
-    networks:
-      - jaded-network
-
-  # Monitoring and Observability
-  prometheus:
-    image: prom/prometheus:latest
-    ports:
-      - "9090:9090"
-    volumes:
-      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
-    networks:
-      - jaded-network
-
-  grafana:
-    image: grafana/grafana:latest
-    ports:
-      - "3000:3000"
-    environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
-    volumes:
-      - grafana_data:/var/lib/grafana
-    networks:
-      - jaded-network
-
-volumes:
-  postgres_data:
-  redis_data:
-  grafana_data:
 
 networks:
   jaded-network:
     driver: bridge
+
+volumes:
+  postgres-data:
+  redis-data:
+  prometheus-data:
+  grafana-data:
+  shared-data:
+
+services:
+  # Database and Infrastructure Services
+  postgres:
+    image: postgres:15-alpine
+    container_name: jaded-postgres
+    environment:
+      POSTGRES_DB: jaded
+      POSTGRES_USER: jaded
+      POSTGRES_PASSWORD: jaded_secure_pass
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - jaded-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jaded"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: jaded-redis
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - jaded-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Core Language Services (10 microservices)
+  
+  # 1. Elixir Gateway - API Gateway and Service Registry
+  elixir-gateway:
+    build:
+      context: ./services/elixir-gateway
+      dockerfile: Dockerfile
+    container_name: jaded-elixir-gateway
+    ports:
+      - "4000:4000"
+    environment:
+      - MIX_ENV=prod
+      - PORT=4000
+      - SECRET_KEY_BASE=very_long_secret_key_base_for_phoenix_sessions
+    networks:
+      - jaded-network
+    depends_on:
+      - postgres
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # 2. Julia AlphaFold 3 - High-Performance Neural Networks
+  julia-alphafold:
+    build:
+      context: ./services/julia-alphafold
+      dockerfile: Dockerfile
+    container_name: jaded-julia-alphafold
+    ports:
+      - "8001:8001"
+    environment:
+      - JULIA_NUM_THREADS=auto
+      - JULIA_CPU_TARGET=native
+    volumes:
+      - shared-data:/data
+    networks:
+      - jaded-network
+    depends_on:
+      - postgres
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # 3. Clojure AlphaGenome - Functional Genomics
+  clojure-genome:
+    build:
+      context: ./services/clojure-genome
+      dockerfile: Dockerfile
+    container_name: jaded-clojure-genome
+    ports:
+      - "8002:8002"
+    environment:
+      - CLOJURE_OPTS=-Xmx2g
+    volumes:
+      - shared-data:/data
+    networks:
+      - jaded-network
+    depends_on:
+      - postgres
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # 4. Nim GCP Client - High-Performance Cloud Operations
+  nim-gcp:
+    build:
+      context: ./services/nim-gcp
+      dockerfile: Dockerfile
+    container_name: jaded-nim-gcp
+    ports:
+      - "8003:8003"
+    environment:
+      - NIM_OPTIMIZE=speed
+    volumes:
+      - shared-data:/data
+    networks:
+      - jaded-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # 5. Pony Federated Learning - Memory-Safe Actor Model
+  pony-federated:
+    build:
+      context: ./services/pony-federated
+      dockerfile: Dockerfile
+    container_name: jaded-pony-federated
+    ports:
+      - "8004:8004"
+    volumes:
+      - shared-data:/data
+    networks:
+      - jaded-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # 6. Zig System Utils - Zero-Cost Abstractions
+  zig-utils:
+    build:
+      context: ./services/zig-utils
+      dockerfile: Dockerfile
+    container_name: jaded-zig-utils
+    ports:
+      - "8005:8005"
+    volumes:
+      - shared-data:/data
+    networks:
+      - jaded-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8005/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # 7. Prolog Logic Engine - Knowledge Base and Reasoning
+  prolog-logic:
+    build:
+      context: ./services/prolog-logic
+      dockerfile: Dockerfile
+    container_name: jaded-prolog-logic
+    ports:
+      - "8006:8006"
+    volumes:
+      - shared-data:/data
+    networks:
+      - jaded-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # 8. J Statistics Engine - Array Programming
+  j-stats:
+    build:
+      context: ./services/j-stats
+      dockerfile: Dockerfile
+    container_name: jaded-j-stats
+    ports:
+      - "8007:8007"
+    volumes:
+      - shared-data:/data
+    networks:
+      - jaded-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8007/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # 9. Pharo Visualization - Interactive Scientific Visualization
+  pharo-viz:
+    build:
+      context: ./services/pharo-viz
+      dockerfile: Dockerfile
+    container_name: jaded-pharo-viz
+    ports:
+      - "8008:8008"
+      - "8009:8009"  # WebSocket port
+    volumes:
+      - shared-data:/data
+    networks:
+      - jaded-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8008/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # 10. Haskell Protocol Engine - Advanced Type Systems
+  haskell-protocol:
+    build:
+      context: ./services/haskell-protocol
+      dockerfile: Dockerfile
+    container_name: jaded-haskell-protocol
+    ports:
+      - "8010:8009"  # Avoid port conflict with Pharo WebSocket
+    volumes:
+      - shared-data:/data
+    networks:
+      - jaded-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8009/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # Monitoring and Observability
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: jaded-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus-data:/prometheus
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+    networks:
+      - jaded-network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: jaded-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=jaded_admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+    networks:
+      - jaded-network
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # Message Queue for Distributed Communication
+  flower:
+    image: mher/flower:0.9.7
+    container_name: jaded-flower
+    ports:
+      - "5555:5555"
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    networks:
+      - jaded-network
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  # Service Discovery and Health Monitoring
+  consul:
+    image: consul:latest
+    container_name: jaded-consul
+    ports:
+      - "8500:8500"
+    networks:
+      - jaded-network
+    restart: unless-stopped
+
+  # Load Balancer for Service Coordination
+  nginx:
+    image: nginx:alpine
+    container_name: jaded-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    networks:
+      - jaded-network
+    depends_on:
+      - elixir-gateway
+      - julia-alphafold
+      - clojure-genome
+      - nim-gcp
+      - pony-federated
+      - zig-utils
+      - prolog-logic
+      - j-stats
+      - pharo-viz
+      - haskell-protocol
+    restart: unless-stopped

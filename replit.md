@@ -99,13 +99,17 @@ The platform is fully Hungarian ("teljes magyar") and provides professional-grad
 - **Dátum**: 2025-08-12 14:30
 - **Változás**: Komplett újratervezés - Python monolitból distribuált multi-nyelvi rendszerbe
 - **Indok**: User kérés 10 nyelvű specializált mikroszervizekre: "Elixir (API Gateway), Julia (AlphaFold 3), Clojure (AlphaGenome), Nim (GCP Client), Pony (Federated Learning), Zig (System Utils), Prolog (Logic), J (Stats), Pharo (Viz), Haskell (Protocols)"
-- **Implementált Szolgáltatások**:
+- **Implementált Szolgáltatások** (TELJES 10 NYELV):
   - ✅ **Elixir Gateway**: Phoenix-based API gateway, service registry, circuit breakers, rate limiting
   - ✅ **Julia AlphaFold 3**: Authentic neural networks, Evoformer blocks, IPA architecture, GPU acceleration
   - ✅ **Clojure AlphaGenome**: Functional genomics pipeline, BigQuery integration, ML predictions
   - ✅ **Nim GCP Client**: High-performance cloud operations, memory-mapped I/O, SIMD optimizations
   - ✅ **Pony Federated Learning**: Memory-safe actor model, Byzantine fault tolerance, model aggregation
   - ✅ **Zig System Utils**: Zero-cost abstractions, file system optimization, system monitoring
+  - ✅ **Prolog Logic Engine**: Knowledge representation, bioinformatics domain rules, logical inference
+  - ✅ **J Statistics Engine**: Array programming, advanced statistical computing, genomics analysis
+  - ✅ **Pharo Visualization**: Interactive scientific visualization, live object messaging, real-time charts
+  - ✅ **Haskell Protocol Engine**: Advanced type systems, protocol validation, memory-safe computations
 - **Architektúra**:
   - Docker Compose orchestration 10 szolgáltatással
   - Python coordinator main entry point (port 5000)
