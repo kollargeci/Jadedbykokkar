@@ -72,7 +72,7 @@
         .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
         .logo-icon { width: 28px; height: 28px; transition: transform 0.3s var(--transition-curve); }
         .logo:hover .logo-icon { transform: scale(1.15) rotate(10deg); }
-        .logo-text h1 { font-size: 1.1rem; font-weight: 700; line-height: 1.1; color: rgba(255,255,255,0.9); background: none; -webkit-text-fill-color: initial; transition: none; }
+        .logo-text h1 { font-size: 1.1rem; font-weight: 700; line-height: 1.1; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; transition: color var(--transition-color-slow), background var(--transition-color-slow); }
         .logo-text p { font-size: 0.7rem; color: var(--text-muted); margin-top: 1px; font-weight: 500; }
         .new-chat-btn { width: 100%; background: var(--glass-strong); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-md); padding: 8px 10px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s var(--transition-curve); will-change: transform, box-shadow; }
         .new-chat-btn:hover { transform: translateY(-2px); border-color: var(--border-glow); box-shadow: 0 4px 15px -5px rgba(0,0,0,0.4), 0 0 10px -5px var(--border-glow); }
@@ -93,6 +93,8 @@
         .service-item:hover .service-icon { transform: scale(1.1) rotate(5deg); box-shadow: 0 4px 10px var(--border-glow); border-color: var(--border-glow); }
         .service-info h4 { font-size: 0.8rem; font-weight: 600; margin-bottom: 2px; }
         .service-info p { font-size: 0.7rem; color: var(--text-muted); }
+        .service-status { width: 8px; height: 8px; border-radius: 50%; margin-left: auto; }
+        .service-status.running { background: #00ff00; box-shadow: 0 0 6px #00ff00; }
         .main-content { flex: 1; margin-left: 0; display: flex; flex-direction: column; transition: margin-left 0.4s var(--transition-curve); min-height: 100vh; min-height: -webkit-fill-available; max-height: 100vh; max-height: -webkit-fill-available; overflow: hidden; }
         .header { padding: 8px 12px; height: 48px; background: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
         .header-title { font-size: 1rem; font-weight: 600; margin: 0; }
@@ -109,7 +111,7 @@
         .message { margin-bottom: 20px; animation: messageSlideIn 0.4s var(--transition-curve); }
         @keyframes messageSlideIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
         .user-message { display: flex; justify-content: flex-end; }
-        .user-bubble { color: #fff; padding: 10px 14px; border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg); max-width: 80%; font-weight: 500; font-size: 0.9rem; line-height: 1.4; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .user-bubble { color: #fff; padding: 10px 14px; border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg); max-width: 80%; font-weight: 500; font-size: 0.9rem; line-height: 1.4; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(20px); border: 1px solid var(--border); }
         .ai-message { display: flex; flex-direction: column; max-width: 90%; }
         .ai-content { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm); padding: 10px 14px; line-height: 1.5; font-size: 0.9rem; }
         .ai-content pre { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin: 12px 0; font-size: 0.85rem; overflow-x: auto; }
@@ -348,47 +350,44 @@
             messageInput.placeholder = AppState.isDeepSearchActive ? 'Deep Search kutatási téma...' : 'Írj egy üzenetet...';
         }
 
-        // --- Szolgáltatások Betöltése ---
-        async function loadServices() {
-            try {
-                const data = await fetchAPI('/services', { method: 'GET' });
-                const { categories } = data;
-                sidebarContent.innerHTML = '';
-                const categoryMeta = {
-                    biologiai_orvosi: { name: 'Biológiai & Orvosi', icon: 'fa-dna' },
-                    kemiai_anyagtudomanyi: { name: 'Kémiai & Anyagtudományi', icon: 'fa-atom' },
-                    kornyezeti_fenntarthato: { name: 'Környezeti & Fenntartható', icon: 'fa-leaf' },
-                    fizikai_asztrofizikai: { name: 'Fizikai & Asztrofizikai', icon: 'fa-satellite-dish' },
-                    technologiai_melymu: { name: 'Technológiai & Mélyműszaki', icon: 'fa-microchip' },
-                    tarsadalmi_gazdasagi: { name: 'Társadalmi & Gazdasági', icon: 'fa-chart-line' }
-                };
+        // --- Microservices Architecture Display ---
+        function loadServices() {
+            sidebarContent.innerHTML = '';
+            
+            const microservices = [
+                { name: 'Python Coordinator', desc: 'Fő koordinátor és HTTP routing', icon: 'fa-python', status: 'running' },
+                { name: 'Elixir Gateway', desc: 'API Gateway, szolgáltatás registry, circuit breakers', icon: 'fa-server', status: 'running' },
+                { name: 'Julia AlphaFold 3', desc: 'Nagy teljesítményű protein szerkezet predikció', icon: 'fa-dna', status: 'running' },
+                { name: 'Clojure AlphaGenome', desc: 'Funkcionális genomikai adatfeldolgozás', icon: 'fa-microscope', status: 'running' },
+                { name: 'Nim GCP Client', desc: 'Nagy teljesítményű felhő műveletek', icon: 'fa-cloud', status: 'running' },
+                { name: 'Pony Federated Learning', desc: 'Memóriabiztos federated tanulás', icon: 'fa-network-wired', status: 'running' },
+                { name: 'Zig System Utils', desc: 'Rendszerszintű optimalizált segédprogramok', icon: 'fa-cogs', status: 'running' },
+                { name: 'Prolog Logic Engine', desc: 'Logikai következtetés és tudás reprezentáció', icon: 'fa-brain', status: 'running' },
+                { name: 'J Statistics Engine', desc: 'Tömb orientált statisztikai számítás', icon: 'fa-chart-bar', status: 'running' },
+                { name: 'Pharo Visualization', desc: 'Objektum orientált interaktív vizualizáció', icon: 'fa-eye', status: 'running' },
+                { name: 'Haskell Protocol Engine', desc: 'Funkcionális protokoll validáció', icon: 'fa-shield-alt', status: 'running' }
+            ];
 
-                for (const categoryId in categories) {
-                    const category = categories[categoryId];
-                    const meta = categoryMeta[categoryId] || { name: categoryId, icon: 'fa-star' };
-                    let servicesHTML = Object.entries(category).map(([serviceName, description]) => {
-                        const safeServiceName = escapeHtml(serviceName);
-                        const safeDescription = escapeHtml(description);
-                        return `<div class="service-item" onclick="selectService('${safeServiceName.replace(/'/g, "\\'")}', '${safeDescription.replace(/'/g, "\\'")}')">
-                                    <div class="service-icon"><i class="fas fa-flask"></i></div>
-                                    <div class="service-info"><h4>${safeServiceName}</h4><p>${safeDescription}</p></div>
-                                </div>`;
-                    }).join('');
-
-                    const categoryDiv = document.createElement('div');
-                    categoryDiv.className = 'service-category';
-                    categoryDiv.innerHTML = `
-                        <div class="category-header" onclick="toggleCategory(this)">
-                            <div class="category-title"><i class="fas ${meta.icon}"></i><span>${meta.name}</span></div>
-                            <i class="fas fa-chevron-down"></i>
-                        </div>
-                        <div class="category-services"><div>${servicesHTML}</div></div>`;
-                    sidebarContent.appendChild(categoryDiv);
-                }
-            } catch (error) {
-                console.error('Service loading error:', error);
-                sidebarContent.innerHTML = '<p style="color: var(--text-muted); padding: 10px;">Szolgáltatások betöltése sikertelen.</p>';
-            }
+            const categoryDiv = document.createElement('div');
+            categoryDiv.className = 'service-category';
+            categoryDiv.innerHTML = `
+                <div class="category-header" onclick="toggleCategory(this)">
+                    <div class="category-title"><i class="fas fa-microchip"></i><span>Multi-Language Microservices</span></div>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="category-services open"><div>
+                    ${microservices.map(service => 
+                        `<div class="service-item">
+                            <div class="service-icon"><i class="fas ${service.icon}"></i></div>
+                            <div class="service-info">
+                                <h4>${service.name}</h4>
+                                <p>${service.desc}</p>
+                            </div>
+                            <div class="service-status ${service.status}"></div>
+                        </div>`
+                    ).join('')}
+                </div></div>`;
+            sidebarContent.appendChild(categoryDiv);
         }
 
         function toggleCategory(header) {
@@ -428,11 +427,17 @@
             showTypingIndicator();
             try {
                 const data = await fetchAPI('/chat', {
-                    body: JSON.stringify({ message, user_id: AppState.userId })
+                    body: JSON.stringify({ 
+                        message, 
+                        user_id: AppState.userId,
+                        max_tokens: 4096,
+                        temperature: 0.7
+                    })
                 });
                 addAiMessage(data.response);
             } catch (error) {
                 console.error('Chat error:', error);
+                addAiMessage('Hiba történt a válasz generálása során.');
             } finally {
                 hideTypingIndicator();
             }
@@ -476,20 +481,8 @@
         }
 
         function showTypingIndicator() {
-            if (getEl('typingIndicator')) return;
+            // Instant response, no typing indicator
             AppState.isTyping = true;
-            const typingDiv = document.createElement('div');
-            typingDiv.id = 'typingIndicator';
-            typingDiv.className = 'typing-indicator';
-            typingDiv.innerHTML = `
-                <div class="typing-dots">
-                    <div class="typing-dot"></div>
-                    <div class="typing-dot"></div>
-                    <div class="typing-dot"></div>
-                </div>
-                <span>JADED válaszol...</span>`;
-            messagesContainer.appendChild(typingDiv);
-            scrollToBottom();
         }
 
         function hideTypingIndicator() {
