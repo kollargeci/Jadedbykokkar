@@ -152,12 +152,48 @@
         .document-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; }
         .document-info h4 { margin: 0 0 2px 0; font-size: 0.85rem; color: var(--text); }
         .document-info p { margin: 0; font-size: 0.7rem; color: var(--text-muted); }
+        /* Service Interface Styles */
+        .service-interface { padding: 20px; max-width: 800px; margin: 0 auto; animation: fadeIn 0.5s ease; }
+        .interface-header { text-align: center; margin-bottom: 30px; }
+        .interface-header h2 { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .interface-header p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.4; }
+        .interface-content { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
+        .input-section { margin-bottom: 24px; }
+        .input-section h3 { font-size: 1rem; font-weight: 600; margin-bottom: 12px; color: var(--text); }
+        .input-section textarea, .input-section input, .input-section select { width: 100%; background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; color: var(--text); font-size: 0.9rem; font-family: inherit; transition: border-color 0.2s ease; }
+        .input-section textarea:focus, .input-section input:focus, .input-section select:focus { outline: none; border-color: var(--primary); }
+        .input-section textarea { resize: vertical; min-height: 120px; font-family: 'SF Mono', monospace; }
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 20px; }
+        .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .option-group { display: flex; flex-direction: column; gap: 6px; }
+        .option-group label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+        .action-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+        .primary-btn, .secondary-btn { padding: 12px 24px; border-radius: var(--radius-md); font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px; border: none; }
+        .primary-btn { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px -8px var(--primary); }
+        .secondary-btn { background: var(--glass-strong); border: 1px solid var(--border); color: var(--text); }
+        .secondary-btn:hover { background: var(--glass); border-color: var(--primary); }
+        .result-section { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border); }
+        .result-section h3 { font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+        .progress-section { background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; margin: 16px 0; }
+        .progress-bar { background: var(--glass-strong); height: 6px; border-radius: 3px; overflow: hidden; margin: 8px 0; }
+        .progress-fill { background: var(--primary); height: 100%; transition: width 0.3s ease; }
+        .status-indicator { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 500; }
+        .status-running { color: #00ff88; }
+        .status-complete { color: var(--primary); }
+        .status-error { color: #ff4444; }
+
         @media (max-width: 768px) {
             .sidebar { width: 100vw; }
             .main-content { margin-left: 0; }
             .header { padding: 8px; }
             .welcome-title { font-size: 1.8rem; }
             .stats-grid { grid-template-columns: 1fr; }
+            .service-interface { padding: 16px; }
+            .interface-content { padding: 16px; }
+            .options-grid { grid-template-columns: 1fr; }
+            .input-grid { grid-template-columns: 1fr; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
@@ -402,9 +438,308 @@
 
         function selectService(serviceName, description) {
             hideWelcome();
-            addUserMessage(`Szeretnék használni: ${serviceName}`);
-            addAiMessage(`Kiválasztottad: **${serviceName}**\n\n${description}\n\nHogyan segíthetek ezzel a szolgáltatással?`);
+            showServiceInterface(serviceName, description);
             closeSidebar();
+        }
+
+        function showServiceInterface(serviceName, description) {
+            messagesContainer.innerHTML = '';
+            
+            if (serviceName.includes('AlphaFold')) {
+                showAlphaFoldInterface();
+            } else if (serviceName.includes('AlphaGenome') || serviceName.includes('Genomikai')) {
+                showAlphaGenomeInterface();
+            } else if (serviceName.includes('Molekuláris') || serviceName.includes('Docking')) {
+                showMolecularDockingInterface();
+            } else if (serviceName.includes('Protein') && serviceName.includes('Design')) {
+                showProteinDesignInterface();
+            } else if (serviceName.includes('Krisztallográfia')) {
+                showCrystallographyInterface();
+            } else if (serviceName.includes('Gyógyszertervezés')) {
+                showDrugDesignInterface();
+            } else {
+                // Default service interface
+                showGenericServiceInterface(serviceName, description);
+            }
+        }
+
+        function showAlphaFoldInterface() {
+            const interfaceHTML = `
+                <div class="service-interface">
+                    <div class="interface-header">
+                        <h2><i class="fas fa-dna"></i> AlphaFold 3 Protein Szerkezet Predikció</h2>
+                        <p>Nagy teljesítményű protein folding predikció 48 Evoformer blokkal és IPA architektúrával</p>
+                    </div>
+                    
+                    <div class="interface-content">
+                        <div class="input-section">
+                            <h3>Protein Szekvencia</h3>
+                            <textarea 
+                                id="proteinSequence" 
+                                placeholder="Írd be a protein szekvenciát (FASTA formátum)... pl.: ATGCGAATGCGTCGA..."
+                                rows="8"
+                            ></textarea>
+                            
+                            <div class="options-grid">
+                                <div class="option-group">
+                                    <label for="msa-mode">MSA Generálás</label>
+                                    <select id="msa-mode">
+                                        <option value="auto">Automatikus</option>
+                                        <option value="hhblits">HHblits</option>
+                                        <option value="jackhammer">JackHMMER</option>
+                                        <option value="custom">Egyéni MSA</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="confidence-cutoff">Konfidencia Küszöb</label>
+                                    <select id="confidence-cutoff">
+                                        <option value="0.5">50%</option>
+                                        <option value="0.7" selected>70%</option>
+                                        <option value="0.9">90%</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="max-iterations">Max Iterációk</label>
+                                    <input type="number" id="max-iterations" value="48" min="1" max="100">
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="gpu-acceleration">GPU Gyorsítás</label>
+                                    <select id="gpu-acceleration">
+                                        <option value="auto" selected>Automatikus</option>
+                                        <option value="cuda">CUDA</option>
+                                        <option value="cpu">Csak CPU</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="primary-btn" onclick="runAlphaFoldPrediction()">
+                                <i class="fas fa-play"></i>
+                                AlphaFold 3 Predikció Indítása
+                            </button>
+                            <button class="secondary-btn" onclick="loadExampleSequence('alphafold')">
+                                <i class="fas fa-flask"></i>
+                                Példa Betöltése
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            
+            messagesContainer.innerHTML = interfaceHTML;
+        }
+
+        function showAlphaGenomeInterface() {
+            const interfaceHTML = `
+                <div class="service-interface">
+                    <div class="interface-header">
+                        <h2><i class="fas fa-microscope"></i> AlphaGenome Genomikai Elemzés</h2>
+                        <p>Funkcionális genomikai adatfeldolgozás BigQuery integrációval és szövettípus-specifikus predikcióval</p>
+                    </div>
+                    
+                    <div class="interface-content">
+                        <div class="input-section">
+                            <h3>Genomikai Szekvencia</h3>
+                            <textarea 
+                                id="genomicSequence" 
+                                placeholder="Írd be a genomikai szekvenciát... pl.: ATCGATCGATCGATCGATC..."
+                                rows="6"
+                            ></textarea>
+                            
+                            <div class="options-grid">
+                                <div class="option-group">
+                                    <label for="organism">Organizmus</label>
+                                    <select id="organism">
+                                        <option value="homo_sapiens" selected>Homo sapiens</option>
+                                        <option value="mus_musculus">Mus musculus</option>
+                                        <option value="drosophila">Drosophila</option>
+                                        <option value="arabidopsis">Arabidopsis</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="tissue-type">Szövettípus</label>
+                                    <select id="tissue-type">
+                                        <option value="multi_tissue" selected>Összes szövettípus</option>
+                                        <option value="brain">Agy</option>
+                                        <option value="heart">Szív</option>
+                                        <option value="liver">Máj</option>
+                                        <option value="muscle">Izom</option>
+                                        <option value="kidney">Vese</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="analysis-type">Elemzés Típusa</label>
+                                    <select id="analysis-type">
+                                        <option value="expression_prediction" selected>Génexpresszió Predikció</option>
+                                        <option value="variant_analysis">Variáns Analízis</option>
+                                        <option value="regulatory_analysis">Regulációs Elemzés</option>
+                                        <option value="pathway_analysis">Útvonal Analízis</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="primary-btn" onclick="runAlphaGenomeAnalysis()">
+                                <i class="fas fa-search"></i>
+                                Genomikai Elemzés Indítása
+                            </button>
+                            <button class="secondary-btn" onclick="loadExampleSequence('alphigenome')">
+                                <i class="fas fa-dna"></i>
+                                Példa Betöltése
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            
+            messagesContainer.innerHTML = interfaceHTML;
+        }
+
+        function showMolecularDockingInterface() {
+            const interfaceHTML = `
+                <div class="service-interface">
+                    <div class="interface-header">
+                        <h2><i class="fas fa-atom"></i> Molekuláris Docking</h2>
+                        <p>Protein-ligand kölcsönhatások elemzése és binding affinitás számítás</p>
+                    </div>
+                    
+                    <div class="interface-content">
+                        <div class="input-grid">
+                            <div class="input-section">
+                                <h3>Protein Struktúra</h3>
+                                <textarea 
+                                    id="proteinStructure" 
+                                    placeholder="PDB ID vagy protein struktúra... pl.: 1A2B"
+                                    rows="4"
+                                ></textarea>
+                            </div>
+                            
+                            <div class="input-section">
+                                <h3>Ligand Struktúra</h3>
+                                <textarea 
+                                    id="ligandStructure" 
+                                    placeholder="SMILES vagy SDF formátum... pl.: CCO"
+                                    rows="4"
+                                ></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="options-grid">
+                            <div class="option-group">
+                                <label for="docking-algorithm">Docking Algoritmus</label>
+                                <select id="docking-algorithm">
+                                    <option value="autodock_vina" selected>AutoDock Vina</option>
+                                    <option value="glide">Glide</option>
+                                    <option value="gold">GOLD</option>
+                                </select>
+                            </div>
+                            
+                            <div class="option-group">
+                                <label for="binding-site">Kötőhely Definíció</label>
+                                <select id="binding-site">
+                                    <option value="auto" selected>Automatikus</option>
+                                    <option value="cavity">Üregdetektálás</option>
+                                    <option value="manual">Manuális</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="primary-btn" onclick="runMolecularDocking()">
+                                <i class="fas fa-play"></i>
+                                Docking Számítás
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            
+            messagesContainer.innerHTML = interfaceHTML;
+        }
+
+        function showProteinDesignInterface() {
+            const interfaceHTML = `
+                <div class="service-interface">
+                    <div class="interface-header">
+                        <h2><i class="fas fa-drafting-compass"></i> Protein Design</h2>
+                        <p>De novo protein tervezés és szekvencia optimalizálás</p>
+                    </div>
+                    
+                    <div class="interface-content">
+                        <div class="input-section">
+                            <h3>Tervezési Paraméterek</h3>
+                            <div class="options-grid">
+                                <div class="option-group">
+                                    <label for="target-function">Célfunkció</label>
+                                    <select id="target-function">
+                                        <option value="enzyme">Enzim Aktivitás</option>
+                                        <option value="binding">Fehérje Kötés</option>
+                                        <option value="stability" selected>Stabilitás</option>
+                                        <option value="solubility">Oldhatóság</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="design-length">Protein Hossz</label>
+                                    <input type="number" id="design-length" value="100" min="50" max="500">
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="secondary-structure">Másodlagos Struktúra</label>
+                                    <select id="secondary-structure">
+                                        <option value="mixed" selected>Vegyes</option>
+                                        <option value="alpha_helix">Alfa-hélix</option>
+                                        <option value="beta_sheet">Béta-lap</option>
+                                        <option value="loop">Hurok</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="primary-btn" onclick="runProteinDesign()">
+                                <i class="fas fa-cogs"></i>
+                                Protein Design Indítása
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            
+            messagesContainer.innerHTML = interfaceHTML;
+        }
+
+        function showGenericServiceInterface(serviceName, description) {
+            const interfaceHTML = `
+                <div class="service-interface">
+                    <div class="interface-header">
+                        <h2><i class="fas fa-flask"></i> ${serviceName}</h2>
+                        <p>${description}</p>
+                    </div>
+                    
+                    <div class="interface-content">
+                        <div class="input-section">
+                            <h3>Paraméterek</h3>
+                            <textarea 
+                                id="serviceInput" 
+                                placeholder="Írd be a bemeneti adatokat vagy paramétereket..."
+                                rows="6"
+                            ></textarea>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="primary-btn" onclick="runGenericService('${serviceName}')">
+                                <i class="fas fa-play"></i>
+                                ${serviceName} Indítása
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            
+            messagesContainer.innerHTML = interfaceHTML;
         }
 
         // --- Üzenetküldés ---
@@ -606,6 +941,226 @@
                 if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!sendBtn.disabled) sendMessage(); }
             });
             sidebarOverlay.addEventListener('click', closeSidebar);
+        }
+
+        // --- Service Interface Functions ---
+        async function runAlphaFoldPrediction() {
+            const sequence = document.getElementById('proteinSequence').value.trim();
+            const msaMode = document.getElementById('msa-mode').value;
+            const confidence = document.getElementById('confidence-cutoff').value;
+            const iterations = document.getElementById('max-iterations').value;
+            const gpu = document.getElementById('gpu-acceleration').value;
+            
+            if (!sequence) {
+                alert('Kérlek add meg a protein szekvenciát!');
+                return;
+            }
+            
+            showProgress('AlphaFold 3 Predikció folyamatban...');
+            
+            try {
+                const response = await fetchAPI('/alphafold_prediction', {
+                    body: JSON.stringify({
+                        sequence,
+                        msa_mode: msaMode,
+                        confidence_cutoff: parseFloat(confidence),
+                        max_iterations: parseInt(iterations),
+                        gpu_acceleration: gpu
+                    })
+                });
+                
+                displayResults(response, 'AlphaFold 3 Eredmények');
+            } catch (error) {
+                displayError(`AlphaFold 3 hiba: ${error.message}`);
+            }
+        }
+
+        async function runAlphaGenomeAnalysis() {
+            const sequence = document.getElementById('genomicSequence').value.trim();
+            const organism = document.getElementById('organism').value;
+            const tissueType = document.getElementById('tissue-type').value;
+            const analysisType = document.getElementById('analysis-type').value;
+            
+            if (!sequence) {
+                alert('Kérlek add meg a genomikai szekvenciát!');
+                return;
+            }
+            
+            showProgress('AlphaGenome Elemzés folyamatban...');
+            
+            try {
+                const response = await fetchAPI('/alphigenome_analysis', {
+                    body: JSON.stringify({
+                        sequence,
+                        organism,
+                        tissue: tissueType,
+                        analysis_type: analysisType
+                    })
+                });
+                
+                displayResults(response, 'AlphaGenome Eredmények');
+            } catch (error) {
+                displayError(`AlphaGenome hiba: ${error.message}`);
+            }
+        }
+
+        async function runMolecularDocking() {
+            const proteinStructure = document.getElementById('proteinStructure').value.trim();
+            const ligandStructure = document.getElementById('ligandStructure').value.trim();
+            const algorithm = document.getElementById('docking-algorithm').value;
+            const bindingSite = document.getElementById('binding-site').value;
+            
+            if (!proteinStructure || !ligandStructure) {
+                alert('Kérlek add meg mindkét struktúrát!');
+                return;
+            }
+            
+            showProgress('Molekuláris Docking számítás...');
+            
+            try {
+                const response = await fetchAPI('/molecular_docking', {
+                    body: JSON.stringify({
+                        protein_structure: proteinStructure,
+                        ligand_structure: ligandStructure,
+                        algorithm,
+                        binding_site: bindingSite
+                    })
+                });
+                
+                displayResults(response, 'Docking Eredmények');
+            } catch (error) {
+                displayError(`Docking hiba: ${error.message}`);
+            }
+        }
+
+        async function runProteinDesign() {
+            const targetFunction = document.getElementById('target-function').value;
+            const designLength = document.getElementById('design-length').value;
+            const secondaryStructure = document.getElementById('secondary-structure').value;
+            
+            showProgress('Protein Design számítás...');
+            
+            try {
+                const response = await fetchAPI('/protein_design', {
+                    body: JSON.stringify({
+                        target_function: targetFunction,
+                        length: parseInt(designLength),
+                        secondary_structure: secondaryStructure
+                    })
+                });
+                
+                displayResults(response, 'Protein Design Eredmények');
+            } catch (error) {
+                displayError(`Protein Design hiba: ${error.message}`);
+            }
+        }
+
+        async function runGenericService(serviceName) {
+            const input = document.getElementById('serviceInput').value.trim();
+            
+            if (!input) {
+                alert('Kérlek add meg a paramétereket!');
+                return;
+            }
+            
+            showProgress(`${serviceName} futtatása...`);
+            
+            try {
+                const response = await fetchAPI('/generic_service', {
+                    body: JSON.stringify({
+                        service_name: serviceName,
+                        input: input
+                    })
+                });
+                
+                displayResults(response, `${serviceName} Eredmények`);
+            } catch (error) {
+                displayError(`${serviceName} hiba: ${error.message}`);
+            }
+        }
+
+        function loadExampleSequence(type) {
+            const examples = {
+                alphafold: 'MKFHILLKAQAQQLYQHVQEDEEEEEAEEQVQQLQQQQQQQPPPPPPQQQVQV',
+                alphigenome: 'ATGCGATCGTAGCTAGCTACGATCGATCGTAGCTAGCTAGCTAGCTAGCTAG'
+            };
+            
+            if (type === 'alphafold') {
+                document.getElementById('proteinSequence').value = examples.alphafold;
+            } else if (type === 'alphigenome') {
+                document.getElementById('genomicSequence').value = examples.alphigenome;
+            }
+        }
+
+        function showProgress(message) {
+            const progressHTML = `
+                <div class="progress-section">
+                    <div class="status-indicator status-running">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        ${message}
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>`;
+            
+            const container = document.querySelector('.service-interface');
+            let progressSection = container.querySelector('.progress-section');
+            if (progressSection) {
+                progressSection.remove();
+            }
+            
+            container.insertAdjacentHTML('beforeend', progressHTML);
+            
+            // Animate progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 20;
+                if (progress > 90) progress = 90;
+                
+                const progressFill = container.querySelector('.progress-fill');
+                if (progressFill) {
+                    progressFill.style.width = progress + '%';
+                }
+                
+                if (progress >= 90) {
+                    clearInterval(interval);
+                }
+            }, 500);
+        }
+
+        function displayResults(response, title) {
+            const container = document.querySelector('.service-interface');
+            const progressSection = container.querySelector('.progress-section');
+            if (progressSection) progressSection.remove();
+            
+            const resultHTML = `
+                <div class="result-section">
+                    <h3><i class="fas fa-check-circle"></i> ${title}</h3>
+                    <div class="ai-content">${marked.parse(response.result || response.response || 'Eredmények elkészültek.')}</div>
+                </div>`;
+            
+            container.insertAdjacentHTML('beforeend', resultHTML);
+            
+            if (typeof hljs !== 'undefined') {
+                hljs.highlightAll();
+            }
+        }
+
+        function displayError(message) {
+            const container = document.querySelector('.service-interface');
+            const progressSection = container.querySelector('.progress-section');
+            if (progressSection) progressSection.remove();
+            
+            const errorHTML = `
+                <div class="result-section">
+                    <div class="status-indicator status-error">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        ${message}
+                    </div>
+                </div>`;
+            
+            container.insertAdjacentHTML('beforeend', errorHTML);
         }
 
         // --- Alkalmazás Inicializálása ---
