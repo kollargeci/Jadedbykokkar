@@ -8,17 +8,24 @@ Coordinates communication between all language-specific services
 import asyncio
 import logging
 import httpx
+import os
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from typing import Dict, List, Optional, Any
 import time
+from cerebras.cloud.sdk import Cerebras
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="JADED Microservices Coordinator", version="1.0.0")
+
+# Initialize Cerebras client
+cerebras_client = Cerebras(
+    api_key=os.environ.get("CEREBRAS_API_KEY")
+)
 
 # Service endpoints - Complete Multi-Language Architecture
 SERVICES = {
@@ -125,7 +132,7 @@ async def get_services_status():
 
 @app.post("/api/chat")
 async def chat_endpoint(request: dict):
-    """Chat endpoint for the frontend"""
+    """Chat endpoint using Cerebras AI"""
     try:
         message = request.get('message', '')
         user_id = request.get('user_id', 'unknown')
@@ -133,13 +140,65 @@ async def chat_endpoint(request: dict):
         
         logger.info(f"Chat request from {user_id}: {message[:100]}...")
         
-        # Simple response for now - will integrate with microservices later
-        response = f"🤖 **JADED Platform válasz:**\n\nÜzenet fogadva: {message}\n\n**Aktív szolgáltatás:** {selected_service}\n**10 nyelvű mikroszerviz architektúra** készen áll a komplexebb kérések kezelésére.\n\n*Hamarosan elérhető lesz a teljes mikroszerviz integráció!*"
+        # Check if Cerebras API key is available
+        if not os.environ.get("CEREBRAS_API_KEY"):
+            return {
+                "response": "⚠️ **CEREBRAS API KEY hiányzik!**\n\nKérlek add meg a CEREBRAS_API_KEY környezeti változót a Secrets menüben.",
+                "status": "error"
+            }
         
-        return {"response": response, "status": "success"}
+        # Create system prompt based on selected service
+        system_prompts = {
+            "general": "Te egy segítőkész AI vagy a JADED Multi-Language Platform részéről. Válaszolj magyarul, legyen informatív és precíz.",
+            "Julia AlphaFold 3": "Te egy protein szerkezet predikciós szakértő vagy. Segíts AlphaFold 3 és protein folding kérdésekben magyarul.",
+            "Clojure AlphaGenome": "Te egy genomikai elemzési szakértő vagy. Segíts genomikai adatok elemzésében és interpretálásában magyarul.",
+            "Python Coordinator": "Te a JADED platform koordinációs szakértője vagy. Segíts a mikroszerviz architektúra kérdéseiben magyarul."
+        }
+        
+        system_prompt = system_prompts.get(selected_service, system_prompts["general"])
+        
+        # Call Cerebras API
+        try:
+            stream = cerebras_client.chat.completions.create(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": system_prompt
+                    },
+                    {
+                        "role": "user", 
+                        "content": message
+                    }
+                ],
+                model="gpt-oss-120b",
+                stream=True,
+                max_completion_tokens=65536,
+                temperature=0.06,
+                top_p=0.02,
+                reasoning_effort="medium"
+            )
+            
+            # Collect streaming response
+            response_text = ""
+            for chunk in stream:
+                if chunk.choices[0].delta.content:
+                    response_text += chunk.choices[0].delta.content
+            
+            # Add platform branding
+            formatted_response = f"🤖 **JADED Platform (Cerebras AI):**\n\n{response_text}\n\n---\n*Szolgáltatás: {selected_service} | Powered by Cerebras*"
+            
+            return {"response": formatted_response, "status": "success"}
+            
+        except Exception as api_error:
+            logger.error(f"Cerebras API error: {api_error}")
+            return {
+                "response": f"🚨 **Cerebras API hiba:**\n\n{str(api_error)}\n\nEllenőrizd az API key-t és próbáld újra.",
+                "status": "error"
+            }
+        
     except Exception as e:
         logger.error(f"Chat error: {e}")
-        return {"response": f"Hiba történt: {str(e)}", "status": "error"}
+        return {"response": f"Általános hiba történt: {str(e)}", "status": "error"}
 
 @app.post("/api/alphafold")
 async def alphafold_endpoint(request: dict):
