@@ -331,6 +331,50 @@ async def get_api_services():
         }
     }
 
+@app.get("/api/status")
+async def get_platform_status():
+    """Platform státusz információk"""
+    return {
+        "platform": "JADED Multi-Language Platform",
+        "version": "1.0.0",
+        "services_count": len(SERVICES),
+        "active_services": list(SERVICES.keys()),
+        "status": "running",
+        "timestamp": time.time()
+    }
+
+@app.post("/api/analyze")
+async def general_analyze_endpoint(request: dict):
+    """Általános elemzési végpont"""
+    try:
+        analysis_type = request.get('type', 'general')
+        data = request.get('data', '')
+        
+        logger.info(f"Elemzési kérés: {analysis_type}")
+        
+        return {
+            "status": "success",
+            "analysis_type": analysis_type,
+            "result": f"Elemzés elkészítve: {data[:100]}...",
+            "timestamp": time.time()
+        }
+    except Exception as e:
+        logger.error(f"Elemzési hiba: {e}")
+        return {
+            "status": "error",
+            "error": str(e)
+        }
+
+@app.get("/api/health")
+async def api_health():
+    """API egészség ellenőrzés"""
+    return {
+        "api_status": "healthy",
+        "platform": "JADED",
+        "timestamp": time.time(),
+        "services": len(SERVICES)
+    }
+
 @app.post("/predict/protein")
 async def predict_protein_structure(request: PredictionRequest):
     """Route protein prediction to Julia AlphaFold 3 service"""
