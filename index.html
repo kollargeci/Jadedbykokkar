@@ -398,12 +398,7 @@
             chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
         }
 
-        function selectService(serviceName, description) {
-            hideWelcome();
-            addUserMessage(`Szeretnék használni: ${serviceName}`);
-            addAiMessage(`Kiválasztottad: **${serviceName}**\n\n${description}\n\nHogyan segíthetek ezzel a szolgáltatással?`);
-            closeSidebar();
-        }
+        // Remove selectService function since microservices are display-only
 
         // --- Üzenetküldés ---
         async function sendMessage() {
