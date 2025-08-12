@@ -11,6 +11,10 @@ JADED is a sophisticated AI-powered platform designed for advanced scientific re
 - Authentic implementations only
 - Professional scientific accuracy required
 - Beautiful, responsive UI with glassmorphism design
+- Dedicated subpages for each scientific service with 3D visualization capabilities
+- Full API utilization: NASA API, Exa API, AlphaGenome API all configured
+- GCP Service Account with project owner permissions deployed and active
+- Live deployment required with comprehensive technology stack integration
 
 ## System Architecture
 

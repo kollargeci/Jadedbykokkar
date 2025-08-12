@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JADED Szolgáltatások - Navigáció</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .service-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+
+        .service-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .service-description {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .service-features {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .service-features li {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .service-features li:before {
+            content: "✓";
+            color: #2dd4bf;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .launch-btn {
+            background: linear-gradient(135deg, #2dd4bf 0%, #06b6d4 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .launch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 212, 191, 0.4);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+            font-size: 1rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .category-section {
+            margin-bottom: 50px;
+        }
+
+        .category-title {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='index.html'">
+        <i class="fas fa-arrow-left"></i> Vissza a Főoldalra
+    </button>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-rocket"></i> JADED Tudományos Szolgáltatások</h1>
+            <p>Professzionális dedikált aloldalak minden tudományos szolgáltatáshoz</p>
+        </div>
+
+        <div class="category-section">
+            <h2 class="category-title">Fő Tudományos Platformok</h2>
+            <div class="services-grid">
+                <a href="alphafold_viewer.html" class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-dna"></i>
+                    </div>
+                    <div class="service-title">AlphaFold 3</div>
+                    <div class="service-description">
+                        Professzionális 3D protein szerkezet predikció teljes megjelenítővel
+                    </div>
+                    <ul class="service-features">
+                        <li>48 Evoformer blokk architektúra</li>
+                        <li>Interaktív 3D megjelenítő</li>
+                        <li>Multiple visualization modes</li>
+                        <li>Confidence scoring</li>
+                        <li>Real-time prediction</li>
+                    </ul>
+                    <button class="launch-btn">
+                        <i class="fas fa-play"></i>
+                        3D Protein Viewer Indítása
+                    </button>
+                </a>
+
+                <a href="alphigenome_viewer.html" class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="service-title">AlphaGenome</div>
+                    <div class="service-description">
+                        Genomikai elemzés BigQuery integrációval és szövet-specifikus predikcióval
+                    </div>
+                    <ul class="service-features">
+                        <li>BigQuery integráció</li>
+                        <li>Szövet-specifikus analízis</li>
+                        <li>Génexpresszió hőtérkép</li>
+                        <li>Interaktív vizualizációk</li>
+                        <li>Regulatory element detection</li>
+                    </ul>
+                    <button class="launch-btn">
+                        <i class="fas fa-chart-bar"></i>
+                        Genomikai Platform Indítása
+                    </button>
+                </a>
+
+                <a href="deep_search.html" class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="service-title">Deep Search Engine</div>
+                    <div class="service-description">
+                        Brutális mélykereső motor Exa AI technológiával és teljes tech stack-kel
+                    </div>
+                    <ul class="service-features">
+                        <li>40+ technológiai komponens</li>
+                        <li>Neurális és szemantikus keresés</li>
+                        <li>Tudományterület-specifikus szűrők</li>
+                        <li>Real-time eredmények</li>
+                        <li>Advanced filtering options</li>
+                    </ul>
+                    <button class="launch-btn">
+                        <i class="fas fa-rocket"></i>
+                        Deep Search Indítása
+                    </button>
+                </a>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <h2 class="category-title">Molekuláris Tudományok</h2>
+            <div class="services-grid">
+                <div class="service-card" onclick="launchService('molecular_docking')">
+                    <div class="service-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <div class="service-title">Molekuláris Docking</div>
+                    <div class="service-description">
+                        Protein-ligand kölcsönhatás elemzés és binding affinitás számítás
+                    </div>
+                    <ul class="service-features">
+                        <li>AutoDock Vina integration</li>
+                        <li>Binding affinity calculation</li>
+                        <li>Interaction analysis</li>
+                        <li>3D pose visualization</li>
+                    </ul>
+                    <button class="launch-btn">
+                        <i class="fas fa-atom"></i>
+                        Docking Platform
+                    </button>
+                </div>
+
+                <div class="service-card" onclick="launchService('protein_design')">
+                    <div class="service-icon">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                    <div class="service-title">Protein Design</div>
+                    <div class="service-description">
+                        De novo protein tervezés és szekvencia optimalizálás
+                    </div>
+                    <ul class="service-features">
+                        <li>De novo design</li>
+                        <li>Stability optimization</li>
+                        <li>Folding prediction</li>
+                        <li>Expression optimization</li>
+                    </ul>
+                    <button class="launch-btn">
+                        <i class="fas fa-drafting-compass"></i>
+                        Design Platform
+                    </button>
+                </div>
+
+                <div class="service-card" onclick="launchService('crystallography')">
+                    <div class="service-icon">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <div class="service-title">Krisztallográfia</div>
+                    <div class="service-description">
+                        Röntgen krisztallográfiai szerkezet meghatározás és analízis
+                    </div>
+                    <ul class="service-features">
+                        <li>Structure determination</li>
+                        <li>Space group analysis</li>
+                        <li>R-factor optimization</li>
+                        <li>Electron density maps</li>
+                    </ul>
+                    <button class="launch-btn">
+                        <i class="fas fa-microscope"></i>
+                        Kristály Analízis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <h2 class="category-title">AI & Deep Learning</h2>
+            <div class="services-grid">
+                <div class="service-card" onclick="launchService('neural_networks')">
+                    <div class="service-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="service-title">Neurális Hálók</div>
+                    <div class="service-description">
+                        Mély tanulási architektúrák és optimalizálás tudományos alkalmazásokhoz
+                    </div>
+                    <ul class="service-features">
+                        <li>Custom architectures</li>
+                        <li>Scientific data training</li>
+                        <li>Model optimization</li>
+                        <li>Transfer learning</li>
+                    </ul>
+                    <button class="launch-btn">
+                        <i class="fas fa-network-wired"></i>
+                        Neural Platform
+                    </button>
+                </div>
+
+                <div class="service-card" onclick="launchService('quantum_computing')">
+                    <div class="service-icon">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <div class="service-title">Kvantum Számítás</div>
+                    <div class="service-description">
+                        Kvantum algoritmusok és hibajavítás tudományos problémákhoz
+                    </div>
+                    <ul class="service-features">
+                        <li>Quantum algorithms</li>
+                        <li>Error correction</li>
+                        <li>Simulation capabilities</li>
+                        <li>Hybrid classical-quantum</li>
+                    </ul>
+                    <button class="launch-btn">
+                        <i class="fas fa-infinity"></i>
+                        Quantum Platform
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function launchService(serviceName) {
+            // For now, redirect to main platform with service selected
+            window.location.href = `index.html?service=${serviceName}`;
+        }
+
+        // Check for service parameter in URL
+        window.addEventListener('load', () => {
+            const params = new URLSearchParams(window.location.search);
+            const service = params.get('service');
+            if (service) {
+                console.log(`Auto-launching service: ${service}`);
+                // Could auto-open specific service interface here
+            }
+        });
+    </script>
+</body>
+</html>

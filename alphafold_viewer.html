@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaFold 3D Protein Viewer - JADED Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            height: calc(100vh - 200px);
+        }
+
+        .viewer-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #protein-viewer {
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .controls-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .control-section {
+            margin-bottom: 25px;
+        }
+
+        .control-section h3 {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .input-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .protein-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .protein-info h4 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .protein-info p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .visualization-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .control-btn:hover, .control-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                grid-template-rows: 60vh auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='index.html'">
+        <i class="fas fa-arrow-left"></i> Vissza a Főoldalra
+    </button>
+
+    <div class="container">
+        <div class="header">
+            <h1>
+                <i class="fas fa-dna"></i>
+                AlphaFold 3 Protein Szerkezet Predikció
+            </h1>
+            <p>Professzionális 3D protein megjelenítés és szerkezetanalízis</p>
+        </div>
+
+        <div class="main-content">
+            <div class="viewer-panel">
+                <div id="loading" class="loading">
+                    <i class="fas fa-spinner fa-spin"></i><br>
+                    3D megjelenítő betöltése...
+                </div>
+                <canvas id="protein-viewer"></canvas>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-section">
+                    <h3>
+                        <i class="fas fa-code"></i>
+                        Protein Szekvencia
+                    </h3>
+                    <div class="input-group">
+                        <label for="sequence">Aminosav szekvencia (FASTA formátum)</label>
+                        <textarea id="sequence" placeholder="MKLLVLSLSLVLAFSSATAAFAAIPQNIRIG
+TDPTYAPFESKNSQGELVGFDVFVHFAGDQ
+GFSFGMHFGGFHFGQHGQHFGQFHFGF...
+
+Vagy másold be a teljes FASTA szekvenciát:
+>sp|P04637|P53_HUMAN Cellular tumor antigen p53
+MEEPQSDPSVEPPLSQETFSDLWKLLPEN..."></textarea>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>
+                        <i class="fas fa-cogs"></i>
+                        Predikciós Beállítások
+                    </h3>
+                    <div class="input-group">
+                        <label for="mode">Predikciós mód</label>
+                        <select id="mode">
+                            <option value="full">Teljes szerkezet predikció</option>
+                            <option value="domain">Domain alapú elemzés</option>
+                            <option value="complex">Protein komplex</option>
+                            <option value="ligand">Ligand kötés</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="confidence">Minimum konfidencia szint</label>
+                        <select id="confidence">
+                            <option value="50">50% (Alacsony)</option>
+                            <option value="70" selected>70% (Közepes)</option>
+                            <option value="90">90% (Magas)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="predictStructure()">
+                    <i class="fas fa-play"></i>
+                    Szerkezet Predikció Indítása
+                </button>
+
+                <div class="control-section">
+                    <h3>
+                        <i class="fas fa-eye"></i>
+                        Megjelenítési Opciók
+                    </h3>
+                    <div class="visualization-controls">
+                        <button class="control-btn active" onclick="setVisualization('cartoon')">Cartoon</button>
+                        <button class="control-btn" onclick="setVisualization('surface')">Felület</button>
+                        <button class="control-btn" onclick="setVisualization('ball_stick')">Ball & Stick</button>
+                        <button class="control-btn" onclick="setVisualization('ribbon')">Ribbon</button>
+                        <button class="control-btn" onclick="setVisualization('confidence')">Konfidencia</button>
+                        <button class="control-btn" onclick="setVisualization('secondary')">Másodlagos</button>
+                    </div>
+                </div>
+
+                <div id="protein-info" class="protein-info" style="display: none;">
+                    <h4>Predikciós Eredmények</h4>
+                    <p id="info-sequence"></p>
+                    <p id="info-length"></p>
+                    <p id="info-confidence"></p>
+                    <p id="info-domains"></p>
+                    <p id="info-secondary"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scene, camera, renderer, protein, controls;
+        let currentVisualization = 'cartoon';
+        let proteinData = null;
+
+        // Initialize 3D Scene
+        function init3DViewer() {
+            const container = document.getElementById('protein-viewer');
+            const loading = document.getElementById('loading');
+            
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x2a2a3a);
+
+            // Camera setup
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 50;
+
+            // Renderer setup
+            renderer = new THREE.WebGLRenderer({ canvas: container, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(50, 50, 50);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+
+            const pointLight = new THREE.PointLight(0x667eea, 0.5);
+            pointLight.position.set(-50, 50, 0);
+            scene.add(pointLight);
+
+            loading.style.display = 'none';
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Protein structure prediction
+        async function predictStructure() {
+            const sequence = document.getElementById('sequence').value;
+            const mode = document.getElementById('mode').value;
+            const confidence = document.getElementById('confidence').value;
+
+            if (!sequence.trim()) {
+                alert('Kérlek add meg a protein szekvenciát!');
+                return;
+            }
+
+            const btn = document.querySelector('.btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Predikció folyamatban...';
+
+            try {
+                const response = await fetch('/api/alphafold_prediction', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sequence: sequence,
+                        mode: mode,
+                        confidence_threshold: parseInt(confidence)
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    proteinData = result.data;
+                    displayProteinInfo(result.data);
+                    renderProtein3D(result.data);
+                } else {
+                    alert('Hiba a predikció során: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Prediction error:', error);
+                alert('Hiba történt a predikció során.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-play"></i> Szerkezet Predikció Indítása';
+            }
+        }
+
+        function displayProteinInfo(data) {
+            const infoPanel = document.getElementById('protein-info');
+            document.getElementById('info-sequence').textContent = `Szekvencia: ${data.sequence.substring(0, 50)}...`;
+            document.getElementById('info-length').textContent = `Hossz: ${data.sequence_length} aminosav`;
+            document.getElementById('info-confidence').textContent = `Átlagos konfidencia: ${data.average_confidence}%`;
+            document.getElementById('info-domains').textContent = `Domének: ${data.predicted_domains?.length || 0} db`;
+            document.getElementById('info-secondary').textContent = `Másodlagos szerkezet: ${data.secondary_structure?.helix || 0}% hélix, ${data.secondary_structure?.sheet || 0}% lemez`;
+            infoPanel.style.display = 'block';
+        }
+
+        function renderProtein3D(data) {
+            // Clear existing protein
+            if (protein) {
+                scene.remove(protein);
+            }
+
+            protein = new THREE.Group();
+
+            // Generate 3D coordinates from sequence (simplified)
+            const coordinates = generateCoordinates(data.sequence);
+            
+            renderCurrentVisualization(coordinates, data);
+            
+            scene.add(protein);
+        }
+
+        function generateCoordinates(sequence) {
+            const coords = [];
+            const length = sequence.length;
+            
+            // Generate helical structure as example
+            for (let i = 0; i < length; i++) {
+                const angle = (i * 2 * Math.PI) / 3.6; // 3.6 residues per turn
+                const x = 5 * Math.cos(angle) + (Math.random() - 0.5) * 2;
+                const y = i * 1.5 - length * 0.75;
+                const z = 5 * Math.sin(angle) + (Math.random() - 0.5) * 2;
+                
+                coords.push({ x, y, z, residue: sequence[i] });
+            }
+            
+            return coords;
+        }
+
+        function setVisualization(type) {
+            // Update active button
+            document.querySelectorAll('.control-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            currentVisualization = type;
+            
+            if (proteinData) {
+                const coordinates = generateCoordinates(proteinData.sequence);
+                renderCurrentVisualization(coordinates, proteinData);
+            }
+        }
+
+        function renderCurrentVisualization(coordinates, data) {
+            // Clear existing protein geometry
+            protein.children.forEach(child => {
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) child.material.dispose();
+            });
+            protein.clear();
+
+            switch (currentVisualization) {
+                case 'cartoon':
+                    renderCartoon(coordinates);
+                    break;
+                case 'surface':
+                    renderSurface(coordinates);
+                    break;
+                case 'ball_stick':
+                    renderBallAndStick(coordinates);
+                    break;
+                case 'ribbon':
+                    renderRibbon(coordinates);
+                    break;
+                case 'confidence':
+                    renderConfidence(coordinates, data);
+                    break;
+                case 'secondary':
+                    renderSecondaryStructure(coordinates, data);
+                    break;
+            }
+        }
+
+        function renderCartoon(coordinates) {
+            const geometry = new THREE.TubeGeometry(
+                new THREE.CatmullRomCurve3(coordinates.map(c => new THREE.Vector3(c.x, c.y, c.z))),
+                coordinates.length * 2,
+                0.8,
+                8,
+                false
+            );
+            
+            const material = new THREE.MeshPhongMaterial({
+                color: 0x667eea,
+                shininess: 100
+            });
+            
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            protein.add(mesh);
+        }
+
+        function renderSurface(coordinates) {
+            coordinates.forEach((coord, i) => {
+                const geometry = new THREE.SphereGeometry(2, 16, 16);
+                const material = new THREE.MeshPhongMaterial({
+                    color: new THREE.Color().setHSL((i / coordinates.length) * 0.7, 0.8, 0.6),
+                    opacity: 0.8,
+                    transparent: true
+                });
+                
+                const sphere = new THREE.Mesh(geometry, material);
+                sphere.position.set(coord.x, coord.y, coord.z);
+                sphere.castShadow = true;
+                protein.add(sphere);
+            });
+        }
+
+        function renderBallAndStick(coordinates) {
+            // Balls (atoms)
+            coordinates.forEach((coord, i) => {
+                const geometry = new THREE.SphereGeometry(0.8, 12, 12);
+                const material = new THREE.MeshPhongMaterial({
+                    color: getResidueColor(coord.residue)
+                });
+                
+                const sphere = new THREE.Mesh(geometry, material);
+                sphere.position.set(coord.x, coord.y, coord.z);
+                sphere.castShadow = true;
+                protein.add(sphere);
+                
+                // Sticks (bonds)
+                if (i < coordinates.length - 1) {
+                    const start = new THREE.Vector3(coord.x, coord.y, coord.z);
+                    const end = new THREE.Vector3(coordinates[i+1].x, coordinates[i+1].y, coordinates[i+1].z);
+                    const direction = new THREE.Vector3().subVectors(end, start);
+                    const length = direction.length();
+                    
+                    const geometry = new THREE.CylinderGeometry(0.1, 0.1, length);
+                    const material = new THREE.MeshPhongMaterial({ color: 0xcccccc });
+                    const cylinder = new THREE.Mesh(geometry, material);
+                    
+                    cylinder.position.copy(start.clone().add(direction.clone().multiplyScalar(0.5)));
+                    cylinder.lookAt(end);
+                    cylinder.rotateX(Math.PI / 2);
+                    
+                    protein.add(cylinder);
+                }
+            });
+        }
+
+        function renderRibbon(coordinates) {
+            const points = coordinates.map(c => new THREE.Vector3(c.x, c.y, c.z));
+            const curve = new THREE.CatmullRomCurve3(points);
+            
+            const geometry = new THREE.TubeGeometry(curve, coordinates.length * 2, 1.5, 6, false);
+            const material = new THREE.MeshPhongMaterial({
+                color: 0x764ba2,
+                shininess: 100,
+                side: THREE.DoubleSide
+            });
+            
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.castShadow = true;
+            protein.add(mesh);
+        }
+
+        function renderConfidence(coordinates, data) {
+            coordinates.forEach((coord, i) => {
+                const confidence = data.confidence_scores ? data.confidence_scores[i] || 70 : 70;
+                const geometry = new THREE.SphereGeometry(1.2, 16, 16);
+                const hue = (confidence / 100) * 0.33; // Red to green
+                const material = new THREE.MeshPhongMaterial({
+                    color: new THREE.Color().setHSL(hue, 1, 0.5)
+                });
+                
+                const sphere = new THREE.Mesh(geometry, material);
+                sphere.position.set(coord.x, coord.y, coord.z);
+                sphere.castShadow = true;
+                protein.add(sphere);
+            });
+        }
+
+        function renderSecondaryStructure(coordinates, data) {
+            coordinates.forEach((coord, i) => {
+                const ssType = Math.random(); // Simplified - would use real secondary structure data
+                let geometry, material;
+                
+                if (ssType < 0.4) { // Helix
+                    geometry = new THREE.CylinderGeometry(0.8, 0.8, 2);
+                    material = new THREE.MeshPhongMaterial({ color: 0xff6b6b });
+                } else if (ssType < 0.7) { // Sheet
+                    geometry = new THREE.BoxGeometry(2, 0.3, 1);
+                    material = new THREE.MeshPhongMaterial({ color: 0x4ecdc4 });
+                } else { // Coil
+                    geometry = new THREE.SphereGeometry(0.5, 8, 8);
+                    material = new THREE.MeshPhongMaterial({ color: 0x95e1d3 });
+                }
+                
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.set(coord.x, coord.y, coord.z);
+                mesh.castShadow = true;
+                protein.add(mesh);
+            });
+        }
+
+        function getResidueColor(residue) {
+            const colors = {
+                'A': 0xC8C8C8, 'R': 0x145AFF, 'N': 0x00DCDC, 'D': 0xE60A0A,
+                'C': 0xE6E600, 'Q': 0x00DCDC, 'E': 0xE60A0A, 'G': 0xEBEBEB,
+                'H': 0x8282D2, 'I': 0x0F820F, 'L': 0x0F820F, 'K': 0x145AFF,
+                'M': 0xE6E600, 'F': 0x3232AA, 'P': 0xDC9682, 'S': 0xFA9600,
+                'T': 0xFA9600, 'W': 0xB45AB4, 'Y': 0x3232AA, 'V': 0x0F820F
+            };
+            return colors[residue] || 0xFFFFFF;
+        }
+
+        // Handle window resize
+        function onWindowResize() {
+            const container = document.getElementById('protein-viewer');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            init3DViewer();
+            window.addEventListener('resize', onWindowResize);
+        });
+    </script>
+</body>
+</html>
