@@ -50,20 +50,20 @@
         @keyframes move-two { from { transform: translate(80vw, 30vh) scale(1); } to { transform: translate(-10vw, 60vh) scale(1.3); } }
         @keyframes pulse { from { opacity: 0.2; } to { opacity: 0.4; } }
         .container { display: flex; min-height: 100vh; min-height: -webkit-fill-available; position: relative; }
-        
+
         .welcome-title, .modal-title, .header-title,
         .category-title i, .ai-message strong, .typing-dot {
             transition: color var(--transition-color-slow), background var(--transition-color-slow), text-shadow var(--transition-color-slow);
         }
         .progress-fill { transition: background var(--transition-color-slow); }
-        
+
         .welcome-title, .modal-title, .header-title { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .header-title { text-shadow: 0 0 15px var(--border-glow); }
         .category-title i, .ai-message strong { color: var(--accent); }
         .typing-dot { background-color: var(--primary); }
         .service-item:hover { border-left-color: var(--primary); }
         .input-wrapper:focus-within { border-color: var(--primary); box-shadow: 0 0 15px -2px var(--primary); }
-        
+
         .sidebar { width: 260px; background: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-right: 1px solid var(--border); overflow-x: hidden; position: fixed; height: 100vh; height: -webkit-fill-available; z-index: 1000; transform: translateX(-100%); transition: transform 0.4s var(--transition-curve); display: flex; flex-direction: column; will-change: transform; }
         .sidebar.open { transform: translateX(0); }
         .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); z-index: 999; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease; will-change: opacity; }
@@ -158,7 +158,7 @@
         .document-preview-btn .btn-icon { font-size: 1.5rem; }
         .document-preview-btn .btn-text h4 { color: var(--text); font-size: 0.9rem; margin: 0 0 4px 0; }
         .document-preview-btn .btn-text p { color: var(--text-muted); font-size: 0.75rem; margin: 0; }
-        
+
         /* Fullscreen Reader Styles */
         .fullscreen-reader { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #fefefe; z-index: 10000; display: flex; flex-direction: column; }
         .reader-open { overflow: hidden; }
@@ -351,9 +351,13 @@
                 }
                 return await response.json();
             } catch (error) {
-                console.error('API Error:', error);
+                console.error('🚨 API Error:', {
+                    message: error.message,
+                    stack: error.stack,
+                    name: error.name
+                });
+                displayMessage('🚨 Hiba történt a kérés során: ' + (error.message || 'Ismeretlen hiba'), 'assistant');
                 hideTypingIndicator();
-                addAiMessage(`Hiba történt a szerverrel való kommunikáció során: ${error.message}`);
                 throw error;
             }
         }
@@ -390,23 +394,15 @@
 
         // This function is now implemented later in the code
 
-        // --- Eltávolított Mikroszervizek ---
-        // A Multi-Language mikroszervizek eltávolítva a kérés szerint
-
-        // --- Szolgáltatások Betöltése ---
+        // --- Mikroszervizek Betöltése ---
         async function loadServices() {
-            const categoryMeta = {
-                'ai_services': { name: 'AI Elemzési Szolgáltatások', icon: 'fa-brain' },
-                'platform_tools': { name: 'Platform Eszközök', icon: 'fa-tools' }
-            };
-
             sidebarContent.innerHTML = '';
 
             // AI Services
             const aiDiv = document.createElement('div');
             aiDiv.className = 'service-category';
             const aiServices = [
-                { name: 'AlphaFold 3', desc: 'Protein szerkezet predikció', icon: 'fa-dna', url: '/alphafold3' },
+                { name: 'AlphaFold 3', desc: 'Protein szerkezet predikció', icon: 'fa-dna', url: '/alphafold' },
                 { name: 'AlphaGenome', desc: 'Genomikai elemzés', icon: 'fa-microscope', url: '/alphagenome' },
                 { name: 'Deep Research', desc: 'Mély kutatási rendszer', icon: 'fa-search', url: '/deepresearch' },
                 { name: 'Sequence Validation', desc: 'DNA/Protein validáció', icon: 'fa-check-circle', url: '/validation' },
@@ -421,7 +417,7 @@
                 </div>
                 <div class="category-services"><div>
                     ${aiServices.map(service => 
-                        `<div class="service-item" onclick="openServicePage('${service.url}', '${service.name}')">
+                        `<div class="service-item" onclick="openServicePage('${service.name}', '${service.url}')">
                             <div class="service-icon"><i class="fas ${service.icon || 'fa-dna'}"></i></div>
                             <div class="service-info">
                                 <h4>${service.name}</h4>
@@ -467,11 +463,11 @@
             const isOpen = services.classList.toggle('open');
             chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
         }
-        
+
         function selectService(serviceName, serviceDescription) {
             hideWelcome();
             let prompt = `Segíts a következő szolgáltatással: "${serviceName}". Leírás: "${serviceDescription}"`;
-            
+
             // Direct service commands for specialized tools
             if (serviceName.includes('AlphaFold')) {
                 prompt = '/alphafold';
@@ -496,7 +492,7 @@
             } else if (serviceName.includes('Service Registry')) {
                 prompt = 'Mutasd meg az összes regisztrált mikroszerviz részletes információit.';
             }
-            
+
             messageInput.value = prompt;
             messageInput.dispatchEvent(new Event('input'));
             messageInput.focus();
@@ -509,13 +505,13 @@
             if (!message || AppState.isTyping) return;
 
             hideWelcome();
-            
+
             // Check for commands
             if (message.startsWith('/')) {
                 await handleCommand(message);
                 return;
             }
-            
+
             if (AppState.isDeepSearchActive) {
                 addUserMessage(`Kutatás: ${message}`);
                 messageInput.value = '';
@@ -536,7 +532,7 @@
             messageInput.dispatchEvent(new Event('input'));
 
             const cmd = command.toLowerCase().slice(1);
-            
+
             if (cmd === 'alphafold') {
                 showAlphaFoldForm();
             } else if (cmd === 'alphagenome') {
@@ -546,9 +542,9 @@
             } else if (cmd === 'statisztikák' || cmd === 'stats') {
                 showPlatformStats();
             } else if (cmd === 'validate' || cmd === 'validál') {
-                addAiMessage(`🧬 **Szekvencia Validáció**\n\nAdd meg a validálandó szekvenciát:\n\n**DNS szekvencia példa:**\n\`ATCGATCGATCGATCG\`\n\n**Protein szekvencia példa:**\n\`MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALPDAQFEVVHSLAKWKRQTLGQHDFSAGEGLYTHMKALRPDEDRLSPLHSVYVDQWDWERVMGDGERQFSTLKSTVEAIWAGIKATEAAVSEEFGLAPFLPDQIHFVHSQELLSRYPDLDAKGRERAIAKDLGAVFLVGIGGKLSDGHRHDVRAPDYDDWUQTPJEDHPRRVSAKLREWFQEDRRLSQSVEAEDQD\`\n\nA rendszer automatikusan felismeri a szekvencia típusát és validálja.`);
+                addAiMessage("🧬 **Szekvencia Validáció**\n\nAdd meg a validálandó szekvenciát:\n\n**DNS szekvencia példa:**\n`ATCGATCGATCGATCG`\n\n**Protein szekvencia példa:**\n`MKLLVLSLSLVLAFSSATAAFAAIPQNIRIGTDPTYAPFESKNSQGELVGFDIDLAKELC`\n\nA rendszer automatikusan felismeri a szekvencia típusát és validálja.");
             } else if (cmd === 'help' || cmd === 'segítség') {
-                addAiMessage(`📚 **JADED Platform Parancsok**\n\n**Tudományos Szolgáltatások:**\n• \`/alphafold\` - AlphaFold 3 protein elemzés\n• \`/alphagenome\` - Genomikai elemzés\n• \`/validate\` - Szekvencia validáció\n\n**Platform Információ:**\n• \`/szolgáltatások\` - Mikroszerviz státusz\n• \`/statisztikák\` - Platform teljesítmény\n• \`/help\` - Ez a súgó\n\n**Egyéb:**\nIrj bármilyen kérdést természetes nyelven, vagy használd a szolgáltatás menüt!`);
+                addAiMessage("📚 **JADED Platform Parancsok**\n\n**Tudományos Szolgáltatások:**\n• `/alphafold` - AlphaFold 3 protein elemzés\n• `/alphagenome` - Genomikai elemzés\n• `/validate` - Szekvencia validáció\n\n**Platform Információ:**\n• `/szolgáltatások` - Mikroszerviz státusz\n• `/statisztikák` - Platform teljesítmény\n• `/help` - Ez a súgó\n\n**Egyéb:**\nIrj bármilyen kérdést természetes nyelven, vagy használd a szolgáltatás menüt!");
             } else {
                 addAiMessage(`❓ **Ismeretlen parancs:** \`${command}\`\n\nHasználd a \`/help\` parancsot az elérhető opciók megtekintéséhez, vagy írd be kérdésedet természetes nyelven.`);
             }
@@ -592,7 +588,7 @@
                         </div>
                     </form>
                 </div>`;
-            
+
             addAiMessage("📊 **AlphaFold 3 Elemzés**\n\nTöltsd ki az alábbi űrlapot a protein szerkezet predikció indításához:" + formHtml);
         }
 
@@ -645,7 +641,7 @@
                         </div>
                     </form>
                 </div>`;
-            
+
             addAiMessage("🧬 **AlphaGenome Elemzés**\n\nTöltsd ki az alábbi űrlapot a genomikai elemzés indításához:" + formHtml);
         }
 
@@ -653,10 +649,10 @@
             event.preventDefault();
             const form = event.target;
             const submitBtn = form.querySelector('button[type="submit"]');
-            
+
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<div class="spinner" style="width: 16px; height: 16px; border-width: 2px;"></div> Feldolgozás...';
-            
+
             try {
                 const formData = {
                     sequence: form.sequence.value,
@@ -669,7 +665,7 @@
                 });
 
                 closeForm(submitBtn);
-                
+
                 if (response.status === 'success') {
                     const results = response.results;
                     const resultMessage = `🎯 **AlphaFold 3 Elemzés Eredményei**
@@ -717,10 +713,10 @@ ${response.message}`;
             event.preventDefault();
             const form = event.target;
             const submitBtn = form.querySelector('button[type="submit"]');
-            
+
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<div class="spinner" style="width: 16px; height: 16px; border-width: 2px;"></div> Feldolgozás...';
-            
+
             try {
                 const formData = {
                     sequence: form.sequence.value,
@@ -734,7 +730,7 @@ ${response.message}`;
                 });
 
                 closeForm(submitBtn);
-                
+
                 if (response.status === 'success') {
                     const results = response.results;
                     let resultMessage = `🧬 **AlphaGenome Elemzés Eredményei**
@@ -808,7 +804,7 @@ ${response.message}`;
 
         function showServicesStatus() {
             let statusMessage = "⚙️ **JADED AI Platform Szolgáltatás Státusz**\n\n";
-            
+
             statusMessage += `🧠 **AI Chat Engine** (Cerebras llama3.1-70b)\n`;
             statusMessage += `   • Állapot: 🟢 Online - Maximális sebesség\n`;
             statusMessage += `   • Token limit: 65000\n\n`;
@@ -862,11 +858,15 @@ ${response.message}`;
         async function handleChatMessage(message) {
             showTypingIndicator();
             try {
-                const data = await fetchAPI('/api/chat', {
-                    body: JSON.stringify({ message: message, user_id: AppState.userId })
+                const response = await fetchAPI('/chat', {
+                    body: JSON.stringify({ 
+                        message: message, 
+                        user_id: AppState.userId,
+                        fingerprint: 'JADED_AI_2025_XAI_PROTECTED_987654321'
+                    })
                 });
                 hideTypingIndicator();
-                addAiMessage(data.response || data.message || "Válasz érkezett a szervertől.");
+                addAiMessage(response.response || response.message || "Válasz érkezett a szervertől.");
             } catch (error) {
                 // Error is handled in fetchAPI
             }
@@ -876,18 +876,22 @@ ${response.message}`;
             showResearchIndicator(query);
             try {
                 // Multi-AI Deep Research hívás
-                const data = await fetchAPI('/api/deep_research', {
-                    body: JSON.stringify({ query: query, user_id: AppState.userId })
+                const response = await fetchAPI('/deep_research', {
+                    body: JSON.stringify({ 
+                        query: query, 
+                        user_id: AppState.userId,
+                        fingerprint: 'JADED_AI_2025_XAI_PROTECTED_987654321'
+                    })
                 });
                 
                 AppState.researchState = {
                     query: query,
-                    documentContent: data.report || `Részletes kutatás folyamatban a témában: "${query}"`,
-                    sources: data.sources || [],
-                    totalSources: data.total_sources || 0,
-                    wordCount: data.word_count || Math.round((data.report || '').length / 6),
-                    researchProviders: data.research_providers || ['Cerebras'],
-                    progress: data.progress || 100
+                    documentContent: response.report || `Részletes kutatás folyamatban a témában: "${query}"`,
+                    sources: response.sources || [],
+                    totalSources: response.total_sources || 0,
+                    wordCount: response.word_count || Math.round((response.report || '').length / 6),
+                    researchProviders: response.research_providers || ['Cerebras'],
+                    progress: response.progress || 100
                 };
                 getEl('researchIndicator')?.remove();
                 displayResearchCompletion();
@@ -976,7 +980,7 @@ ${response.message}`;
                     indicator.querySelector('#progressPercent').textContent = phase.percent + '%';
                     indicator.querySelector('#progressPhase').textContent = phase.phase;
                     indicator.querySelector('#phaseStatus').innerHTML = phase.status;
-                    
+
                     // Update provider status
                     if (phase.provider) {
                         const statusEl = indicator.querySelector(`#${phase.provider} .status-text`);
@@ -985,7 +989,7 @@ ${response.message}`;
                             statusEl.style.color = '#10B981';
                         }
                     }
-                    
+
                     currentPhase++;
                 } else {
                     clearInterval(interval);
@@ -1039,7 +1043,7 @@ ${response.message}`;
                 addAiMessage("Nincs elérhető dokumentum tartalom.");
                 return;
             }
-            
+
             const readerHTML = `
                 <div class="fullscreen-reader" id="fullscreenReader">
                     <div class="reader-header">
@@ -1053,7 +1057,7 @@ ${response.message}`;
                     </div>
                     <div class="reader-content" id="readerContent">${window.marked ? marked.parse(AppState.researchState.documentContent) : AppState.researchState.documentContent}</div>
                 </div>`;
-            
+
             document.body.insertAdjacentHTML('beforeend', readerHTML);
             document.body.classList.add('reader-open');
         }
@@ -1190,6 +1194,14 @@ ${response.message}`;
             messagesContainer.scrollTo({ top: messagesContainer.scrollHeight, behavior: 'smooth' });
         }
 
+        function displayMessage(message, senderClass) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${senderClass}-message`;
+            messageDiv.innerHTML = `<div class="${senderClass}-bubble">${escapeHtml(message)}</div>`;
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
         // --- Eseménykezelők Beállítása ---
         function setupEventListeners() {
             messageInput.addEventListener('input', () => {
@@ -1211,6 +1223,17 @@ ${response.message}`;
             setupEventListeners();
             loadServices();
             messageInput.focus();
+
+            // Service Worker regisztráció
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('🔧 Service Worker regisztrálva:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.warn('⚠️ Service Worker regisztrációs hiba:', error);
+                    });
+            }
         });
 
     </script>
