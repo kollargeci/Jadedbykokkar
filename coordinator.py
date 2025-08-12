@@ -9,10 +9,11 @@ import asyncio
 import logging
 import httpx
 import os
+import re
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, Tuple
 import time
 from cerebras.cloud.sdk import Cerebras
 
@@ -184,8 +185,25 @@ async def chat_endpoint(request: dict):
                 if chunk.choices[0].delta.content:
                     response_text += chunk.choices[0].delta.content
             
-            # Add platform branding
-            formatted_response = f"🤖 **JADED Platform (Cerebras AI):**\n\n{response_text}\n\n---\n*Szolgáltatás: {selected_service} | Powered by Cerebras*"
+            # Process special backend features if requested
+            if "validáció" in message.lower() or "validation" in message.lower():
+                # Check if this is a sequence validation request
+                sequence_pattern = re.findall(r'[ATCGN]{10,}|[ACDEFGHIKLMNPQRSTVWY]{10,}', message.upper())
+                if sequence_pattern:
+                    sequence = sequence_pattern[0]
+                    if all(c in "ATCGN" for c in sequence):
+                        # DNA validation
+                        is_valid, result = validate_dna_sequence(sequence)
+                        validation_result = f"\n\n🧬 **DNA Szekvencia Validáció:**\n• **Szekvencia:** `{sequence}`\n• **Eredmény:** {result}\n• **Státusz:** {'✅ ÉRVÉNYES' if is_valid else '❌ HIBÁS'}"
+                        response_text += validation_result
+                    elif all(c in "ACDEFGHIKLMNPQRSTVWY" for c in sequence):
+                        # Protein validation  
+                        is_valid, result = validate_protein_sequence(sequence)
+                        validation_result = f"\n\n🧬 **Protein Szekvencia Validáció:**\n• **Szekvencia:** `{sequence}`\n• **Eredmény:** {result}\n• **Státusz:** {'✅ ÉRVÉNYES' if is_valid else '❌ HIBÁS'}"
+                        response_text += validation_result
+            
+            # Clean response without platform branding
+            formatted_response = response_text
             
             return {"response": formatted_response, "status": "success"}
             
@@ -513,6 +531,52 @@ async def get_service_info(service_name: str):
             status_code=500,
             detail=f"Failed to get service info: {str(e)}"
         )
+
+def validate_dna_sequence(sequence: str) -> Tuple[bool, str]:
+    """Validate DNA sequence"""
+    sequence = sequence.upper().replace(" ", "").replace("\n", "")
+    
+    # Check for valid DNA bases
+    valid_bases = set("ATCGN")
+    invalid_bases = set(sequence) - valid_bases
+    
+    if invalid_bases:
+        return False, f"Érvénytelen bázisok találhatók: {', '.join(invalid_bases)}"
+    
+    # Basic statistics
+    length = len(sequence)
+    gc_content = (sequence.count('G') + sequence.count('C')) / length * 100
+    n_content = sequence.count('N') / length * 100
+    
+    result = f"Hossz: {length} bp, GC tartalom: {gc_content:.1f}%, N tartalom: {n_content:.1f}%"
+    
+    if n_content > 10:
+        return False, f"{result} - Túl sok ismeretlen báziis (N)"
+    
+    return True, result
+
+def validate_protein_sequence(sequence: str) -> Tuple[bool, str]:
+    """Validate protein sequence"""
+    sequence = sequence.upper().replace(" ", "").replace("\n", "")
+    
+    # Standard 20 amino acids
+    valid_amino_acids = set("ACDEFGHIKLMNPQRSTVWY")
+    invalid_amino_acids = set(sequence) - valid_amino_acids
+    
+    if invalid_amino_acids:
+        return False, f"Érvénytelen aminosavak: {', '.join(invalid_amino_acids)}"
+    
+    # Basic statistics
+    length = len(sequence)
+    hydrophobic = sum(1 for aa in sequence if aa in "AILMFPWYV")
+    hydrophilic = sum(1 for aa in sequence if aa in "NQSTRHKDE")
+    
+    hydrophobic_percent = (hydrophobic / length) * 100
+    hydrophilic_percent = (hydrophilic / length) * 100
+    
+    result = f"Hossz: {length} aa, hidrofób: {hydrophobic_percent:.1f}%, hidrofil: {hydrophilic_percent:.1f}%"
+    
+    return True, result
 
 if __name__ == "__main__":
     import uvicorn
