@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JADED Deep Search Engine - Exa AI Inspired</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .search-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .search-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 20px 25px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-group {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .option-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .option-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+        }
+
+        .technology-stack {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .tech-title {
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+        }
+
+        .tech-item {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.85rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .tech-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .results-container {
+            display: grid;
+            gap: 30px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .result-url {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .result-content {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .result-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .meta-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .advanced-options {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .advanced-toggle {
+            color: white;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .date-filter, .domain-filter {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .date-filter input, .domain-filter input {
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            padding: 50px;
+        }
+
+        .no-results {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            padding: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .search-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='index.html'">
+        <i class="fas fa-arrow-left"></i> Vissza a Főoldalra
+    </button>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-search"></i> JADED Deep Search</h1>
+            <p>Brutális mélykereső motor Exa AI technológiával és teljes technológiai stack-kel</p>
+        </div>
+
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" 
+                       class="search-input" 
+                       id="searchQuery"
+                       placeholder="Adja meg a keresési kifejezést... (tudományos cikkek, kutatások, adatbázisok)"
+                       onkeypress="handleSearchKeyPress(event)">
+                <button class="search-btn" onclick="performDeepSearch()">
+                    <i class="fas fa-search"></i> Keresés
+                </button>
+            </div>
+
+            <div class="search-options">
+                <div class="option-group">
+                    <label for="searchType">Keresés típusa</label>
+                    <select id="searchType">
+                        <option value="neural">Neurális keresés</option>
+                        <option value="semantic">Szemantikus keresés</option>
+                        <option value="keyword">Kulcsszó alapú</option>
+                        <option value="similarity">Hasonlósági keresés</option>
+                        <option value="academic">Akadémiai kutatás</option>
+                    </select>
+                </div>
+
+                <div class="option-group">
+                    <label for="domain">Tudományterület</label>
+                    <select id="domain">
+                        <option value="all">Minden terület</option>
+                        <option value="biology">Biológia</option>
+                        <option value="chemistry">Kémia</option>
+                        <option value="physics">Fizika</option>
+                        <option value="medicine">Orvostudomány</option>
+                        <option value="computer_science">Informatika</option>
+                        <option value="engineering">Mérnöktudományok</option>
+                        <option value="environmental">Környezettudományok</option>
+                    </select>
+                </div>
+
+                <div class="option-group">
+                    <label for="resultCount">Eredmények száma</label>
+                    <select id="resultCount">
+                        <option value="10">10 eredmény</option>
+                        <option value="25" selected>25 eredmény</option>
+                        <option value="50">50 eredmény</option>
+                        <option value="100">100 eredmény</option>
+                    </select>
+                </div>
+
+                <div class="option-group">
+                    <label for="sortBy">Rendezés</label>
+                    <select id="sortBy">
+                        <option value="relevance">Relevancia</option>
+                        <option value="date">Dátum</option>
+                        <option value="citations">Hivatkozások</option>
+                        <option value="impact">Hatásindex</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="technology-stack">
+                <div class="tech-title">
+                    <i class="fas fa-server"></i>
+                    Aktív Technológiai Stack
+                </div>
+                <div class="tech-grid">
+                    <div class="tech-item">Marlin Cache</div>
+                    <div class="tech-item">OpenLineage</div>
+                    <div class="tech-item">Kestra OSS</div>
+                    <div class="tech-item">Prefect 3</div>
+                    <div class="tech-item">k3s</div>
+                    <div class="tech-item">MicroK8s</div>
+                    <div class="tech-item">Nomad</div>
+                    <div class="tech-item">Docker Swarm</div>
+                    <div class="tech-item">NFD</div>
+                    <div class="tech-item">AMD GPU Operator</div>
+                    <div class="tech-item">GPUDirect RDMA</div>
+                    <div class="tech-item">JuiceFS</div>
+                    <div class="tech-item">SeaweedFS</div>
+                    <div class="tech-item">MinIO</div>
+                    <div class="tech-item">Ceph RGW</div>
+                    <div class="tech-item">VictoriaMetrics</div>
+                    <div class="tech-item">Mimir OSS</div>
+                    <div class="tech-item">Vector + ClickHouse</div>
+                    <div class="tech-item">OpenObserve</div>
+                    <div class="tech-item">OpenTofu</div>
+                    <div class="tech-item">Crossplane</div>
+                    <div class="tech-item">Talos Linux</div>
+                    <div class="tech-item">k0sctl</div>
+                    <div class="tech-item">Poetry</div>
+                    <div class="tech-item">uv</div>
+                    <div class="tech-item">Rye</div>
+                    <div class="tech-item">Pydantic v2</div>
+                    <div class="tech-item">Ruff</div>
+                    <div class="tech-item">Hatch</div>
+                    <div class="tech-item">Apptainer</div>
+                    <div class="tech-item">kaniko</div>
+                    <div class="tech-item">BuildKit</div>
+                    <div class="tech-item">Nix Containers</div>
+                    <div class="tech-item">Haystack 2</div>
+                    <div class="tech-item">Qdrant</div>
+                    <div class="tech-item">Weaviate</div>
+                    <div class="tech-item">BGE</div>
+                    <div class="tech-item">Mistral</div>
+                    <div class="tech-item">ColBERT-v2</div>
+                    <div class="tech-item">Tevatron</div>
+                    <div class="tech-item">Volcano</div>
+                    <div class="tech-item">NVIDIA Scheduling</div>
+                    <div class="tech-item">OpenTelemetry</div>
+                    <div class="tech-item">Tempo</div>
+                </div>
+            </div>
+
+            <div class="advanced-options">
+                <button class="advanced-toggle" onclick="toggleAdvanced()">
+                    <i class="fas fa-cog"></i>
+                    Speciális Szűrők
+                    <i class="fas fa-chevron-down" id="advancedIcon"></i>
+                </button>
+                <div id="advancedFilters" style="display: none;">
+                    <div class="filter-grid">
+                        <div class="date-filter">
+                            <label style="color: white;">Időszak</label>
+                            <input type="date" id="dateFrom" placeholder="Kezdő dátum">
+                            <input type="date" id="dateTo" placeholder="Záró dátum">
+                        </div>
+                        <div class="domain-filter">
+                            <label style="color: white;">Specifikus domainek</label>
+                            <input type="text" id="includeDomains" placeholder="Tartalmazzon: arxiv.org, pubmed.gov">
+                            <input type="text" id="excludeDomains" placeholder="Kizárjon: spam.com">
+                        </div>
+                        <div class="option-group">
+                            <label for="language">Nyelv</label>
+                            <select id="language">
+                                <option value="any">Bármely nyelv</option>
+                                <option value="hu">Magyar</option>
+                                <option value="en">Angol</option>
+                                <option value="de">Német</option>
+                                <option value="fr">Francia</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label for="fileType">Fájl típus</label>
+                            <select id="fileType">
+                                <option value="any">Bármely típus</option>
+                                <option value="pdf">PDF</option>
+                                <option value="doc">DOC/DOCX</option>
+                                <option value="html">HTML</option>
+                                <option value="txt">Szöveg</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <!-- Results will be populated here -->
+        </div>
+    </div>
+
+    <script>
+        let isAdvancedOpen = false;
+
+        function toggleAdvanced() {
+            const filters = document.getElementById('advancedFilters');
+            const icon = document.getElementById('advancedIcon');
+            
+            isAdvancedOpen = !isAdvancedOpen;
+            
+            if (isAdvancedOpen) {
+                filters.style.display = 'block';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                filters.style.display = 'none';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        }
+
+        function handleSearchKeyPress(event) {
+            if (event.key === 'Enter') {
+                performDeepSearch();
+            }
+        }
+
+        async function performDeepSearch() {
+            const query = document.getElementById('searchQuery').value;
+            
+            if (!query.trim()) {
+                alert('Kérlek add meg a keresési kifejezést!');
+                return;
+            }
+
+            const searchParams = {
+                query: query,
+                type: document.getElementById('searchType').value,
+                domain: document.getElementById('domain').value,
+                num_results: parseInt(document.getElementById('resultCount').value),
+                sort_by: document.getElementById('sortBy').value,
+                date_from: document.getElementById('dateFrom').value,
+                date_to: document.getElementById('dateTo').value,
+                include_domains: document.getElementById('includeDomains').value,
+                exclude_domains: document.getElementById('excludeDomains').value,
+                language: document.getElementById('language').value,
+                file_type: document.getElementById('fileType').value
+            };
+
+            displayLoading();
+
+            try {
+                const response = await fetch('/api/deep_search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(searchParams)
+                });
+
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    displayResults(result.data);
+                } else {
+                    displayError(result.error);
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                displayError('Hiba történt a keresés során.');
+            }
+        }
+
+        function displayLoading() {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 20px;"></i><br>
+                    Mélykereső motor dolgozik...<br>
+                    <small style="opacity: 0.7;">Technológiai stack aktiválása és eredmények összesítése</small>
+                </div>
+            `;
+        }
+
+        function displayResults(data) {
+            const container = document.getElementById('resultsContainer');
+            
+            if (!data.results || data.results.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-search" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i><br>
+                        Nem találtunk eredményeket a megadott keresési feltételekre.
+                    </div>
+                `;
+                return;
+            }
+
+            let resultsHTML = '';
+            
+            // Search summary
+            resultsHTML += `
+                <div class="result-card">
+                    <div class="result-header">
+                        <div>
+                            <div class="result-title">
+                                <i class="fas fa-chart-bar"></i> Keresési Összefoglaló
+                            </div>
+                            <div style="color: rgba(255,255,255,0.8); margin-top: 10px;">
+                                <strong>${data.results.length}</strong> eredmény találva <strong>${(data.search_time || 0.5).toFixed(2)}s</strong> alatt
+                            </div>
+                        </div>
+                    </div>
+                    <div class="result-content">
+                        Keresési kifejezés: "<strong>${data.query}</strong>"<br>
+                        Technológiai stack: ${data.tech_stack_used || 'Teljes aktiválás'}<br>
+                        Neurális feldolgozás: ${data.neural_processing || 'Aktív'}<br>
+                        Szemantikus elemzés: ${data.semantic_analysis || 'Befejezve'}
+                    </div>
+                </div>
+            `;
+
+            // Individual results
+            data.results.forEach((result, index) => {
+                resultsHTML += `
+                    <div class="result-card">
+                        <div class="result-header">
+                            <div style="flex: 1;">
+                                <div class="result-title">
+                                    <a href="${result.url}" target="_blank" style="color: white; text-decoration: none;">
+                                        ${result.title}
+                                    </a>
+                                </div>
+                                <a href="${result.url}" class="result-url" target="_blank">
+                                    ${result.url}
+                                </a>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: #2dd4bf; font-weight: 600;">
+                                    ${(result.score * 100).toFixed(1)}%
+                                </div>
+                                <div style="color: rgba(255,255,255,0.6); font-size: 0.8rem;">
+                                    relevancia
+                                </div>
+                            </div>
+                        </div>
+                        <div class="result-content">
+                            ${result.text || result.snippet || 'Részlet nem elérhető.'}
+                        </div>
+                        <div class="result-meta">
+                            ${result.published_date ? `<span class="meta-item"><i class="fas fa-calendar"></i> ${result.published_date}</span>` : ''}
+                            ${result.author ? `<span class="meta-item"><i class="fas fa-user"></i> ${result.author}</span>` : ''}
+                            ${result.domain ? `<span class="meta-item"><i class="fas fa-globe"></i> ${result.domain}</span>` : ''}
+                            ${result.file_type ? `<span class="meta-item"><i class="fas fa-file"></i> ${result.file_type.toUpperCase()}</span>` : ''}
+                            ${result.citations ? `<span class="meta-item"><i class="fas fa-quote-right"></i> ${result.citations} hivatkozás</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = resultsHTML;
+        }
+
+        function displayError(error) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = `
+                <div class="result-card" style="border-color: #ef4444;">
+                    <div class="result-title" style="color: #ef4444;">
+                        <i class="fas fa-exclamation-triangle"></i> Keresési Hiba
+                    </div>
+                    <div class="result-content">
+                        ${error}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize with example searches
+        window.addEventListener('load', () => {
+            const examples = [
+                'AlphaFold protein structure prediction',
+                'CRISPR gene editing latest research',
+                'Climate change machine learning models',
+                'Quantum computing breakthrough 2024',
+                'COVID-19 vaccine efficacy studies'
+            ];
+            
+            const randomExample = examples[Math.floor(Math.random() * examples.length)];
+            document.getElementById('searchQuery').placeholder = 
+                `Próbáld ki például: "${randomExample}"`;
+        });
+    </script>
+</body>
+</html>

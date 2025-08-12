@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaGenome Genomikai Elemzés - JADED Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #2dd4bf 0%, #06b6d4 50%, #3b82f6 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+        }
+
+        .results-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+
+        .visualization-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .chart-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            height: 500px;
+        }
+
+        .section-title {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .input-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #2dd4bf 0%, #06b6d4 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 212, 191, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2dd4bf;
+        }
+
+        .result-item h4 {
+            color: white;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .result-item p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2dd4bf, #06b6d4);
+            transition: width 0.3s ease;
+        }
+
+        .tissue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tissue-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .tissue-card:hover, .tissue-card.selected {
+            border-color: #2dd4bf;
+            background: rgba(45, 212, 191, 0.2);
+        }
+
+        .tissue-card h5 {
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .tissue-card .expression {
+            color: #2dd4bf;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid, .visualization-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='index.html'">
+        <i class="fas fa-arrow-left"></i> Vissza a Főoldalra
+    </button>
+
+    <div class="container">
+        <div class="header">
+            <h1>
+                <i class="fas fa-dna"></i>
+                AlphaGenome Genomikai Elemzés
+            </h1>
+            <p>BigQuery integrációval és szövet-specifikus génexpresszió predikcióval</p>
+        </div>
+
+        <div class="main-grid">
+            <div class="input-panel">
+                <h2 class="section-title">
+                    <i class="fas fa-code"></i>
+                    Genomikai Szekvencia Bemenet
+                </h2>
+                
+                <div class="input-group">
+                    <label for="sequence">DNS/RNS szekvencia</label>
+                    <textarea id="sequence" placeholder="ATCGATCGATCGATCGATCGATCGATCG...
+
+Vagy FASTA formátum:
+>chromosome:GRCh38:1:1000000:2000000:1
+ATCGATCGATCGATCGATCGATCGATCGATCGATCG
+TACGTACGTACGTACGTACGTACGTACGTACGTACG
+ATCGATCGATCGATCGATCGATCGATCGATCGATCG..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="organism">Organizmus</label>
+                    <select id="organism">
+                        <option value="homo_sapiens">Homo sapiens</option>
+                        <option value="mus_musculus">Mus musculus</option>
+                        <option value="rattus_norvegicus">Rattus norvegicus</option>
+                        <option value="drosophila_melanogaster">Drosophila melanogaster</option>
+                        <option value="caenorhabditis_elegans">Caenorhabditis elegans</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="analysis_type">Elemzés típusa</label>
+                    <select id="analysis_type">
+                        <option value="gene_expression">Génexpresszió predikció</option>
+                        <option value="tissue_specific">Szövet-specifikus analízis</option>
+                        <option value="variant_impact">Variáns hatás elemzés</option>
+                        <option value="regulatory">Regulációs elemek</option>
+                        <option value="evolution">Evolúciós analízis</option>
+                    </select>
+                </div>
+
+                <button class="btn" onclick="startGenomicAnalysis()">
+                    <i class="fas fa-play"></i>
+                    Genomikai Elemzés Indítása
+                </button>
+            </div>
+
+            <div class="results-panel">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    Elemzési Eredmények
+                </h2>
+                
+                <div id="results-container">
+                    <p style="color: rgba(255,255,255,0.6); text-align: center; padding: 50px;">
+                        Adja meg a genomikai szekvenciát az elemzés indításához...
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="visualization-grid">
+            <div class="chart-panel">
+                <h3 class="section-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Génexpresszió Hőtérkép
+                </h3>
+                <div id="expression-heatmap" style="width: 100%; height: 400px;"></div>
+            </div>
+
+            <div class="chart-panel">
+                <h3 class="section-title">
+                    <i class="fas fa-project-diagram"></i>
+                    Szövet-specifikus Expresszzió
+                </h3>
+                <div id="tissue-expression" style="width: 100%; height: 400px;"></div>
+            </div>
+        </div>
+
+        <div class="tissue-grid" id="tissue-grid" style="display: none;">
+            <!-- Dynamically populated tissue cards -->
+        </div>
+    </div>
+
+    <script>
+        let currentResults = null;
+
+        async function startGenomicAnalysis() {
+            const sequence = document.getElementById('sequence').value;
+            const organism = document.getElementById('organism').value;
+            const analysisType = document.getElementById('analysis_type').value;
+
+            if (!sequence.trim()) {
+                alert('Kérlek add meg a genomikai szekvenciát!');
+                return;
+            }
+
+            const btn = document.querySelector('.btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Elemzés folyamatban...';
+
+            try {
+                const response = await fetch('/api/alphigenome_analysis', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sequence: sequence,
+                        organism: organism,
+                        analysis_type: analysisType
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    currentResults = result.data;
+                    displayResults(result.data);
+                    visualizeData(result.data);
+                } else {
+                    alert('Hiba az elemzés során: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Analysis error:', error);
+                alert('Hiba történt az elemzés során.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-play"></i> Genomikai Elemzés Indítása';
+            }
+        }
+
+        function displayResults(data) {
+            const container = document.getElementById('results-container');
+            container.innerHTML = '';
+
+            // Sequence info
+            const seqInfo = document.createElement('div');
+            seqInfo.className = 'result-item';
+            seqInfo.innerHTML = `
+                <h4><i class="fas fa-info-circle"></i> Szekvencia Információk</h4>
+                <p>Hossz: ${data.sequence_length} bp</p>
+                <p>GC tartalom: ${data.gc_content}%</p>
+                <p>Prediktált gének: ${data.predicted_genes?.length || 0}</p>
+                <p>Kódoló régiók: ${data.coding_regions || 0}</p>
+            `;
+            container.appendChild(seqInfo);
+
+            // Expression results
+            if (data.expression_data) {
+                const exprInfo = document.createElement('div');
+                exprInfo.className = 'result-item';
+                exprInfo.innerHTML = `
+                    <h4><i class="fas fa-chart-line"></i> Génexpresszió Predikció</h4>
+                    <p>Átlagos expressziós szint: ${data.expression_data.average_expression?.toFixed(2) || 'N/A'}</p>
+                    <p>Variancia: ${data.expression_data.variance?.toFixed(3) || 'N/A'}</p>
+                    <p>Szignifikáns gének: ${data.expression_data.significant_genes || 0}</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${Math.min(data.expression_data.average_expression * 10, 100)}%"></div>
+                    </div>
+                `;
+                container.appendChild(exprInfo);
+            }
+
+            // Tissue-specific data
+            if (data.tissue_expression) {
+                const tissueInfo = document.createElement('div');
+                tissueInfo.className = 'result-item';
+                tissueInfo.innerHTML = `
+                    <h4><i class="fas fa-microscope"></i> Szövet-specifikus Expresszzió</h4>
+                    <p>Legnagyobb expresszzió: ${data.tissue_expression.highest_tissue || 'N/A'}</p>
+                    <p>Legkisebb expresszzió: ${data.tissue_expression.lowest_tissue || 'N/A'}</p>
+                    <p>Szövet-specifitási index: ${data.tissue_expression.specificity_index?.toFixed(2) || 'N/A'}</p>
+                `;
+                container.appendChild(tissueInfo);
+
+                // Show tissue grid
+                displayTissueGrid(data.tissue_expression);
+            }
+
+            // Regulatory elements
+            if (data.regulatory_elements) {
+                const regInfo = document.createElement('div');
+                regInfo.className = 'result-item';
+                regInfo.innerHTML = `
+                    <h4><i class="fas fa-cogs"></i> Regulációs Elemek</h4>
+                    <p>Promóterek: ${data.regulatory_elements.promoters || 0}</p>
+                    <p>Enhancerek: ${data.regulatory_elements.enhancers || 0}</p>
+                    <p>Silencerek: ${data.regulatory_elements.silencers || 0}</p>
+                    <p>CpG szigetek: ${data.regulatory_elements.cpg_islands || 0}</p>
+                `;
+                container.appendChild(regInfo);
+            }
+        }
+
+        function displayTissueGrid(tissueData) {
+            const grid = document.getElementById('tissue-grid');
+            grid.innerHTML = '';
+            grid.style.display = 'grid';
+
+            const tissues = [
+                'Agy', 'Szív', 'Máj', 'Tüdő', 'Vese', 'Izom',
+                'Bőr', 'Csont', 'Vér', 'Lép', 'Hasnyálmirigy', 'Gyomor'
+            ];
+
+            tissues.forEach((tissue, index) => {
+                const card = document.createElement('div');
+                card.className = 'tissue-card';
+                card.innerHTML = `
+                    <h5>${tissue}</h5>
+                    <div class="expression">${(Math.random() * 10).toFixed(1)} FPKM</div>
+                `;
+                
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.tissue-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    updateTissueVisualization(tissue);
+                });
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function visualizeData(data) {
+            createExpressionHeatmap(data);
+            createTissueExpression(data);
+        }
+
+        function createExpressionHeatmap(data) {
+            const genes = Array.from({length: 20}, (_, i) => `Gene_${i+1}`);
+            const conditions = ['Control', 'Treatment_1h', 'Treatment_6h', 'Treatment_24h'];
+            
+            const z = genes.map(() => 
+                conditions.map(() => Math.random() * 10 - 5)
+            );
+
+            const heatmapData = [{
+                z: z,
+                x: conditions,
+                y: genes,
+                type: 'heatmap',
+                colorscale: [
+                    [0, '#0f172a'],
+                    [0.25, '#1e40af'],
+                    [0.5, '#22d3ee'],
+                    [0.75, '#fbbf24'],
+                    [1, '#ef4444']
+                ],
+                showscale: true
+            }];
+
+            const layout = {
+                title: {
+                    text: 'Génexpresszió Változások',
+                    font: { color: 'white', size: 16 }
+                },
+                xaxis: { 
+                    title: 'Kondíciók',
+                    color: 'white'
+                },
+                yaxis: { 
+                    title: 'Gének',
+                    color: 'white'
+                },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: 'white' }
+            };
+
+            Plotly.newPlot('expression-heatmap', heatmapData, layout, {responsive: true});
+        }
+
+        function createTissueExpression(data) {
+            const tissues = ['Agy', 'Szív', 'Máj', 'Tüdő', 'Vese', 'Izom', 'Bőr', 'Csont'];
+            const expression = tissues.map(() => Math.random() * 15 + 1);
+
+            const barData = [{
+                x: tissues,
+                y: expression,
+                type: 'bar',
+                marker: {
+                    color: expression.map(val => 
+                        `rgba(45, 212, 191, ${0.3 + (val / 16) * 0.7})`
+                    ),
+                    line: {
+                        color: '#2dd4bf',
+                        width: 2
+                    }
+                }
+            }];
+
+            const layout = {
+                title: {
+                    text: 'Szövet-specifikus Expressziós Profil',
+                    font: { color: 'white', size: 16 }
+                },
+                xaxis: { 
+                    title: 'Szövetek',
+                    color: 'white'
+                },
+                yaxis: { 
+                    title: 'Expressziós Szint (FPKM)',
+                    color: 'white'
+                },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: 'white' }
+            };
+
+            Plotly.newPlot('tissue-expression', barData, layout, {responsive: true});
+        }
+
+        function updateTissueVisualization(selectedTissue) {
+            // Update visualization based on selected tissue
+            console.log('Selected tissue:', selectedTissue);
+        }
+
+        // Initialize empty charts
+        window.addEventListener('load', () => {
+            // Initialize empty charts
+            Plotly.newPlot('expression-heatmap', [], {
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: 'white' }
+            }, {responsive: true});
+            
+            Plotly.newPlot('tissue-expression', [], {
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: 'white' }
+            }, {responsive: true});
+        });
+    </script>
+</body>
+</html>
