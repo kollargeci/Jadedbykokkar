@@ -412,9 +412,12 @@
             const aiDiv = document.createElement('div');
             aiDiv.className = 'service-category';
             const aiServices = [
-                { name: 'AlphaFold 3', desc: 'Protein szerkezet predikció' },
-                { name: 'AlphaGenome', desc: 'Genomikai elemzés' },
-                { name: 'Deep Research', desc: 'Mély kutatási rendszer' }
+                { name: 'AlphaFold 3', desc: 'Protein szerkezet predikció', icon: 'fa-dna' },
+                { name: 'AlphaGenome', desc: 'Genomikai elemzés', icon: 'fa-microscope' },
+                { name: 'Deep Research', desc: 'Mély kutatási rendszer', icon: 'fa-search' },
+                { name: 'Sequence Validation', desc: 'DNA/Protein validáció', icon: 'fa-check-circle' },
+                { name: 'Bioinformatics Analysis', desc: 'Bioinformatikai elemzések', icon: 'fa-chart-line' },
+                { name: 'Structural Biology', desc: 'Szerkezeti biológia', icon: 'fa-cube' }
             ];
 
             aiDiv.innerHTML = `
@@ -425,7 +428,7 @@
                 <div class="category-services"><div>
                     ${aiServices.map(service => 
                         `<div class="service-item" onclick="selectService('${service.name}', '${service.desc}')">
-                            <div class="service-icon"><i class="fas fa-dna"></i></div>
+                            <div class="service-icon"><i class="fas ${service.icon || 'fa-dna'}"></i></div>
                             <div class="service-info">
                                 <h4>${service.name}</h4>
                                 <p>${service.desc}</p>
@@ -434,6 +437,34 @@
                     ).join('')}
                 </div></div>`;
             sidebarContent.appendChild(aiDiv);
+
+            // Platform Tools
+            const toolsDiv = document.createElement('div');
+            toolsDiv.className = 'service-category';
+            const platformTools = [
+                { name: 'System Status', desc: 'Mikroszerviz állapotok', icon: 'fa-server' },
+                { name: 'Performance Stats', desc: 'Teljesítmény metrikák', icon: 'fa-chart-bar' },
+                { name: 'API Documentation', desc: 'API dokumentáció', icon: 'fa-book' },
+                { name: 'Service Registry', desc: 'Szolgáltatás regiszter', icon: 'fa-list' }
+            ];
+
+            toolsDiv.innerHTML = `
+                <div class="category-header" onclick="toggleCategory(this)">
+                    <div class="category-title"><i class="fas fa-tools"></i><span>Platform Eszközök</span></div>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="category-services"><div>
+                    ${platformTools.map(tool => 
+                        `<div class="service-item" onclick="selectService('${tool.name}', '${tool.desc}')">
+                            <div class="service-icon"><i class="fas ${tool.icon}"></i></div>
+                            <div class="service-info">
+                                <h4>${tool.name}</h4>
+                                <p>${tool.desc}</p>
+                            </div>
+                        </div>`
+                    ).join('')}
+                </div></div>`;
+            sidebarContent.appendChild(toolsDiv);
         }
 
         function toggleCategory(headerElement) {
@@ -447,10 +478,29 @@
             hideWelcome();
             let prompt = `Segíts a következő szolgáltatással: "${serviceName}". Leírás: "${serviceDescription}"`;
             
+            // Direct service commands for specialized tools
             if (serviceName.includes('AlphaFold')) {
                 prompt = '/alphafold';
             } else if (serviceName.includes('AlphaGenome')) {
                 prompt = '/alphagenome';
+            } else if (serviceName.includes('Deep Research')) {
+                toggleDeepSearch();
+                closeSidebar();
+                return;
+            } else if (serviceName.includes('Sequence Validation')) {
+                prompt = 'Kérem egy DNS vagy protein szekvencia validálását. Adj meg egy szekvenciát az elemzéshez!';
+            } else if (serviceName.includes('Bioinformatics Analysis')) {
+                prompt = 'Milyen bioinformatikai elemzést szeretnél végezni? (génexpresszió, variáns elemzés, promoter elemzés, stb.)';
+            } else if (serviceName.includes('Structural Biology')) {
+                prompt = 'Milyen szerkezeti biológiai elemzés érdekel? (protein szerkezet, domének, folding, stb.)';
+            } else if (serviceName.includes('System Status')) {
+                prompt = '/szolgáltatások';
+            } else if (serviceName.includes('Performance Stats')) {
+                prompt = '/statisztikák';
+            } else if (serviceName.includes('API Documentation')) {
+                prompt = 'Kérem a JADED Platform API dokumentációját és elérhető végpontokat.';
+            } else if (serviceName.includes('Service Registry')) {
+                prompt = 'Mutasd meg az összes regisztrált mikroszerviz részletes információit.';
             }
             
             messageInput.value = prompt;
@@ -501,8 +551,12 @@
                 showServicesStatus();
             } else if (cmd === 'statisztikák' || cmd === 'stats') {
                 showPlatformStats();
+            } else if (cmd === 'validate' || cmd === 'validál') {
+                addAiMessage(`🧬 **Szekvencia Validáció**\n\nAdd meg a validálandó szekvenciát:\n\n**DNS szekvencia példa:**\n\`ATCGATCGATCGATCG\`\n\n**Protein szekvencia példa:**\n\`MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALPDAQFEVVHSLAKWKRQTLGQHDFSAGEGLYTHMKALRPDEDRLSPLHSVYVDQWDWERVMGDGERQFSTLKSTVEAIWAGIKATEAAVSEEFGLAPFLPDQIHFVHSQELLSRYPDLDAKGRERAIAKDLGAVFLVGIGGKLSDGHRHDVRAPDYDDWUQTPJEDHPRRVSAKLREWFQEDRRLSQSVEAEDQD\`\n\nA rendszer automatikusan felismeri a szekvencia típusát és validálja.`);
+            } else if (cmd === 'help' || cmd === 'segítség') {
+                addAiMessage(`📚 **JADED Platform Parancsok**\n\n**Tudományos Szolgáltatások:**\n• \`/alphafold\` - AlphaFold 3 protein elemzés\n• \`/alphagenome\` - Genomikai elemzés\n• \`/validate\` - Szekvencia validáció\n\n**Platform Információ:**\n• \`/szolgáltatások\` - Mikroszerviz státusz\n• \`/statisztikák\` - Platform teljesítmény\n• \`/help\` - Ez a súgó\n\n**Egyéb:**\nIrj bármilyen kérdést természetes nyelven, vagy használd a szolgáltatás menüt!`);
             } else {
-                addAiMessage(`❓ **Ismeretlen parancs:** \`${command}\`\n\nElérhető parancsok:\n• \`/alphafold\` - AlphaFold 3 elemzés\n• \`/alphagenome\` - Genomikai elemzés\n• \`/szolgáltatások\` - Mikroszerviz státusz\n• \`/statisztikák\` - Platform teljesítmény`);
+                addAiMessage(`❓ **Ismeretlen parancs:** \`${command}\`\n\nHasználd a \`/help\` parancsot az elérhető opciók megtekintéséhez, vagy írd be kérdésedet természetes nyelven.`);
             }
         }
 
