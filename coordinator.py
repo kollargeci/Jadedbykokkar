@@ -20,17 +20,20 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="JADED Microservices Coordinator", version="1.0.0")
 
-# Service endpoints
+# Service endpoints - Complete Multi-Language Architecture
 SERVICES = {
-    "alphafold_core": "http://alphafold-core:8001",
-    "alphagenome_core": "http://alphagenome-core:8002", 
-    "gcp_client": "http://gcp-client:8003",
-    "federated_learning": "http://federated-learning:8004",
-    "system_utils": "http://system-utils:8005",
-    "logic_engine": "http://logic-engine:8006",
-    "stats_engine": "http://stats-engine:8007",
-    "visualization": "http://visualization:8008",
-    "protocol_engine": "http://protocol-engine:8009"
+    "elixir_gateway": "http://elixir-gateway:4000",
+    "julia_alphafold": "http://julia-alphafold:8001",
+    "clojure_genome": "http://clojure-genome:8002", 
+    "nim_gcp": "http://nim-gcp:8003",
+    "pony_federated": "http://pony-federated:8004",
+    "zig_utils": "http://zig-utils:8005",
+    "prolog_logic": "http://prolog-logic:8006",
+    "j_stats": "http://j-stats:8007",
+    "pharo_viz": "http://pharo-viz:8008",
+    "haskell_protocol": "http://haskell-protocol:8009",
+    "dart_interface": "http://dart-interface:8010",
+    "python_main": "http://python-main:8011"
 }
 
 class ServiceHealth(BaseModel):
@@ -63,19 +66,21 @@ async def root():
             "version": "1.0.0",
             "description": "Distributed microservices for scientific computing",
             "architecture": {
-                "elixir_gateway": "🧠 API Gateway, Chat Service, Main Control (Port 4000)",
-                "julia_alphafold": "💪 High-performance AlphaFold 3 Core (Port 8001)",
-                "clojure_genome": "🧬 AlphaGenome Core, Data Integration (Port 8002)", 
-                "nim_gcp": "☁️ GCP Client, Database Interaction (Port 8003)",
-                "pony_federated": "🤖 Federated Learning Clients (Port 8004)",
-                "zig_utils": "🔧 System-level utilities (Port 8005)",
-                "prolog_logic": "📚 Logic Analysis, Domain Rules (Port 8006)",
-                "j_stats": "📊 Data Analysis, Statistics (Port 8007)",
-                "pharo_viz": "🎨 Interactive Visualization (Port 8008)",
-                "haskell_protocol": "⚙️ Compilers, Protocols, Critical Logic (Port 8010)"
+                "elixir_gateway": "🧠 API Gateway, Circuit Breakers, Real-time Chat (Port 4000)",
+                "julia_alphafold": "💪 AlphaFold 3 Deep Neural Networks, 48 Evoformer, IPA (Port 8001)",
+                "clojure_genome": "🧬 AlphaGenome Functional Pipeline, BigQuery Integration (Port 8002)", 
+                "nim_gcp": "☁️ High-Performance Cloud Ops, Memory-Mapped I/O, SIMD (Port 8003)",
+                "pony_federated": "🤖 Memory-Safe Federated Learning, Byzantine Tolerance (Port 8004)",
+                "zig_utils": "🔧 Zero-Cost System Utilities, Compile-time Optimization (Port 8005)",
+                "prolog_logic": "📚 Bioinformatics Knowledge Base, Logical Inference (Port 8006)",
+                "j_stats": "📊 Array Programming, Advanced Genomic Statistics (Port 8007)",
+                "pharo_viz": "🎨 Live Object Visualization, Interactive Molecular Graphics (Port 8008)",
+                "haskell_protocol": "⚙️ Type-Safe Protocols, Formal Verification (Port 8009)",
+                "dart_interface": "🎯 Modern Responsive UI, Real-time Data Streaming (Port 8010)",
+                "python_main": "🐍 Central Orchestrator, Pipeline Coordination (Port 8011)"
             },
-            "total_services": 10,
-            "languages_implemented": ["Python", "Elixir", "Julia", "Clojure", "Nim", "Pony", "Zig", "Prolog", "J", "Pharo", "Haskell"],
+            "total_services": 12,
+            "languages_implemented": ["Python", "Elixir", "Julia", "Clojure", "Nim", "Pony", "Zig", "Prolog", "J", "Pharo", "Haskell", "Dart"],
             "deployment_status": "production_ready_docker_orchestration",
             "error": str(e)
         }
