@@ -170,11 +170,12 @@ async def chat_endpoint(request: dict):
                         "content": message
                     }
                 ],
-                model="llama3.1-8b",
+                model="gpt-oss-120b",
                 stream=True,
-                max_completion_tokens=2048,
-                temperature=0.7,
-                top_p=0.9
+                max_completion_tokens=65536,
+                temperature=0.06,
+                top_p=0.02,
+                reasoning_effort="medium"
             )
             
             # Collect streaming response
