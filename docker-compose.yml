@@ -1,0 +1,198 @@
+# JADED Multi-Language Distributed Architecture
+# Docker Compose orchestration for the complete microservices ecosystem
+version: '3.8'
+
+services:
+  # Elixir API Gateway - "A rendszer agyja és idegrendszere"
+  api-gateway:
+    build: ./services/elixir-gateway
+    ports:
+      - "4000:4000"
+    environment:
+      - PHOENIX_SECRET_KEY_BASE=${PHOENIX_SECRET_KEY_BASE}
+      - DATABASE_URL=${DATABASE_URL}
+    depends_on:
+      - postgresql
+      - redis
+    volumes:
+      - ./services/elixir-gateway:/app
+    networks:
+      - jaded-network
+
+  # Julia AlphaFold 3 Core - "A számítási izom" 
+  alphafold-core:
+    build: ./services/julia-alphafold
+    ports:
+      - "8001:8001"
+    environment:
+      - JULIA_NUM_THREADS=8
+      - JULIA_GPU_ENABLED=true
+    volumes:
+      - ./services/julia-alphafold:/app
+      - ./data/alphafold:/data
+    networks:
+      - jaded-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # Clojure AlphaGenome Core - "A genomikai agy"
+  alphagenome-core:
+    build: ./services/clojure-genome
+    ports:
+      - "8002:8002"
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/secrets/gcp-service-account.json
+      - BIGQUERY_PROJECT_ID=${BIGQUERY_PROJECT_ID}
+    volumes:
+      - ./services/clojure-genome:/app
+      - ./secrets/gcp-service-account.json:/secrets/gcp-service-account.json:ro
+    networks:
+      - jaded-network
+
+  # Nim GCP Client - "A felhő-kapcsolat"
+  gcp-client:
+    build: ./services/nim-gcp
+    ports:
+      - "8003:8003"
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/secrets/gcp-service-account.json
+      - GCP_PROJECT_ID=${GCP_PROJECT_ID}
+    volumes:
+      - ./services/nim-gcp:/app
+      - ./secrets/gcp-service-account.json:/secrets/gcp-service-account.json:ro
+    networks:
+      - jaded-network
+
+  # Pony Federated Learning - "A megbízható tanuló"
+  federated-learning:
+    build: ./services/pony-federated
+    ports:
+      - "8004:8004"
+    environment:
+      - FLOWER_SERVER_ADDRESS=flower-server:8080
+    volumes:
+      - ./services/pony-federated:/app
+      - ./data/federated:/data
+    networks:
+      - jaded-network
+
+  # Zig System Utilities - "A precíziós eszköz"
+  system-utils:
+    build: ./services/zig-utils
+    ports:
+      - "8005:8005"
+    volumes:
+      - ./services/zig-utils:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/data
+    privileged: true
+    networks:
+      - jaded-network
+
+  # Prolog Logic Analysis - "A tudásmotor"
+  logic-engine:
+    build: ./services/prolog-logic
+    ports:
+      - "8006:8006"
+    volumes:
+      - ./services/prolog-logic:/app
+      - ./data/knowledge-base:/data
+    networks:
+      - jaded-network
+
+  # J Statistical Analysis - "A matematikai gyorsító"
+  stats-engine:
+    build: ./services/j-stats
+    ports:
+      - "8007:8007"
+    volumes:
+      - ./services/j-stats:/app
+      - ./data/statistics:/data
+    networks:
+      - jaded-network
+
+  # Pharo Interactive Visualization - "A vizuális labor"
+  visualization:
+    build: ./services/pharo-viz
+    ports:
+      - "8008:8008"
+      - "5900:5900"  # VNC for interactive GUI
+    volumes:
+      - ./services/pharo-viz:/app
+      - ./data/visualizations:/data
+    networks:
+      - jaded-network
+
+  # Haskell Protocol Engine - "A típusbiztos protokoll"
+  protocol-engine:
+    build: ./services/haskell-protocol
+    ports:
+      - "8009:8009"
+    volumes:
+      - ./services/haskell-protocol:/app
+    networks:
+      - jaded-network
+
+  # Supporting Infrastructure
+  postgresql:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=jaded
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - jaded-network
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    networks:
+      - jaded-network
+
+  # Flower Federated Learning Server
+  flower-server:
+    image: flwr/flwr:latest
+    command: flower-server --insecure
+    ports:
+      - "8080:8080"
+    networks:
+      - jaded-network
+
+  # Monitoring and Observability
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - jaded-network
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - jaded-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  grafana_data:
+
+networks:
+  jaded-network:
+    driver: bridge
