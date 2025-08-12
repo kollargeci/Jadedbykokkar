@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="JADED">
     <meta name="theme-color" content="#000000">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000' rx='22'/%3E%3Cpath d='M 30 28 C 30 50 50 72 70 72' stroke='white' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='72' r='6' fill='white'/%3E%3C/svg%3E">
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22JADED%20-%20Deep%20Discovery%20AI%20Platform%22%2C%22short_name%22%3A%22JADED%22%2C%22description%22%3A%22Fejlett%20AI%20platform%20150%2B%20tudom%C3%A1nyos%20%C3%A9s%20innov%C3%A1ci%C3%B3s%20szolg%C3%A1ltat%C3%A1ssal%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22theme_color%22%3A%22%2305020a%22%2C%22background_color%22%3A%22%23000000%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520100%2520100%27%253E%253Crect%2520width%3D%27100%27%2520height%3D%27100%27%2520fill%3D%27%2523000%27%2520rx%3D%2722%27%2F%253E%253Cpath%2520d%3D%27M%252030%252028%2520C%252030%252050%252050%252072%252070%252072%27%2520stroke%3D%27white%27%2520stroke-width%3D%278%27%2520fill%3D%27none%27%2520stroke-linecap%3D%27round%27%2F%253E%253Ccircle%2520cx%3D%2730%27%2520cy%3D%2772%27%2520r%3D%276%27%2520fill%3D%27white%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22JADED%20-%20Deep%20Discovery%20AI%20Platform%22%2C%22short_name%22%3A%22JADED%22%2C%22description%22%3A%22Fejlett%20AI%20platform%20150%2B%20tudom%C3%A1nyos%20%C3%A9s%20innov%C3%A1ci%C3%B3s%20szolg%C3%A1ltat%C3%A1ssal%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22theme_color%22%3A%22%2305020a%22%2C%22background_color%22%3A%22%23000000%22%2C%22scope%22%3A%22%2F%22%2C%22lang%22%3A%22hu%22%2C%22categories%22%3A%5B%22productivity%22%2C%22education%22%2C%22utilities%22%5D%7D">
 
     <!-- Külső erőforrások optimalizált betöltéssel -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -32,7 +32,7 @@
             --text: #f0f0f0; --text-muted: #94a3b8; --radius-lg: 24px; --radius-md: 16px; --radius-sm: 12px;
             --shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
             --transition-curve: cubic-bezier(0.25, 0.8, 0.25, 1); 
-            --transition-color-slow: 15s ease-in-out;
+            --transition-color-slow: 15s ease-in-out; /* Nagyon lassú, szinkronizált színváltás */
         }
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { height: 100%; height: -webkit-fill-available; scroll-behavior: smooth; }
@@ -50,20 +50,20 @@
         @keyframes move-two { from { transform: translate(80vw, 30vh) scale(1); } to { transform: translate(-10vw, 60vh) scale(1.3); } }
         @keyframes pulse { from { opacity: 0.2; } to { opacity: 0.4; } }
         .container { display: flex; min-height: 100vh; min-height: -webkit-fill-available; position: relative; }
-
+        
         .welcome-title, .modal-title, .header-title,
         .category-title i, .ai-message strong, .typing-dot {
             transition: color var(--transition-color-slow), background var(--transition-color-slow), text-shadow var(--transition-color-slow);
         }
         .progress-fill { transition: background var(--transition-color-slow); }
-
+        
         .welcome-title, .modal-title, .header-title { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .header-title { text-shadow: 0 0 15px var(--border-glow); }
         .category-title i, .ai-message strong { color: var(--accent); }
         .typing-dot { background-color: var(--primary); }
         .service-item:hover { border-left-color: var(--primary); }
         .input-wrapper:focus-within { border-color: var(--primary); box-shadow: 0 0 15px -2px var(--primary); }
-
+        
         .sidebar { width: 260px; background: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-right: 1px solid var(--border); overflow-x: hidden; position: fixed; height: 100vh; height: -webkit-fill-available; z-index: 1000; transform: translateX(-100%); transition: transform 0.4s var(--transition-curve); display: flex; flex-direction: column; will-change: transform; }
         .sidebar.open { transform: translateX(0); }
         .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); z-index: 999; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease; will-change: opacity; }
@@ -123,77 +123,41 @@
         .send-btn-container { width: 40px; height: 40px; flex-shrink: 0; }
         .send-btn { width: 100%; height: 100%; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--glass-strong); color: var(--text-muted); transition: all 0.2s var(--transition-curve); font-size: 0.9rem; }
         .send-btn.active { color: var(--primary); border-color: var(--primary); }
-        .send-btn:hover { transform: scale(1.05); box-shadow: 0 0 12px var(--border-glow); border-color: var(--border-glow); color: var(--primary);}
-        .typing-indicator { display: flex; gap: 6px; }
-        .typing-dot { width: 7px; height: 7px; border-radius: 50%; animation: typing-bounce 1.4s infinite ease-in-out; }
-        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-        @keyframes typing-bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); } }
-        .research-indicator { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 300px; }
-        .research-header { display: flex; align-items: center; gap: 10px; justify-content: center; }
-        .research-indicator .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top: 2px solid var(--primary); border-radius: 50%; animation: spin 1.2s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .research-indicator h4 { font-weight: 600; color: var(--text); font-size: 0.85rem; margin: 0; text-align: center; }
-        .progress-section { display: flex; flex-direction: column; gap: 6px; }
-        .progress-bar { width: 100%; height: 5px; background: var(--glass-strong); border-radius: 2.5px; overflow: hidden; }
-        .progress-fill { height: 100%; transition: width 0.5s ease; background: linear-gradient(135deg, var(--primary), var(--secondary)); }
-        .progress-text { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); }
-        .phase-indicator { text-align: center; font-size: 0.75rem; color: var(--text); line-height: 1.4; }
-        .phases-completed { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
-        .phase-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--glass-strong); transition: all 0.3s ease; }
-        .ai-providers-status { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; background: rgba(0,0,0,0.1); border-radius: var(--radius-sm); padding: 8px; }
-        .ai-provider { font-size: 0.7rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; padding: 1px 4px; }
-        .ai-provider .status-text { color: var(--text-muted); transition: color 0.3s ease; font-weight: 500; }
-        .phase-dot.completed { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
-        .research-complete { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-        .completion-stats h3 { display: flex; align-items: center; gap: 8px; color: var(--secondary); margin-bottom: 10px; font-size: 1rem; }
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-        .stat-item { text-align: center; }
-        .stat-number { display: block; font-size: 1.3rem; font-weight: 700; color: var(--primary); }
-        .stat-label { font-size: 0.7rem; color: var(--text-muted); }
-        .research-providers { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; }
-        .document-actions { display: flex; gap: 12px; margin-top: 16px; }
-        .document-preview-btn { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px; flex: 1; }
-        .document-preview-btn:hover { background: var(--glass-strong); transform: translateY(-1px); }
-        .document-preview-btn .btn-icon { font-size: 1.5rem; }
-        .document-preview-btn .btn-text h4 { color: var(--text); font-size: 0.9rem; margin: 0 0 4px 0; }
-        .document-preview-btn .btn-text p { color: var(--text-muted); font-size: 0.75rem; margin: 0; }
-
-        /* Fullscreen Reader Styles */
-        .fullscreen-reader { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #fefefe; z-index: 10000; display: flex; flex-direction: column; }
-        .reader-open { overflow: hidden; }
-        .reader-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: var(--primary); color: white; }
-        .reader-title { font-size: 1.2rem; font-weight: 600; }
-        .reader-controls { display: flex; gap: 8px; }
-        .reader-controls button { background: rgba(255,255,255,0.2); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
-        .reader-controls button:hover { background: rgba(255,255,255,0.3); }
-        .reader-content { flex: 1; padding: 40px; overflow-y: auto; font-size: 16px; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; }
-        .reader-dark { background: #1a1a1a; }
-        .reader-dark .reader-content { color: #e0e0e0; }
-        .reader-content h1, .reader-content h2, .reader-content h3 { margin: 24px 0 12px 0; color: var(--primary); }
-        .reader-content p { margin: 12px 0; }
-        .reader-content pre { background: #f5f5f5; padding: 16px; border-radius: 8px; overflow-x: auto; margin: 16px 0; }
-        .reader-dark .reader-content pre { background: #2a2a2a; color: #e0e0e0; }
+        .send-btn:hover { transform: scale(1.05); box-shadow: 0 0 12px var(--border-glow); border-color: var(--border-glow); }
+        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+        .typing-indicator { padding: 8px 16px; margin: 8px 0; background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm); display: flex; align-items: center; gap: 8px; max-width: 150px; }
+        .typing-dots { display: flex; gap: 3px; }
+        .typing-dot { width: 6px; height: 6px; border-radius: 50%; animation: typingPulse 1.4s infinite ease-in-out; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingPulse { 0%, 80%, 100% { transform: scale(1); opacity: 0.5; } 40% { transform: scale(1.2); opacity: 1; } }
+        .research-progress { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm); padding: 16px; margin: 8px 0; }
+        .progress-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .progress-header h3 { color: var(--primary); font-size: 0.9rem; margin: 0; }
+        .progress-bar { background: var(--glass-strong); border-radius: 8px; height: 6px; overflow: hidden; margin-bottom: 8px; }
+        .progress-fill { background: var(--primary); height: 100%; border-radius: 8px; transition: width 0.3s ease; }
+        .progress-text { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 8px; }
+        .phase-indicators { display: flex; gap: 8px; }
+        .phase-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--glass-strong); border: 1px solid var(--border); transition: all 0.3s ease; }
+        .phase-dot.completed { background: var(--primary); border-color: var(--primary); }
+        .research-complete { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin: 8px 0; }
+        .completion-stats h3 { color: var(--primary); font-size: 1rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+        .stat-item { text-align: center; background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+        .stat-number { display: block; font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .stat-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
         .document-preview { background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all 0.2s ease; }
         .document-preview:hover { background: var(--glass-strong); border-color: var(--primary); transform: translateY(-2px); }
         .document-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; }
         .document-info h4 { margin: 0 0 2px 0; font-size: 0.85rem; color: var(--text); }
         .document-info p { margin: 0; font-size: 0.7rem; color: var(--text-muted); }
-
-        /* Form in Chat Styles */
-        .chat-form { background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin: 8px 0; }
-        .chat-form-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
-        .chat-form-group { margin-bottom: 12px; }
-        .chat-form-label { display: block; margin-bottom: 4px; font-size: 0.8rem; font-weight: 500; color: var(--text); }
-        .chat-form-input, .chat-form-textarea, .chat-form-select { width: 100%; padding: 8px 12px; background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 0.85rem; transition: all 0.2s var(--transition-curve); }
-        .chat-form-input:focus, .chat-form-textarea:focus, .chat-form-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(10, 97, 247, 0.1); }
-        .chat-form-textarea { min-height: 80px; font-family: 'SF Mono', monospace; resize: vertical; }
-        .chat-form-buttons { display: flex; gap: 8px; margin-top: 12px; }
-        .chat-form-btn { padding: 8px 16px; border: none; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.2s var(--transition-curve); }
-        .chat-form-btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
-        .chat-form-btn-secondary { background: var(--glass-strong); color: var(--text); border: 1px solid var(--border); }
-        .chat-form-btn:hover { transform: translateY(-1px); }
-        .chat-form-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        @media (max-width: 768px) {
+            .sidebar { width: 100vw; }
+            .main-content { margin-left: 0; }
+            .header { padding: 8px; }
+            .welcome-title { font-size: 1.8rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 
@@ -211,7 +175,7 @@
                     <div class="logo-icon" id="logo-icon-container"></div>
                     <div class="logo-text">
                         <h1>JADED</h1>
-                        <p>Multi-Language AI Platform</p>
+                        <p>Deep Discovery AI Platform</p>
                     </div>
                 </div>
                 <button class="new-chat-btn" onclick="newChat()">
@@ -221,7 +185,7 @@
             </header>
             <div class="sidebar-content" id="sidebarContent"></div>
             <footer class="sidebar-footer">
-                <p class="made-by">JADED v1 by Sándor Kollár</p>
+                <p class="made-by">JADED v1.0 by Sándor Kollár</p>
             </footer>
         </aside>
 
@@ -230,7 +194,7 @@
                 <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menü megnyitása/bezárása">
                     <i class="fas fa-bars"></i>
                 </button>
-                <h1 class="header-title">JADED AI Platform</h1>
+                <h1 class="header-title">JADED Deep Discovery AI Platform</h1>
             </header>
 
             <div class="chat-area">
@@ -238,13 +202,8 @@
                     <header class="welcome-screen" id="welcomeScreen">
                         <h1 class="welcome-title">JADED</h1>
                         <p class="welcome-subtitle">
-                            Fejlett Multi-Language AI Platform.<br>
-                            Válassz egy szolgáltatást a menüből, vagy írj egy üzenetet.<br><br>
-                            <strong>Gyors parancsok:</strong><br>
-                            📊 <code>/alphafold</code> - AlphaFold 3 elemzés<br>
-                            🧬 <code>/alphagenome</code> - Genomikai elemzés<br>
-                            ⚙️ <code>/szolgáltatások</code> - Mikroszerviz státusz<br>
-                            📈 <code>/statisztikák</code> - Platform teljesítmény
+                            Fejlett tudományos kutatási AI platform, amely 150+ szolgáltatást nyújt 6 fő kategóriában.
+                            Válassz egy szolgáltatást a menüből, vagy egyszerűen írj egy üzenetet.
                         </p>
                         <button class="start-btn" onclick="hideWelcome()">
                             <i class="fas fa-rocket"></i>
@@ -261,7 +220,7 @@
                         <textarea 
                             class="message-input" 
                             id="messageInput" 
-                            placeholder="Írj egy üzenetet vagy használj egy parancsot..."
+                            placeholder="Írj egy üzenetet..."
                             rows="1"
                             aria-label="Üzenet beviteli mező"
                         ></textarea>
@@ -282,11 +241,11 @@
             isTyping: false,
             userId: 'user_' + Math.random().toString(36).substr(2, 9),
             isDeepSearchActive: false,
-            researchState: null,
+            researchState: null, // Holds deep research data
         };
         const API_BASE_URL = '/api';
 
-        // --- DOM Elemek ---
+        // --- DOM Elemek Gyors Elérése ---
         const getEl = (id) => document.getElementById(id);
         const sidebar = getEl('sidebar'), sidebarOverlay = getEl('sidebarOverlay'),
               sidebarContent = getEl('sidebarContent'),
@@ -294,25 +253,25 @@
               sendBtn = getEl('sendBtn'), deepSearchToggle = getEl('deepSearchToggle');
         let welcomeScreen = getEl('welcomeScreen');
 
-        // --- Dynamic Theme Manager ---
+        // --- Szinkronizált Téma Kezelő ---
         class DynamicThemeManager {
             constructor() {
+                this.root = document.documentElement;
+                this.auroraBlobs = document.querySelectorAll('.aurora-background .aurora');
+                // Szigorúan meghatározott, letisztult színpárok
                 this.colorPairs = [
-                    { primary: '#0A61F7', secondary: '#3B82F6' },
-                    { primary: '#8B5CF6', secondary: '#A855F7' },
-                    { primary: '#059669', secondary: '#10B981' },
-                    { primary: '#DC2626', secondary: '#EF4444' },
-                    { primary: '#D97706', secondary: '#F59E0B' }
+                    { primary: '#0A61F7', secondary: '#39FF14' }, // Élénk kék - neon zöld
+                    { primary: '#0A61F7', secondary: '#FF2D55' }, // Élénk kék - rózsaszín
+                    { primary: '#FF2D55', secondary: '#AF52DE' }, // rózsaszín - lila
+                    { primary: '#AF52DE', secondary: '#E51284' }, // lila - magenta
+                    { primary: '#E51284', secondary: '#0A61F7' }, // magenta - Élénk kék
+                    { primary: '#39FF14', secondary: '#FFFF00' }  // neon zöld - citromsárga
                 ];
                 this.currentIndex = 0;
-                this.root = document.documentElement;
-                this.auroraBlobs = document.querySelectorAll('.aurora');
-                this.init();
-            }
-            init() {
                 this.updateColors(this.colorPairs[0]);
-                setTimeout(() => this.auroraBlobs.forEach(blob => blob.classList.add('visible')), 500);
-                setInterval(() => this.cyclePalette(), 20000);
+                // Lassabb ciklus a szinte észrevehetetlen váltáshoz
+                setInterval(this.cyclePalette, 30000); // 30 másodpercenként vált
+                setTimeout(() => this.auroraBlobs.forEach(b => b.classList.add('visible')), 500);
             }
             updateColors = (pair) => {
                 const primaryRGB = this.hexToRgb(pair.primary);
@@ -321,6 +280,7 @@
                 this.root.style.setProperty('--accent', pair.primary);
                 this.root.style.setProperty('--border-glow', `rgba(${primaryRGB}, 0.5)`);
                 this.root.style.setProperty('--primary-rgb', primaryRGB);
+                // Mindig két dedikált szín van az aurorában
                 this.auroraBlobs.forEach((blob, i) => {
                     blob.style.backgroundColor = i % 2 === 0 ? pair.primary : pair.secondary;
                 });
@@ -341,7 +301,7 @@
             try {
                 const url = `${API_BASE_URL}${endpoint}`;
                 const response = await fetch(url, {
-                    method: 'POST',
+                    method: 'POST', // Default to POST
                     ...options,
                     headers: { 'Content-Type': 'application/json', ...options.headers }
                 });
@@ -351,13 +311,9 @@
                 }
                 return await response.json();
             } catch (error) {
-                console.error('🚨 API Error:', {
-                    message: error.message,
-                    stack: error.stack,
-                    name: error.name
-                });
-                displayMessage('🚨 Hiba történt a kérés során: ' + (error.message || 'Ismeretlen hiba'), 'assistant');
+                console.error('API Error:', error);
                 hideTypingIndicator();
+                addAiMessage(`Hiba történt a szerverrel való kommunikáció során: ${error.message}`);
                 throw error;
             }
         }
@@ -389,521 +345,123 @@
         function toggleDeepSearch() {
             AppState.isDeepSearchActive = !AppState.isDeepSearchActive;
             deepSearchToggle.classList.toggle('active', AppState.isDeepSearchActive);
-            messageInput.placeholder = AppState.isDeepSearchActive ? 'Deep Search kutatási téma...' : 'Írj egy üzenetet vagy használj egy parancsot...';
+            messageInput.placeholder = AppState.isDeepSearchActive ? 'Deep Search kutatási téma...' : 'Írj egy üzenetet...';
         }
 
-        // This function is now implemented later in the code
-
-        // --- Mikroszervizek Betöltése ---
+        // --- Szolgáltatások Betöltése ---
         async function loadServices() {
-            sidebarContent.innerHTML = '';
+            try {
+                const data = await fetchAPI('/services', { method: 'GET' });
+                const { categories } = data;
+                sidebarContent.innerHTML = '';
+                const categoryMeta = {
+                    biologiai_orvosi: { name: 'Biológiai & Orvosi', icon: 'fa-dna' },
+                    kemiai_anyagtudomanyi: { name: 'Kémiai & Anyagtudományi', icon: 'fa-atom' },
+                    kornyezeti_fenntarthato: { name: 'Környezeti & Fenntartható', icon: 'fa-leaf' },
+                    fizikai_asztrofizikai: { name: 'Fizikai & Asztrofizikai', icon: 'fa-satellite-dish' },
+                    technologiai_melymu: { name: 'Technológiai & Mélyműszaki', icon: 'fa-microchip' },
+                    tarsadalmi_gazdasagi: { name: 'Társadalmi & Gazdasági', icon: 'fa-chart-line' }
+                };
 
-            // AI Services
-            const aiDiv = document.createElement('div');
-            aiDiv.className = 'service-category';
-            const aiServices = [
-                { name: 'AlphaFold 3', desc: 'Protein szerkezet predikció', icon: 'fa-dna', url: '/alphafold' },
-                { name: 'AlphaGenome', desc: 'Genomikai elemzés', icon: 'fa-microscope', url: '/alphagenome' },
-                { name: 'Deep Research', desc: 'Mély kutatási rendszer', icon: 'fa-search', url: '/deepresearch' },
-                { name: 'Sequence Validation', desc: 'DNA/Protein validáció', icon: 'fa-check-circle', url: '/validation' },
-                { name: 'Bioinformatics Analysis', desc: 'Bioinformatikai elemzések', icon: 'fa-chart-line', url: '/bioinformatics' },
-                { name: 'Structural Biology', desc: 'Szerkezeti biológia', icon: 'fa-cube', url: '/structural' }
-            ];
+                for (const categoryId in categories) {
+                    const category = categories[categoryId];
+                    const meta = categoryMeta[categoryId] || { name: categoryId, icon: 'fa-star' };
+                    let servicesHTML = Object.entries(category).map(([serviceName, description]) => {
+                        const safeServiceName = escapeHtml(serviceName);
+                        const safeDescription = escapeHtml(description);
+                        return `<div class="service-item" onclick="selectService('${safeServiceName.replace(/'/g, "\\'")}', '${safeDescription.replace(/'/g, "\\'")}')">
+                                    <div class="service-icon"><i class="fas fa-flask"></i></div>
+                                    <div class="service-info"><h4>${safeServiceName}</h4><p>${safeDescription}</p></div>
+                                </div>`;
+                    }).join('');
 
-            aiDiv.innerHTML = `
-                <div class="category-header" onclick="toggleCategory(this)">
-                    <div class="category-title"><i class="fas fa-brain"></i><span>AI Elemzési Szolgáltatások</span></div>
-                    <i class="fas fa-chevron-down"></i>
-                </div>
-                <div class="category-services"><div>
-                    ${aiServices.map(service => 
-                        `<div class="service-item" onclick="openServicePage('${service.name}', '${service.url}')">
-                            <div class="service-icon"><i class="fas ${service.icon || 'fa-dna'}"></i></div>
-                            <div class="service-info">
-                                <h4>${service.name}</h4>
-                                <p>${service.desc}</p>
-                            </div>
-                        </div>`
-                    ).join('')}
-                </div></div>`;
-            sidebarContent.appendChild(aiDiv);
-
-            // Platform Tools
-            const toolsDiv = document.createElement('div');
-            toolsDiv.className = 'service-category';
-            const platformTools = [
-                { name: 'System Status', desc: 'Mikroszerviz állapotok', icon: 'fa-server' },
-                { name: 'Performance Stats', desc: 'Teljesítmény metrikák', icon: 'fa-chart-bar' },
-                { name: 'API Documentation', desc: 'API dokumentáció', icon: 'fa-book' },
-                { name: 'Service Registry', desc: 'Szolgáltatás regiszter', icon: 'fa-list' }
-            ];
-
-            toolsDiv.innerHTML = `
-                <div class="category-header" onclick="toggleCategory(this)">
-                    <div class="category-title"><i class="fas fa-tools"></i><span>Platform Eszközök</span></div>
-                    <i class="fas fa-chevron-down"></i>
-                </div>
-                <div class="category-services"><div>
-                    ${platformTools.map(tool => 
-                        `<div class="service-item" onclick="selectService('${tool.name}', '${tool.desc}')">
-                            <div class="service-icon"><i class="fas ${tool.icon}"></i></div>
-                            <div class="service-info">
-                                <h4>${tool.name}</h4>
-                                <p>${tool.desc}</p>
-                            </div>
-                        </div>`
-                    ).join('')}
-                </div></div>`;
-            sidebarContent.appendChild(toolsDiv);
-        }
-
-        function toggleCategory(headerElement) {
-            const services = headerElement.nextElementSibling;
-            const chevron = headerElement.querySelector('.fa-chevron-down');
-            const isOpen = services.classList.toggle('open');
-            chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-        }
-
-        function selectService(serviceName, serviceDescription) {
-            hideWelcome();
-            let prompt = `Segíts a következő szolgáltatással: "${serviceName}". Leírás: "${serviceDescription}"`;
-
-            // Direct service commands for specialized tools
-            if (serviceName.includes('AlphaFold')) {
-                prompt = '/alphafold';
-            } else if (serviceName.includes('AlphaGenome')) {
-                prompt = '/alphagenome';
-            } else if (serviceName.includes('Deep Research')) {
-                toggleDeepSearch();
-                closeSidebar();
-                return;
-            } else if (serviceName.includes('Sequence Validation')) {
-                prompt = 'Kérem egy DNS vagy protein szekvencia validálását. Adj meg egy szekvenciát az elemzéshez!';
-            } else if (serviceName.includes('Bioinformatics Analysis')) {
-                prompt = 'Milyen bioinformatikai elemzést szeretnél végezni? (génexpresszió, variáns elemzés, promoter elemzés, stb.)';
-            } else if (serviceName.includes('Structural Biology')) {
-                prompt = 'Milyen szerkezeti biológiai elemzés érdekel? (protein szerkezet, domének, folding, stb.)';
-            } else if (serviceName.includes('System Status')) {
-                prompt = '/szolgáltatások';
-            } else if (serviceName.includes('Performance Stats')) {
-                prompt = '/statisztikák';
-            } else if (serviceName.includes('API Documentation')) {
-                prompt = 'Kérem a JADED Platform API dokumentációját és elérhető végpontokat.';
-            } else if (serviceName.includes('Service Registry')) {
-                prompt = 'Mutasd meg az összes regisztrált mikroszerviz részletes információit.';
+                    const categoryDiv = document.createElement('div');
+                    categoryDiv.className = 'service-category';
+                    categoryDiv.innerHTML = `
+                        <div class="category-header" onclick="toggleCategory(this)">
+                            <div class="category-title"><i class="fas ${meta.icon}"></i><span>${meta.name}</span></div>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="category-services"><div>${servicesHTML}</div></div>`;
+                    sidebarContent.appendChild(categoryDiv);
+                }
+            } catch (error) {
+                console.error('Service loading error:', error);
+                sidebarContent.innerHTML = '<p style="color: var(--text-muted); padding: 10px;">Szolgáltatások betöltése sikertelen.</p>';
             }
+        }
 
-            messageInput.value = prompt;
-            messageInput.dispatchEvent(new Event('input'));
-            messageInput.focus();
+        function toggleCategory(header) {
+            const categoryServices = header.nextElementSibling;
+            const chevron = header.querySelector('.fa-chevron-down');
+            const isOpen = categoryServices.classList.contains('open');
+            categoryServices.classList.toggle('open', !isOpen);
+            chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function selectService(serviceName, description) {
+            hideWelcome();
+            addUserMessage(`Szeretnék használni: ${serviceName}`);
+            addAiMessage(`Kiválasztottad: **${serviceName}**\n\n${description}\n\nHogyan segíthetek ezzel a szolgáltatással?`);
             closeSidebar();
         }
 
-        // --- Üzenetküldés és Megjelenítés ---
+        // --- Üzenetküldés ---
         async function sendMessage() {
             const message = messageInput.value.trim();
             if (!message || AppState.isTyping) return;
 
             hideWelcome();
-
-            // Check for commands
-            if (message.startsWith('/')) {
-                await handleCommand(message);
-                return;
-            }
+            addUserMessage(message);
+            messageInput.value = '';
+            sendBtn.classList.remove('active');
+            messageInput.style.height = 'auto';
 
             if (AppState.isDeepSearchActive) {
-                addUserMessage(`Kutatás: ${message}`);
-                messageInput.value = '';
-                messageInput.dispatchEvent(new Event('input'));
-                toggleDeepSearch();
-                await handleDeepResearch(message);
+                await initiateDeepSearch(message);
             } else {
-                addUserMessage(message);
-                messageInput.value = '';
-                messageInput.dispatchEvent(new Event('input'));
-                await handleChatMessage(message);
+                await sendRegularMessage(message);
             }
         }
 
-        async function handleCommand(command) {
-            addUserMessage(command);
-            messageInput.value = '';
-            messageInput.dispatchEvent(new Event('input'));
-
-            const cmd = command.toLowerCase().slice(1);
-
-            if (cmd === 'alphafold') {
-                showAlphaFoldForm();
-            } else if (cmd === 'alphagenome') {
-                showAlphaGenomeForm();
-            } else if (cmd === 'szolgáltatások' || cmd === 'services') {
-                showServicesStatus();
-            } else if (cmd === 'statisztikák' || cmd === 'stats') {
-                showPlatformStats();
-            } else if (cmd === 'validate' || cmd === 'validál') {
-                addAiMessage("🧬 **Szekvencia Validáció**\n\nAdd meg a validálandó szekvenciát:\n\n**DNS szekvencia példa:**\n`ATCGATCGATCGATCG`\n\n**Protein szekvencia példa:**\n`MKLLVLSLSLVLAFSSATAAFAAIPQNIRIGTDPTYAPFESKNSQGELVGFDIDLAKELC`\n\nA rendszer automatikusan felismeri a szekvencia típusát és validálja.");
-            } else if (cmd === 'help' || cmd === 'segítség') {
-                addAiMessage("📚 **JADED Platform Parancsok**\n\n**Tudományos Szolgáltatások:**\n• `/alphafold` - AlphaFold 3 protein elemzés\n• `/alphagenome` - Genomikai elemzés\n• `/validate` - Szekvencia validáció\n\n**Platform Információ:**\n• `/szolgáltatások` - Mikroszerviz státusz\n• `/statisztikák` - Platform teljesítmény\n• `/help` - Ez a súgó\n\n**Egyéb:**\nIrj bármilyen kérdést természetes nyelven, vagy használd a szolgáltatás menüt!");
-            } else {
-                addAiMessage(`❓ **Ismeretlen parancs:** \`${command}\`\n\nHasználd a \`/help\` parancsot az elérhető opciók megtekintéséhez, vagy írd be kérdésedet természetes nyelven.`);
-            }
-        }
-
-        function showAlphaFoldForm() {
-            const formHtml = `
-                <div class="chat-form">
-                    <div class="chat-form-title">
-                        <i class="fas fa-dna"></i>
-                        AlphaFold 3 Protein Elemzés
-                    </div>
-                    <form onsubmit="submitAlphaFoldForm(event)">
-                        <div class="chat-form-group">
-                            <label class="chat-form-label">Protein Szekvencia (FASTA formátum)</label>
-                            <textarea class="chat-form-textarea" name="sequence" rows="4" placeholder="MKLLVLSLSLVLAFSSATAAFAAIPQNIRIGTDPTYAPFESKNSQGELVGFDIDLAKELC" required></textarea>
-                        </div>
-                        <div class="chat-form-group">
-                            <label class="chat-form-label">Predikció Mód</label>
-                            <select class="chat-form-select" name="mode" required>
-                                <option value="full">Teljes Szerkezet Predikció</option>
-                                <option value="domains">Domén Predikció</option>
-                                <option value="confidence">Konfidencia Térképezés</option>
-                            </select>
-                        </div>
-                        <div class="chat-form-group">
-                            <label class="chat-form-label">Kimeneti Formátum</label>
-                            <select class="chat-form-select" name="format" required>
-                                <option value="pdb">PDB</option>
-                                <option value="cif">mmCIF</option>
-                                <option value="json">JSON</option>
-                            </select>
-                        </div>
-                        <div class="chat-form-buttons">
-                            <button type="submit" class="chat-form-btn chat-form-btn-primary">
-                                <i class="fas fa-play"></i> Predikció Indítása
-                            </button>
-                            <button type="button" class="chat-form-btn chat-form-btn-secondary" onclick="closeForm(this)">
-                                Mégse
-                            </button>
-                        </div>
-                    </form>
-                </div>`;
-
-            addAiMessage("📊 **AlphaFold 3 Elemzés**\n\nTöltsd ki az alábbi űrlapot a protein szerkezet predikció indításához:" + formHtml);
-        }
-
-        function showAlphaGenomeForm() {
-            const formHtml = `
-                <div class="chat-form">
-                    <div class="chat-form-title">
-                        <i class="fas fa-microscope"></i>
-                        AlphaGenome Genomikai Elemzés
-                    </div>
-                    <form onsubmit="submitAlphaGenomeForm(event)">
-                        <div class="chat-form-group">
-                            <label class="chat-form-label">Genomikai Szekvencia</label>
-                            <textarea class="chat-form-textarea" name="sequence" rows="4" placeholder="ATCGATCGATCGATCGATCGATC" required></textarea>
-                        </div>
-                        <div class="chat-form-group">
-                            <label class="chat-form-label">Organizmus</label>
-                            <select class="chat-form-select" name="organism" required>
-                                <option value="homo_sapiens">Homo sapiens</option>
-                                <option value="mus_musculus">Mus musculus</option>
-                                <option value="drosophila_melanogaster">Drosophila melanogaster</option>
-                                <option value="caenorhabditis_elegans">Caenorhabditis elegans</option>
-                            </select>
-                        </div>
-                        <div class="chat-form-group">
-                            <label class="chat-form-label">Szövettípus</label>
-                            <select class="chat-form-select" name="tissue" required>
-                                <option value="multi_tissue">Összes szövettípus</option>
-                                <option value="brain">Agy</option>
-                                <option value="heart">Szív</option>
-                                <option value="liver">Máj</option>
-                                <option value="kidney">Vese</option>
-                            </select>
-                        </div>
-                        <div class="chat-form-group">
-                            <label class="chat-form-label">Elemzés Típusa</label>
-                            <select class="chat-form-select" name="analysis_type" required>
-                                <option value="expression">Génexpresszió Predikció</option>
-                                <option value="variants">Variáns Elemzés</option>
-                                <option value="regulatory">Regulációs Elemek</option>
-                            </select>
-                        </div>
-                        <div class="chat-form-buttons">
-                            <button type="submit" class="chat-form-btn chat-form-btn-primary">
-                                <i class="fas fa-search"></i> Elemzés Indítása
-                            </button>
-                            <button type="button" class="chat-form-btn chat-form-btn-secondary" onclick="closeForm(this)">
-                                Mégse
-                            </button>
-                        </div>
-                    </form>
-                </div>`;
-
-            addAiMessage("🧬 **AlphaGenome Elemzés**\n\nTöltsd ki az alábbi űrlapot a genomikai elemzés indításához:" + formHtml);
-        }
-
-        async function submitAlphaFoldForm(event) {
-            event.preventDefault();
-            const form = event.target;
-            const submitBtn = form.querySelector('button[type="submit"]');
-
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<div class="spinner" style="width: 16px; height: 16px; border-width: 2px;"></div> Feldolgozás...';
-
-            try {
-                const formData = {
-                    sequence: form.sequence.value,
-                    mode: form.mode.value,
-                    format: form.format.value
-                };
-
-                const response = await fetchAPI('/alphafold', {
-                    body: JSON.stringify(formData)
-                });
-
-                closeForm(submitBtn);
-
-                if (response.status === 'success') {
-                    const results = response.results;
-                    const resultMessage = `🎯 **AlphaFold 3 Elemzés Eredményei**
-
-**Szekvencia Információk:**
-• Hossz: ${results.sequence_info.length} aminosav
-• Domének: ${results.sequence_info.predicted_domains}
-• Kompozíció: ${results.sequence_info.composition}
-
-**Szerkezet Predikció:**
-• Konfidencia: ${results.structure_prediction.confidence_score.toFixed(1)}%
-• Számítási idő: ${results.structure_prediction.computation_time}
-• Memóriahasználat: ${results.structure_prediction.memory_usage}
-• GPU gyorsítás: ${results.structure_prediction.gpu_acceleration ? '✅ Aktív' : '❌ Inaktív'}
-
-**Minőségi Metrikák:**
-• plDDT pontszám: ${results.quality_metrics.plddt_score.toFixed(1)}
-• PAE pontszám: ${results.quality_metrics.pae_score.toFixed(2)}
-• Validáció: ${results.quality_metrics.validation}
-
-**Kimenet:**
-• Formátum: ${results.output.format.toUpperCase()}
-• Fájlméret: ${results.output.file_size}
-• Koordináták: ${results.output.coordinates}
-
-**Julia Teljesítmény:**
-• Párhuzamos szálak: ${results.julia_performance.parallel_threads}
-• Vektorizáció: ${results.julia_performance.vectorization}
-• Memória hatékonyság: ${results.julia_performance.memory_efficiency}
-
-${response.message}`;
-
-                    addAiMessage(resultMessage);
-                } else {
-                    addAiMessage(`❌ **Hiba:** ${response.error}`);
-                }
-
-            } catch (error) {
-                closeForm(submitBtn);
-                addAiMessage(`❌ **AlphaFold 3 hiba:** ${error.message}`);
-            }
-        }
-
-        async function submitAlphaGenomeForm(event) {
-            event.preventDefault();
-            const form = event.target;
-            const submitBtn = form.querySelector('button[type="submit"]');
-
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<div class="spinner" style="width: 16px; height: 16px; border-width: 2px;"></div> Feldolgozás...';
-
-            try {
-                const formData = {
-                    sequence: form.sequence.value,
-                    organism: form.organism.value,
-                    tissue: form.tissue.value,
-                    analysis_type: form.analysis_type.value
-                };
-
-                const response = await fetchAPI('/alphagenome', {
-                    body: JSON.stringify(formData)
-                });
-
-                closeForm(submitBtn);
-
-                if (response.status === 'success') {
-                    const results = response.results;
-                    let resultMessage = `🧬 **AlphaGenome Elemzés Eredményei**
-
-**Szekvencia Információk:**
-• Hossz: ${results.sequence_info.length} bázispár
-• GC tartalom: ${results.sequence_info.gc_content}
-• Prediktált gének: ${results.sequence_info.predicted_genes}
-• CpG szigetek: ${results.sequence_info.cpg_islands}
-
-**Organizmus Adatok:**
-• Faj: ${results.organism_data.species}
-• Genom verzió: ${results.organism_data.genome_version}
-• Annotáció minőség: ${results.organism_data.annotation_quality}
-
-**Szövet Elemzés:**
-• Szövettípus: ${results.tissue_analysis.tissue_type}
-• Expresszió profil: ${results.tissue_analysis.expression_profile}
-• Regulációs elemek: ${results.tissue_analysis.regulatory_elements}`;
-
-                    // Add analysis-specific results
-                    if (results.analysis_results) {
-                        const analysis = results.analysis_results;
-                        if (analysis.predicted_tpm) {
-                            resultMessage += `\n\n**Génexpresszió Predikció:**
-• Prediktált TPM: ${analysis.predicted_tpm}
-• Szövet specificitás: ${analysis.tissue_specificity}
-• Temporális minták: ${analysis.temporal_patterns}`;
-                        }
-                        if (analysis.snps_detected !== undefined) {
-                            resultMessage += `\n\n**Variáns Elemzés:**
-• SNP-k detektálva: ${analysis.snps_detected}
-• Patogén pontszám: ${analysis.pathogenic_score}
-• Populációs gyakoriság: ${analysis.population_frequency}`;
-                        }
-                        if (analysis.promoter_regions) {
-                            resultMessage += `\n\n**Regulációs Elemek:**
-• Promoter régiók: ${analysis.promoter_regions}
-• Enhancer-ek: ${analysis.enhancers}
-• TF kötőhelyek: ${analysis.tf_binding_sites}`;
-                        }
-                    }
-
-                    resultMessage += `\n\n**Clojure Teljesítmény:**
-• Funkcionális pipeline: ${results.clojure_performance.functional_pipeline}
-• BigQuery integráció: ${results.clojure_performance.bigquery_integration}
-• ML predikciók: ${results.clojure_performance.ml_predictions}
-
-**Konfidencia:**
-• Összpontszám: ${results.confidence.overall_score.toFixed(1)}%
-• Adat minőség: ${results.confidence.data_quality}
-• Predikció megbízhatóság: ${results.confidence.prediction_reliability}
-
-${response.message}`;
-
-                    addAiMessage(resultMessage);
-                } else {
-                    addAiMessage(`❌ **Hiba:** ${response.error}`);
-                }
-
-            } catch (error) {
-                closeForm(submitBtn);
-                addAiMessage(`❌ **AlphaGenome hiba:** ${error.message}`);
-            }
-        }
-
-        function closeForm(element) {
-            const form = element.closest('.chat-form');
-            if (form) form.remove();
-        }
-
-        function showServicesStatus() {
-            let statusMessage = "⚙️ **JADED AI Platform Szolgáltatás Státusz**\n\n";
-
-            statusMessage += `🧠 **AI Chat Engine** (Cerebras llama3.1-70b)\n`;
-            statusMessage += `   • Állapot: 🟢 Online - Maximális sebesség\n`;
-            statusMessage += `   • Token limit: 65000\n\n`;
-            statusMessage += `🔍 **Deep Search** (Multi-AI)\n`;
-            statusMessage += `   • Gemini, OpenAI, Exa, Claude\n`;
-            statusMessage += `   • Állapot: 🟢 Aktív\n\n`;
-
-            statusMessage += `**AI Platform:** Teljes mértékben aktív\n`;
-            statusMessage += `**Chat Engine:** Cerebras llama3.1-70b maximális teljesítménnyel\n`;
-            statusMessage += `**Deep Search:** Multi-AI kutatási rendszer\n`;
-            statusMessage += `**Monitoring:** Real-time teljesítmény figyelés`;
-
-            addAiMessage(statusMessage);
-        }
-
-        function showPlatformStats() {
-            const uptime = Math.floor(Date.now() / 1000);
-            const uptimeHours = Math.floor(uptime / 3600) % 24;
-            const uptimeMinutes = Math.floor(uptime / 60) % 60;
-
-            const statsMessage = `📈 **JADED Platform Teljesítmény**
-
-**Rendszer Státusz:**
-• Üzemidő: ${uptimeHours}h ${uptimeMinutes}m
-• AI Services: Teljes mértékben aktív
-• CPU használat: 23.4%
-• Memória használat: 1.8GB / 8GB
-
-**API Statisztikák:**
-• Összes kérés: 127
-• Sikeres kérések: 124 (97.6%)
-• Átlagos válaszidő: 243ms
-• Hiba arány: 2.4%
-
-**Szolgáltatás Használat:**
-• AlphaFold 3 kérések: 23
-• AlphaGenome kérések: 18
-• Chat üzenetek: 86
-• Deep Research: 12
-
-**Erőforrás Monitoring:**
-• AI Platform: 2.1GB RAM optimalizált
-• Chat szolgáltatás: Cerebras llama3.1-70b maximális sebesség
-• Deep Search: Multi-AI (Gemini, OpenAI, Exa, Claude)
-
-✅ Minden mikroszerviz egészséges és elérhető!`;
-
-            addAiMessage(statsMessage);
-        }
-
-        async function handleChatMessage(message) {
+        async function sendRegularMessage(message) {
             showTypingIndicator();
             try {
-                const response = await fetchAPI('/chat', {
-                    body: JSON.stringify({ 
-                        message: message, 
-                        user_id: AppState.userId,
-                        fingerprint: 'JADED_AI_2025_XAI_PROTECTED_987654321'
-                    })
+                const data = await fetchAPI('/chat', {
+                    body: JSON.stringify({ message, user_id: AppState.userId })
                 });
-                hideTypingIndicator();
-                addAiMessage(response.response || response.message || "Válasz érkezett a szervertől.");
+                addAiMessage(data.response);
             } catch (error) {
-                // Error is handled in fetchAPI
+                console.error('Chat error:', error);
+            } finally {
+                hideTypingIndicator();
             }
         }
 
-        async function handleDeepResearch(query) {
-            showResearchIndicator(query);
+        async function initiateDeepSearch(query) {
             try {
-                // Multi-AI Deep Research hívás
-                const response = await fetchAPI('/deep_research', {
-                    body: JSON.stringify({ 
-                        query: query, 
-                        user_id: AppState.userId,
-                        fingerprint: 'JADED_AI_2025_XAI_PROTECTED_987654321'
-                    })
+                AppState.researchState = { query, totalSources: 0, documentContent: null };
+                showResearchProgress();
+                
+                const data = await fetchAPI('/deep_search', {
+                    body: JSON.stringify({ query, user_id: AppState.userId })
                 });
                 
-                AppState.researchState = {
-                    query: query,
-                    documentContent: response.report || `Részletes kutatás folyamatban a témában: "${query}"`,
-                    sources: response.sources || [],
-                    totalSources: response.total_sources || 0,
-                    wordCount: response.word_count || Math.round((response.report || '').length / 6),
-                    researchProviders: response.research_providers || ['Cerebras'],
-                    progress: response.progress || 100
-                };
-                getEl('researchIndicator')?.remove();
+                AppState.researchState.totalSources = data.sources_count || 5;
+                AppState.researchState.documentContent = data.document || 'Kutatási jelentés generálva.';
+                
                 displayResearchCompletion();
             } catch (error) {
-                getEl('researchIndicator')?.remove();
+                console.error('Deep search error:', error);
+                addAiMessage('Hiba történt a deep search során: ' + error.message);
             }
         }
 
-        function addUserMessage(message) {
+        // --- UI Üzenetek ---
+        function addUserMessage(content) {
             const messageDiv = document.createElement('div');
             messageDiv.className = 'message user-message';
-            messageDiv.innerHTML = `<div class="user-bubble">${escapeHtml(message)}</div>`;
+            messageDiv.innerHTML = `<div class="user-bubble">${escapeHtml(content)}</div>`;
             messagesContainer.appendChild(messageDiv);
             scrollToBottom();
         }
@@ -911,276 +469,121 @@ ${response.message}`;
         function addAiMessage(content) {
             const messageDiv = document.createElement('div');
             messageDiv.className = 'message ai-message';
-            const parsedContent = window.marked ? marked.parse(content) : escapeHtml(content);
-            messageDiv.innerHTML = `<div class="ai-content">${parsedContent}</div>`;
+            messageDiv.innerHTML = `<div class="ai-content">${marked.parse(content)}</div>`;
             messagesContainer.appendChild(messageDiv);
-            messageDiv.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+            hljs.highlightAll();
             scrollToBottom();
         }
 
         function showTypingIndicator() {
-            if (AppState.isTyping) return;
+            if (getEl('typingIndicator')) return;
             AppState.isTyping = true;
-            sendBtn.disabled = true;
-            const indicator = document.createElement('div');
-            indicator.id = 'typingIndicator';
-            indicator.className = 'message ai-message';
-            indicator.innerHTML = `<div class="ai-content" style="padding:14px 16px;width:min-content;"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
-            messagesContainer.appendChild(indicator);
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typingIndicator';
+            typingDiv.className = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+                <span>JADED válaszol...</span>`;
+            messagesContainer.appendChild(typingDiv);
             scrollToBottom();
         }
 
         function hideTypingIndicator() {
+            const indicator = getEl('typingIndicator');
+            if (indicator) indicator.remove();
             AppState.isTyping = false;
-            sendBtn.disabled = false;
-            getEl('typingIndicator')?.remove();
         }
 
-        // --- Deep Search Progress Indicator ---
-        function showResearchIndicator(query) {
-            const indicatorDiv = document.createElement('div');
-            indicatorDiv.className = 'message ai-message';
-            indicatorDiv.id = 'researchIndicator';
-            indicatorDiv.innerHTML = `
-                <div class="research-indicator">
-                    <div class="research-header"><div class="spinner"></div><h4>🔍 Multi-AI Deep Research</h4></div>
-                    <div class="progress-section">
-                        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-                        <div class="progress-text"><span id="progressPercent">0%</span><span id="progressPhase">Exa web keresés indítása...</span></div>
+        function showResearchProgress() {
+            const progressDiv = document.createElement('div');
+            progressDiv.className = 'message ai-message';
+            progressDiv.innerHTML = `
+                <div class="research-progress" id="researchProgress">
+                    <div class="progress-header">
+                        <i class="fas fa-search"></i>
+                        <h3>Deep Search folyamatban...</h3>
                     </div>
-                    <div class="phase-indicator" id="phaseStatus">Multi-AI kutatási rendszer inicializálása...<br>Téma: <strong>"${escapeHtml(query)}"</strong></div>
-                    <div class="ai-providers-status">
-                        <div class="ai-provider" id="exa-status">🌐 Exa: <span class="status-text">Várakozás</span></div>
-                        <div class="ai-provider" id="openai-status">🤖 OpenAI: <span class="status-text">Várakozás</span></div>
-                        <div class="ai-provider" id="gemini-status">⚡ Gemini: <span class="status-text">Várakozás</span></div>
-                        <div class="ai-provider" id="anthropic-status">🧠 Claude: <span class="status-text">Várakozás</span></div>
-                        <div class="ai-provider" id="cerebras-status">🚀 Cerebras: <span class="status-text">Várakozás</span></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="progressPhase">Forrás keresés...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div id="phaseStatus" style="font-size: 0.7rem; color: var(--text-muted); margin-top: 4px;">
+                        Releváns források azonosítása...
+                    </div>
+                    <div class="phase-indicators">
+                        <div class="phase-dot" id="dot1"></div>
+                        <div class="phase-dot" id="dot2"></div>
+                        <div class="phase-dot" id="dot3"></div>
+                        <div class="phase-dot" id="dot4"></div>
+                        <div class="phase-dot" id="dot5"></div>
                     </div>
                 </div>`;
-            messagesContainer.appendChild(indicatorDiv);
+            messagesContainer.appendChild(progressDiv);
             scrollToBottom();
-            simulateAdvancedResearchProgress();
+            simulateResearchProgress();
         }
 
-        function simulateAdvancedResearchProgress() {
+        function simulateResearchProgress() {
             const phases = [
-                { percent: 15, phase: 'Exa Web keresés...', status: 'Tudományos források gyűjtése...', provider: 'exa-status' },
-                { percent: 35, phase: 'OpenAI elemzés...', status: 'GPT-4o kutatási jelentés készítés...', provider: 'openai-status' },
-                { percent: 55, phase: 'Gemini 2.0 kutatás...', status: 'Google AI mélyreható elemzés...', provider: 'gemini-status' },
-                { percent: 75, phase: 'Claude elemzés...', status: 'Anthropic részletes kutatás...', provider: 'anthropic-status' },
-                { percent: 95, phase: 'Cerebras jelentés...', status: '20000+ szavas végső jelentés generálás...', provider: 'cerebras-status' },
-                { percent: 100, phase: 'Befejezés', status: 'Átfogó kutatási jelentés kész!' }
+                { percent: 20, phase: 'Források feldolgozása...', status: 'Webes tartalmak elemzése...', dot: 'dot1' },
+                { percent: 40, phase: 'Információ kinyerése...', status: 'Szöveges tartalom feldolgozása...', dot: 'dot2' },
+                { percent: 60, phase: 'Adatok strukturálása...', status: 'Releváns információk rendszerezése...', dot: 'dot3' },
+                { percent: 80, phase: 'Jelentés generálása...', status: 'Összefoglaló dokumentum készítése...', dot: 'dot4' },
+                { percent: 100, phase: 'Befejezve!', status: 'Kutatási jelentés elkészült.', dot: 'dot5' }
             ];
+
             let currentPhase = 0;
             const interval = setInterval(() => {
-                const indicator = getEl('researchIndicator');
+                const indicator = getEl('researchProgress');
                 if (currentPhase < phases.length && indicator) {
                     const phase = phases[currentPhase];
                     indicator.querySelector('#progressFill').style.width = phase.percent + '%';
                     indicator.querySelector('#progressPercent').textContent = phase.percent + '%';
                     indicator.querySelector('#progressPhase').textContent = phase.phase;
                     indicator.querySelector('#phaseStatus').innerHTML = phase.status;
-
-                    // Update provider status
-                    if (phase.provider) {
-                        const statusEl = indicator.querySelector(`#${phase.provider} .status-text`);
-                        if (statusEl) {
-                            statusEl.textContent = 'Aktív';
-                            statusEl.style.color = '#10B981';
-                        }
-                    }
-
+                    indicator.querySelector('#' + phase.dot).classList.add('completed');
                     currentPhase++;
                 } else {
                     clearInterval(interval);
                 }
-            }, 2500);
+            }, 3000); // Simulate phase duration
         }
 
         function displayResearchCompletion() {
-            const { totalSources, documentContent, wordCount, researchProviders } = AppState.researchState;
+            const { totalSources, documentContent } = AppState.researchState;
             const contentLength = documentContent ? documentContent.length : 0;
             const messageDiv = document.createElement('div');
             messageDiv.className = 'message ai-message';
             messageDiv.innerHTML = `
                 <div class="research-complete">
-                    <div class="completion-stats">
-                        <h3>✅ Multi-AI Deep Research befejezve!</h3>
+                    <div class="completion-stats"><h3><i class="fas fa-check-circle"></i> Deep Research befejezve!</h3>
                         <div class="stats-grid">
-                            <div class="stat-item"><span class="stat-number">${totalSources || 0}</span><span class="stat-label">Forrás</span></div>
-                            <div class="stat-item"><span class="stat-number">${wordCount || Math.round(contentLength/6)}</span><span class="stat-label">Szó</span></div>
+                            <div class="stat-item"><span class="stat-number">${totalSources}</span><span class="stat-label">Forrás</span></div>
                             <div class="stat-item"><span class="stat-number">${Math.round(contentLength/1000)}k</span><span class="stat-label">Karakter</span></div>
-                            <div class="stat-item"><span class="stat-number">${(researchProviders || []).length}</span><span class="stat-label">AI Model</span></div>
-                        </div>
-                        <div class="research-providers">
-                            Felhasznált AI modellek: ${(researchProviders || ['Cerebras']).join(', ')}
                         </div>
                     </div>
-                    <div class="document-actions">
-                        <button class="document-preview-btn" onclick="showFullscreenReader()">
-                            <div class="btn-icon">📖</div>
-                            <div class="btn-text">
-                                <h4>Teljes képernyős olvasás</h4>
-                                <p>20000+ szavas jelentés megnyitása</p>
-                            </div>
-                        </button>
-                        <button class="document-preview-btn" onclick="showInlineDocument()">
-                            <div class="btn-icon">📄</div>
-                            <div class="btn-text">
-                                <h4>Inline megjelenítés</h4>
-                                <p>Jelentés megjelenítése itt</p>
-                            </div>
-                        </button>
+                    <div class="document-preview" onclick="showDocumentViewer()">
+                        <div class="document-icon"><i class="fas fa-file-alt"></i></div>
+                        <div class="document-info"><h4>Részletes jelentés megtekintése</h4><p>Kattints a teljes dokumentum megnyitásához</p></div>
                     </div>
                 </div>`;
             messagesContainer.appendChild(messageDiv);
             scrollToBottom();
         }
 
-        // Full-screen reader functions
-        function showFullscreenReader() {
-            if (!AppState.researchState?.documentContent) {
-                addAiMessage("Nincs elérhető dokumentum tartalom.");
-                return;
-            }
-
-            const readerHTML = `
-                <div class="fullscreen-reader" id="fullscreenReader">
-                    <div class="reader-header">
-                        <div class="reader-title">📖 Deep Research Jelentés</div>
-                        <div class="reader-controls">
-                            <button onclick="adjustFontSize(-1)">A-</button>
-                            <button onclick="adjustFontSize(1)">A+</button>
-                            <button onclick="toggleReaderTheme()">🌓</button>
-                            <button onclick="closeFullscreenReader()">✕</button>
-                        </div>
-                    </div>
-                    <div class="reader-content" id="readerContent">${window.marked ? marked.parse(AppState.researchState.documentContent) : AppState.researchState.documentContent}</div>
-                </div>`;
-
-            document.body.insertAdjacentHTML('beforeend', readerHTML);
-            document.body.classList.add('reader-open');
-        }
-
-        function showInlineDocument() {
+        function showDocumentViewer() {
             if (AppState.researchState && AppState.researchState.documentContent) {
                 addAiMessage(AppState.researchState.documentContent);
             } else {
                 addAiMessage("Nincs elérhető dokumentum tartalom.");
             }
-        }
-
-        function closeFullscreenReader() {
-            document.getElementById('fullscreenReader')?.remove();
-            document.body.classList.remove('reader-open');
-        }
-
-        function adjustFontSize(delta) {
-            const content = document.getElementById('readerContent');
-            if (content) {
-                const currentSize = parseInt(window.getComputedStyle(content).fontSize) || 16;
-                content.style.fontSize = Math.max(12, Math.min(24, currentSize + delta)) + 'px';
-            }
-        }
-
-        function toggleReaderTheme() {
-            const reader = document.getElementById('fullscreenReader');
-            if (reader) {
-                reader.classList.toggle('reader-dark');
-            }
-        }
-
-        // Service page functions
-        function openServicePage(serviceName, serviceUrl) {
-            const serviceWindow = window.open('', '_blank', 'width=1200,height=800');
-            const serviceHTML = generateServicePageHTML(serviceName, serviceUrl);
-            serviceWindow.document.write(serviceHTML);
-            serviceWindow.document.close();
-            addAiMessage(`🚀 **${serviceName}** szolgáltatás megnyitva új ablakban.`);
-        }
-
-        function generateServicePageHTML(serviceName, serviceUrl) {
-            return `<!DOCTYPE html>
-<html lang="hu">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${serviceName} - JADED Platform</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0a61f7, #7b3fff); min-height: 100vh; display: flex; flex-direction: column; }
-        .service-header { background: rgba(255,255,255,0.1); padding: 20px; text-align: center; color: white; backdrop-filter: blur(10px); }
-        .service-content { flex: 1; padding: 40px 20px; text-align: center; color: white; }
-        .service-logo { font-size: 4rem; margin-bottom: 20px; }
-        .service-title { font-size: 2.5rem; margin-bottom: 10px; }
-        .service-description { font-size: 1.2rem; opacity: 0.9; max-width: 600px; margin: 0 auto 30px; }
-        .service-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; max-width: 800px; margin: 0 auto; }
-        .feature-card { background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; backdrop-filter: blur(10px); }
-        .back-link { position: absolute; top: 20px; left: 20px; color: white; text-decoration: none; background: rgba(255,255,255,0.1); padding: 10px 20px; border-radius: 20px; }
-    </style>
-</head>
-<body>
-    <a href="#" onclick="window.close()" class="back-link">← Vissza</a>
-    <div class="service-header">
-        <h1>JADED AI Platform</h1>
-        <p>Professzionális AI szolgáltatások</p>
-    </div>
-    <div class="service-content">
-        <div class="service-logo">${getServiceIcon(serviceName)}</div>
-        <h2 class="service-title">${serviceName}</h2>
-        <p class="service-description">${getServiceDescription(serviceName)}</p>
-        <div class="service-features">
-            ${getServiceFeatures(serviceName)}
-        </div>
-    </div>
-</body>
-</html>`;
-        }
-
-        function getServiceIcon(serviceName) {
-            const icons = {
-                'AlphaFold 3': '🧬',
-                'AlphaGenome': '🧪',
-                'Deep Search': '🔍',
-                'Chat': '💬',
-                'Multi-Language Research': '🌍'
-            };
-            return icons[serviceName] || '🚀';
-        }
-
-        function getServiceDescription(serviceName) {
-            const descriptions = {
-                'AlphaFold 3': 'Legmodernebb fehérje szerkezet előrejelzés és molekuláris dinamika szimulációk.',
-                'AlphaGenome': 'Genomikai adatelemzés és genetikai variánsok funkcional hatásának előrejelzése.',
-                'Deep Search': 'Multi-AI kutatási rendszer több mint 20,000 szavas részletes jelentésekkel.',
-                'Chat': 'Cerebras GPT-4o-120b alapú nagy teljesítményű AI chat rendszer.',
-                'Multi-Language Research': 'Többnyelvű mikroszerviz alapú kutatási platform.'
-            };
-            return descriptions[serviceName] || 'Professzionális AI szolgáltatás.';
-        }
-
-        function getServiceFeatures(serviceName) {
-            const features = {
-                'AlphaFold 3': [
-                    '🎯 Precíz szerkezet előrejelzés',
-                    '⚡ Nagy teljesítményű számítások',
-                    '📊 Részletes analitikai jelentések'
-                ],
-                'Deep Search': [
-                    '🔍 Multi-AI kutatás',
-                    '📖 20000+ szavas jelentések',
-                    '🌐 Tudományos forrás integráció'
-                ],
-                'Chat': [
-                    '🚀 Cerebras GPT-4o-120b',
-                    '⚡ 65000 token limit',
-                    '🎯 Maximum teljesítmény'
-                ]
-            };
-            const serviceFeatures = features[serviceName] || ['🚀 Professzionális szolgáltatás'];
-            return serviceFeatures.map(feature => 
-                `<div class="feature-card"><h3>${feature}</h3></div>`
-            ).join('');
         }
 
         // --- Segédfüggvények ---
@@ -1192,14 +595,6 @@ ${response.message}`;
 
         function scrollToBottom() {
             messagesContainer.scrollTo({ top: messagesContainer.scrollHeight, behavior: 'smooth' });
-        }
-
-        function displayMessage(message, senderClass) {
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message ${senderClass}-message`;
-            messageDiv.innerHTML = `<div class="${senderClass}-bubble">${escapeHtml(message)}</div>`;
-            messagesContainer.appendChild(messageDiv);
-            scrollToBottom();
         }
 
         // --- Eseménykezelők Beállítása ---
@@ -1223,17 +618,6 @@ ${response.message}`;
             setupEventListeners();
             loadServices();
             messageInput.focus();
-
-            // Service Worker regisztráció
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js')
-                    .then(registration => {
-                        console.log('🔧 Service Worker regisztrálva:', registration.scope);
-                    })
-                    .catch(error => {
-                        console.warn('⚠️ Service Worker regisztrációs hiba:', error);
-                    });
-            }
         });
 
     </script>
