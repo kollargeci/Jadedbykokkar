@@ -10,12 +10,18 @@ import logging
 import httpx
 import os
 import re
+import json
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from typing import Dict, List, Optional, Any, Tuple
 import time
 from cerebras.cloud.sdk import Cerebras
+import openai
+import anthropic
+from google.cloud import secretmanager
+import google.generativeai as genai
+from exa_py import Exa
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -23,10 +29,20 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="JADED Microservices Coordinator", version="1.0.0")
 
-# Initialize Cerebras client
+# Initialize AI clients
 cerebras_client = Cerebras(
     api_key=os.environ.get("CEREBRAS_API_KEY")
 )
+
+# Initialize other AI clients
+openai_client = openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+anthropic_client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+
+# Initialize Google AI
+genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
+
+# Initialize Exa client for web search
+exa_client = Exa(api_key=os.environ.get("EXA_API_KEY")) if os.environ.get("EXA_API_KEY") else None
 
 # Service endpoints - Complete Multi-Language Architecture
 SERVICES = {
@@ -171,12 +187,11 @@ async def chat_endpoint(request: dict):
                         "content": message
                     }
                 ],
-                model="gpt-oss-120b",
+                model="llama3.1-70b",
                 stream=True,
-                max_completion_tokens=65536,
-                temperature=0.06,
-                top_p=0.02,
-                reasoning_effort="medium"
+                max_completion_tokens=65000,
+                temperature=0.1,
+                top_p=0.9
             )
             
             # Collect streaming response
@@ -217,6 +232,179 @@ async def chat_endpoint(request: dict):
     except Exception as e:
         logger.error(f"Chat error: {e}")
         return {"response": f"Általános hiba történt: {str(e)}", "status": "error"}
+
+@app.post("/api/deep_research")
+async def deep_research_endpoint(request: dict):
+    """Enhanced Deep Research endpoint using multiple AI providers"""
+    try:
+        query = request.get('query', '')
+        user_id = request.get('user_id', 'unknown')
+        
+        if not query:
+            return {"error": "Kutatási téma hiányzik", "status": "error"}
+        
+        logger.info(f"Deep Research request from {user_id}: {query}")
+        
+        # Step 1: Web search with Exa (if available)
+        sources = []
+        search_results = []
+        
+        if exa_client:
+            try:
+                exa_results = exa_client.search(
+                    query=query,
+                    num_results=10,
+                    include_domains=["arxiv.org", "pubmed.ncbi.nlm.nih.gov", "nature.com", "science.org"]
+                )
+                for result in exa_results.results[:5]:
+                    search_results.append({
+                        "title": result.title,
+                        "url": result.url,
+                        "text": result.text[:500] if result.text else ""
+                    })
+                    sources.append(result.url)
+            except Exception as e:
+                logger.warning(f"Exa search failed: {e}")
+        
+        # Step 2: Research with multiple AI models
+        research_sections = {}
+        
+        # OpenAI Analysis
+        try:
+            openai_response = openai_client.chat.completions.create(
+                model="gpt-4o",
+                messages=[
+                    {"role": "system", "content": "Te egy szakértő kutató vagy. Készíts részletes, tudományos elemzést magyarul."},
+                    {"role": "user", "content": f"Készíts részletes kutatási jelentést a következő témában: {query}. Legyen legalább 2000 szó és tartalmazzon tudományos részleteket."}
+                ],
+                max_tokens=4000,
+                temperature=0.3
+            )
+            research_sections["openai"] = openai_response.choices[0].message.content
+        except Exception as e:
+            logger.warning(f"OpenAI research failed: {e}")
+            research_sections["openai"] = ""
+        
+        # Gemini Analysis  
+        try:
+            gemini_model = genai.GenerativeModel('gemini-2.0-flash-exp')
+            gemini_prompt = f"Készíts átfogó tudományos kutatást a következő témában magyarul: {query}. Tartalmazza az elméleti hátteret, jelenlegi kutatásokat, és jövőbeli irányokat. Legalább 3000 szó."
+            gemini_response = gemini_model.generate_content(
+                gemini_prompt,
+                generation_config=genai.types.GenerationConfig(
+                    max_output_tokens=8000,
+                    temperature=0.2
+                )
+            )
+            research_sections["gemini"] = gemini_response.text
+        except Exception as e:
+            logger.warning(f"Gemini research failed: {e}")
+            research_sections["gemini"] = ""
+        
+        # Anthropic Analysis
+        try:
+            anthropic_response = anthropic_client.messages.create(
+                model="claude-3-5-sonnet-20241022",
+                max_tokens=6000,
+                temperature=0.2,
+                messages=[
+                    {"role": "user", "content": f"Készíts mélyreható tudományos elemzést magyarul a következő témában: {query}. Legyen strukturált, részletes és legalább 2500 szó. Tartalmazza a módszertant, eredményeket és következtetéseket."}
+                ]
+            )
+            research_sections["anthropic"] = anthropic_response.content[0].text
+        except Exception as e:
+            logger.warning(f"Anthropic research failed: {e}")
+            research_sections["anthropic"] = ""
+        
+        # Step 3: Final comprehensive report with Cerebras
+        try:
+            # Combine all research sections
+            combined_research = ""
+            for provider, content in research_sections.items():
+                if content:
+                    combined_research += f"\n=== {provider.upper()} KUTATÁS ===\n{content}\n"
+            
+            # Add search results context
+            if search_results:
+                search_context = "\n=== INTERNETES FORRÁSOK ===\n"
+                for result in search_results:
+                    search_context += f"• {result['title']}: {result['text']}\n"
+                combined_research += search_context
+            
+            # Generate final report with Cerebras
+            final_prompt = f"""Készíts egy átfogó, 20000+ szavas tudományos kutatási jelentést magyarul a következő témában: {query}
+
+A rendelkezésre álló kutatási anyagok alapján:
+{combined_research[:50000]}  # Limit context size
+
+A jelentés szerkezete:
+1. Összefoglaló (500 szó)
+2. Bevezetés és háttér (2000 szó)
+3. Módszertan (1500 szó)
+4. Jelenlegi kutatási eredmények (5000 szó)
+5. Részletes elemzés (4000 szó)
+6. Jövőbeli kutatási irányok (3000 szó)
+7. Gyakorlati alkalmazások (2000 szó)
+8. Következtetések (2000 szó)
+
+Legyen tudományosan alapos, részletes és professzionális. Használj pontos terminológiát és hivatkozz a legfrissebb kutatásokra."""
+            
+            stream = cerebras_client.chat.completions.create(
+                messages=[
+                    {"role": "system", "content": "Te egy vezető tudományos kutató vagy, aki átfogó kutatási jelentéseket készít."},
+                    {"role": "user", "content": final_prompt}
+                ],
+                model="llama3.1-70b",
+                stream=True,
+                max_completion_tokens=65000,
+                temperature=0.1,
+                top_p=0.9
+            )
+            
+            # Collect final report
+            final_report = ""
+            for chunk in stream:
+                if chunk.choices[0].delta.content:
+                    final_report += chunk.choices[0].delta.content
+            
+            return {
+                "status": "success",
+                "report": final_report,
+                "sources": sources,
+                "total_sources": len(sources) + len(research_sections),
+                "word_count": len(final_report.split()),
+                "research_providers": list(research_sections.keys()),
+                "progress": 100
+            }
+            
+        except Exception as e:
+            logger.error(f"Cerebras final report generation failed: {e}")
+            # Fallback to combined research if Cerebras fails
+            combined_report = f"# {query} - Kutatási Jelentés\n\n"
+            for provider, content in research_sections.items():
+                if content:
+                    combined_report += f"## {provider.upper()} Elemzés\n\n{content}\n\n"
+            
+            return {
+                "status": "partial_success",
+                "report": combined_report,
+                "sources": sources,
+                "total_sources": len(sources),
+                "word_count": len(combined_report.split()),
+                "research_providers": list(research_sections.keys()),
+                "progress": 80,
+                "note": "Részleges jelentés - Cerebras nem elérhető"
+            }
+        
+    except Exception as e:
+        logger.error(f"Deep research error: {e}")
+        return {
+            "status": "error",
+            "error": f"Deep Research hiba: {str(e)}",
+            "report": "",
+            "sources": [],
+            "total_sources": 0
+        }
 
 @app.post("/api/alphafold")
 async def alphafold_endpoint(request: dict):
