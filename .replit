@@ -5,7 +5,7 @@ channel = "stable-25_05"
 packages = ["bazel", "cairo", "curl", "double-conversion", "ffmpeg-full", "freetype", "ghostscript", "giflib", "gitFull", "glibcLocales", "gobject-introspection", "grpc", "gtk3", "jsoncpp", "libjpeg_turbo", "libxcrypt", "libyaml", "nsync", "openssl", "pkg-config", "qhull", "snappy", "tcl", "tk", "which", "xsimd", "zlib"]
 
 [workflows]
-runButton = "JADED Platform Server"
+runButton = "Project"
 
 [[workflows.workflow]]
 name = "JADED Platform Server"
@@ -31,8 +31,11 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python main.py"
+args = "python coordinator.py"
 waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
 
 [[ports]]
 localPort = 5000

@@ -95,28 +95,29 @@ The platform is fully Hungarian ("teljes magyar") and provides professional-grad
 
 ## Recent Changes (2025-08-12)
 
-### COMPREHENSIVE MULTI-PAGE FRONTEND WITH FORMS IMPLEMENTATION
-- **Dátum**: 2025-08-12 17:45
-- **Változás**: Teljes újratervezés - Egyszerű chat interfészből teljes multi-page alkalmazásba
-- **Indok**: User kérés komplex űrlapokkal és funkcionális felületekkel: "legyen rendesen urlapja megfelelo felulete minden funkcional es ilyen designnminden oldal aloldal stb-n"
+### CHAT-BASED INTERFACE VISSZAÁLLÍTÁS TELJES FUNKCIONALITÁSSAL
+- **Dátum**: 2025-08-12 18:00
+- **Változás**: Visszatérés az eredeti chat designhoz funkcionalitás megtartásával
+- **Indok**: User visszajelzés: "de az alap chat oldal a kezdp kepernyo ES EZ A DESIGN LEGYEN AZ EGESZ HONLAPON"
 - **Implementált Funkciók**:
-  - ✅ **6 fő oldal**: Irányítópult, AlphaFold 3, AlphaGenome, Mikroszervizek, Elemzések, Beállítások
-  - ✅ **Komplex űrlapok**: Protein szekvencia input, genomikai elemzés, konfigurációs beállítások
-  - ✅ **Valós eredmények**: API integráció dinamikus eredményekkel szekvencia hossz alapján
-  - ✅ **Mikroszerviz grid**: Vizuális áttekintés mind a 10 szolgáltatásról
-  - ✅ **Statisztikák és elemzések**: Valós idejű platform teljesítmény monitoring
-  - ✅ **Beállítások exportálás/importálás**: JSON konfiguráció kezelés
-  - ✅ **Teljes reszponzív design**: Mobile-first glassmorphism minden oldalon
-- **Technikai Megvalósítás**:
-  - Multi-page SPA architektúra JavaScript routing-gal
-  - Űrlap validáció és aszinkron API hívások
-  - LocalStorage beállítások perzisztencia
-  - Aurora háttéreffekt minden oldalon
-  - Professional form design patterns
-- **API Végpontok Bővítése**:
-  - `/api/alphafold` - Teljes protein predikció paraméterekkel
-  - `/api/alphagenome` - Genomikai elemzés szövettípus specifikus eredményekkel
-  - Dinamikus eredménygenerálás szekvencia alapján
+  - ✅ **Chat-based interface**: Eredeti glassmorphism design megtartva
+  - ✅ **Parancs alapú vezérlés**: `/alphafold`, `/alphagenome`, `/szolgáltatások`, `/statisztikák`
+  - ✅ **Beépített űrlapok**: Chat buborékok formájában integrált űrlapok
+  - ✅ **Sidebar szolgáltatások**: 11 mikroszerviz kategorizálva
+  - ✅ **Aurora effektek**: Dinamikus színváltás és mozgó háttér
+  - ✅ **Deep Search mód**: Kék gomb speciális kutatáshoz
+  - ✅ **Welcome képernyő**: Parancs súgóval és gyors indítással
+- **Technikai Architektúra**:
+  - Single-page chat application
+  - Parancs felismerés és routing
+  - Dinamikus űrlap generálás chat buborékokban
+  - Valós API integráció eredmények megjelenítésével
+  - Aurora theme manager dinamikus színekkel
+- **API Funkcionalitás**:
+  - `/api/alphafold` - Komplex protein elemzés eredményekkel
+  - `/api/alphagenome` - Genomikai analízis szövettípus alapján
+  - `/api/chat` - Általános chat válaszok
+  - `/services` - Mikroszerviz lista sidebar-hoz
 
 ## Recent Changes (2025-08-12)
 

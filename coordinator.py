@@ -274,6 +274,58 @@ async def alphagenome_endpoint(request: dict):
             "results": None
         }
 
+@app.get("/services")
+async def get_services():
+    """Get available services for the sidebar"""
+    return {
+        "categories": {
+            "multi_language": {
+                "Python Coordinator": "Fő koordinátor és HTTP routing",
+                "Elixir Gateway": "API Gateway, szolgáltatás registry, circuit breakers",
+                "Julia AlphaFold 3": "Nagy teljesítményű protein szerkezet predikció",
+                "Clojure AlphaGenome": "Funkcionális genomikai adatfeldolgozás",
+                "Nim GCP Client": "Nagy teljesítményű felhő műveletek",
+                "Pony Federated Learning": "Memóriabiztos federated tanulás",
+                "Zig System Utils": "Rendszerszintű optimalizált segédprogramok",
+                "Prolog Logic Engine": "Logikai következtetés és tudás reprezentáció",
+                "J Statistics Engine": "Tömb orientált statisztikai számítás", 
+                "Pharo Visualization": "Objektum orientált interaktív vizualizáció",
+                "Haskell Protocol Engine": "Funkcionális protokoll validáció"
+            },
+            "ai_services": {
+                "AlphaFold 3": "Protein szerkezet predikció Julia mikroszerviz",
+                "AlphaGenome": "Genomikai elemzés Clojure mikroszerviz",
+                "Deep Research": "Multi-language kutatási koordináció"
+            }
+        }
+    }
+
+@app.get("/api/services")
+async def get_api_services():
+    """Get available services for the sidebar (API endpoint)"""
+    return {
+        "categories": {
+            "multi_language": {
+                "Python Coordinator": "Fő koordinátor és HTTP routing",
+                "Elixir Gateway": "API Gateway, szolgáltatás registry, circuit breakers",
+                "Julia AlphaFold 3": "Nagy teljesítményű protein szerkezet predikció",
+                "Clojure AlphaGenome": "Funkcionális genomikai adatfeldolgozás",
+                "Nim GCP Client": "Nagy teljesítményű felhő műveletek",
+                "Pony Federated Learning": "Memóriabiztos federated tanulás",
+                "Zig System Utils": "Rendszerszintű optimalizált segédprogramok",
+                "Prolog Logic Engine": "Logikai következtetés és tudás reprezentáció",
+                "J Statistics Engine": "Tömb orientált statisztikai számítás", 
+                "Pharo Visualization": "Objektum orientált interaktív vizualizáció",
+                "Haskell Protocol Engine": "Funkcionális protokoll validáció"
+            },
+            "ai_services": {
+                "AlphaFold 3": "Protein szerkezet predikció Julia mikroszerviz",
+                "AlphaGenome": "Genomikai elemzés Clojure mikroszerviz", 
+                "Deep Research": "Multi-language kutatási koordináció"
+            }
+        }
+    }
+
 @app.post("/predict/protein")
 async def predict_protein_structure(request: PredictionRequest):
     """Route protein prediction to Julia AlphaFold 3 service"""
