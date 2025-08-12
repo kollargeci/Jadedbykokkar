@@ -1,0 +1,348 @@
+version: '3.8'
+
+services:
+  # Elixir Gateway Service (Port 4000)
+  elixir-gateway:
+    build:
+      context: ./services/elixir-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Julia AlphaFold 3 Service (Port 8001)
+  julia-alphafold:
+    build:
+      context: ./services/julia-alphafold
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - JULIA_NUM_THREADS=8
+      - CUDA_VISIBLE_DEVICES=0
+    volumes:
+      - alphafold-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Clojure AlphaGenome Service (Port 8002)
+  clojure-genome:
+    build:
+      context: ./services/clojure-genome
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      - JVM_OPTS=-Xmx4g -server
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/gcp_service_account.json
+    volumes:
+      - ./gcp_service_account.json:/app/gcp_service_account.json:ro
+      - genome-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Nim GCP Client Service (Port 8003)
+  nim-gcp:
+    build:
+      context: ./services/nim-gcp
+      dockerfile: Dockerfile
+    ports:
+      - "8003:8003"
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/gcp_service_account.json
+      - NIM_MAX_MEMORY=2048
+    volumes:
+      - ./gcp_service_account.json:/app/gcp_service_account.json:ro
+      - gcp-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Pony Federated Learning Service (Port 8004)
+  pony-federated:
+    build:
+      context: ./services/pony-federated
+      dockerfile: Dockerfile
+    ports:
+      - "8004:8004"
+    environment:
+      - PONY_MAX_ACTORS=1000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Zig System Utils Service (Port 8005)
+  zig-utils:
+    build:
+      context: ./services/zig-utils
+      dockerfile: Dockerfile
+    ports:
+      - "8005:8005"
+    environment:
+      - ZIG_RELEASE_MODE=release-fast
+    volumes:
+      - system-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8005/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Prolog Logic Engine Service (Port 8006)
+  prolog-logic:
+    build:
+      context: ./services/prolog-logic
+      dockerfile: Dockerfile
+    ports:
+      - "8006:8006"
+    environment:
+      - PROLOG_STACK_LIMIT=1g
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # J Statistics Engine Service (Port 8007)
+  j-stats:
+    build:
+      context: ./services/j-stats
+      dockerfile: Dockerfile
+    ports:
+      - "8007:8007"
+    environment:
+      - J_CONSOLE_LOG=1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8007/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Pharo Visualization Service (Port 8008)
+  pharo-viz:
+    build:
+      context: ./services/pharo-viz
+      dockerfile: Dockerfile
+    ports:
+      - "8008:8008"
+    environment:
+      - PHARO_VM_PARAMETERS=--memory-size=1g
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8008/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Haskell Protocol Engine Service (Port 8009)
+  haskell-protocol:
+    build:
+      context: ./services/haskell-protocol
+      dockerfile: Dockerfile
+    ports:
+      - "8009:8009"
+    environment:
+      - GHC_RTS_FLAGS=+RTS -M2g -RTS
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8009/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Dart Interface Service (Port 8010)
+  dart-interface:
+    build:
+      context: ./services/dart-interface
+      dockerfile: Dockerfile
+    ports:
+      - "8010:8010"
+    environment:
+      - DART_ENV=production
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8010/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Python Main Orchestrator Service (Port 8011)
+  python-main:
+    build:
+      context: ./services/python-main
+      dockerfile: Dockerfile
+    ports:
+      - "8011:8011"
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - elixir-gateway
+      - julia-alphafold
+      - clojure-genome
+      - nim-gcp
+      - pony-federated
+      - zig-utils
+      - prolog-logic
+      - j-stats
+      - pharo-viz
+      - haskell-protocol
+      - dart-interface
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8011/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: jaded_platform
+      POSTGRES_USER: jaded_user
+      POSTGRES_PASSWORD: jaded_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jaded_user"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Prometheus Monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Grafana Dashboard
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: jaded_admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+  # Nginx Load Balancer
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - python-main
+      - dart-interface
+    restart: unless-stopped
+    networks:
+      - jaded-network
+
+volumes:
+  alphafold-data:
+  genome-data:
+  gcp-data:
+  system-data:
+  postgres-data:
+  redis-data:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  jaded-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
