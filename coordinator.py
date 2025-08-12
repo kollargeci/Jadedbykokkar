@@ -13,6 +13,7 @@ import re
 import json
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Dict, List, Optional, Any, Tuple
 import time
@@ -28,6 +29,16 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="JADED Microservices Coordinator", version="1.0.0")
+
+# CORS Configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+    expose_headers=["*"]
+)
 
 # Initialize AI clients
 cerebras_client = Cerebras(
@@ -117,14 +128,14 @@ async def health_check():
 async def get_services_status():
     """Check health of all microservices"""
     results = {}
-    
+
     async with httpx.AsyncClient(timeout=10.0) as client:
         for service_name, url in SERVICES.items():
             try:
                 start_time = time.time()
                 response = await client.get(f"{url}/health")
                 response_time = time.time() - start_time
-                
+
                 if response.status_code == 200:
                     results[service_name] = ServiceHealth(
                         service=service_name,
@@ -144,7 +155,7 @@ async def get_services_status():
                     response_time=-1
                 )
                 logger.error(f"Failed to reach {service_name}: {e}")
-    
+
     return results
 
 @app.post("/api/chat")
@@ -154,16 +165,16 @@ async def chat_endpoint(request: dict):
         message = request.get('message', '')
         user_id = request.get('user_id', 'unknown')
         selected_service = request.get('selected_service', 'general')
-        
+
         logger.info(f"Chat request from {user_id}: {message[:100]}...")
-        
+
         # Check if Cerebras API key is available
         if not os.environ.get("CEREBRAS_API_KEY"):
             return {
                 "response": "⚠️ **CEREBRAS API KEY hiányzik!**\n\nKérlek add meg a CEREBRAS_API_KEY környezeti változót a Secrets menüben.",
                 "status": "error"
             }
-        
+
         # Create system prompt based on selected service
         system_prompts = {
             "general": "Te egy segítőkész AI vagy a JADED Multi-Language Platform részéről. Válaszolj magyarul, legyen informatív és precíz.",
@@ -171,9 +182,9 @@ async def chat_endpoint(request: dict):
             "Clojure AlphaGenome": "Te egy genomikai elemzési szakértő vagy. Segíts genomikai adatok elemzésében és interpretálásában magyarul.",
             "Python Coordinator": "Te a JADED platform koordinációs szakértője vagy. Segíts a mikroszerviz architektúra kérdéseiben magyarul."
         }
-        
+
         system_prompt = system_prompts.get(selected_service, system_prompts["general"])
-        
+
         # Call Cerebras API
         try:
             stream = cerebras_client.chat.completions.create(
@@ -193,13 +204,13 @@ async def chat_endpoint(request: dict):
                 temperature=0.1,
                 top_p=0.9
             )
-            
+
             # Collect streaming response
             response_text = ""
             for chunk in stream:
                 if chunk.choices[0].delta.content:
                     response_text += chunk.choices[0].delta.content
-            
+
             # Process special backend features if requested
             if "validáció" in message.lower() or "validation" in message.lower():
                 # Check if this is a sequence validation request
@@ -216,19 +227,19 @@ async def chat_endpoint(request: dict):
                         is_valid, result = validate_protein_sequence(sequence)
                         validation_result = f"\n\n🧬 **Protein Szekvencia Validáció:**\n• **Szekvencia:** `{sequence}`\n• **Eredmény:** {result}\n• **Státusz:** {'✅ ÉRVÉNYES' if is_valid else '❌ HIBÁS'}"
                         response_text += validation_result
-            
+
             # Clean response without platform branding
             formatted_response = response_text
-            
+
             return {"response": formatted_response, "status": "success"}
-            
+
         except Exception as api_error:
             logger.error(f"Cerebras API error: {api_error}")
             return {
                 "response": f"🚨 **Cerebras API hiba:**\n\n{str(api_error)}\n\nEllenőrizd az API key-t és próbáld újra.",
                 "status": "error"
             }
-        
+
     except Exception as e:
         logger.error(f"Chat error: {e}")
         return {"response": f"Általános hiba történt: {str(e)}", "status": "error"}
@@ -239,16 +250,16 @@ async def deep_research_endpoint(request: dict):
     try:
         query = request.get('query', '')
         user_id = request.get('user_id', 'unknown')
-        
+
         if not query:
             return {"error": "Kutatási téma hiányzik", "status": "error"}
-        
+
         logger.info(f"Deep Research request from {user_id}: {query}")
-        
+
         # Step 1: Web search with Exa (if available)
         sources = []
         search_results = []
-        
+
         if exa_client:
             try:
                 exa_results = exa_client.search(
@@ -265,10 +276,10 @@ async def deep_research_endpoint(request: dict):
                     sources.append(result.url)
             except Exception as e:
                 logger.warning(f"Exa search failed: {e}")
-        
+
         # Step 2: Research with multiple AI models
         research_sections = {}
-        
+
         # OpenAI Analysis
         try:
             openai_response = openai_client.chat.completions.create(
@@ -284,7 +295,7 @@ async def deep_research_endpoint(request: dict):
         except Exception as e:
             logger.warning(f"OpenAI research failed: {e}")
             research_sections["openai"] = ""
-        
+
         # Gemini Analysis  
         try:
             gemini_model = genai.GenerativeModel('gemini-2.0-flash-exp')
@@ -300,7 +311,7 @@ async def deep_research_endpoint(request: dict):
         except Exception as e:
             logger.warning(f"Gemini research failed: {e}")
             research_sections["gemini"] = ""
-        
+
         # Anthropic Analysis
         try:
             anthropic_response = anthropic_client.messages.create(
@@ -315,7 +326,7 @@ async def deep_research_endpoint(request: dict):
         except Exception as e:
             logger.warning(f"Anthropic research failed: {e}")
             research_sections["anthropic"] = ""
-        
+
         # Step 3: Final comprehensive report with Cerebras
         try:
             # Combine all research sections
@@ -323,14 +334,14 @@ async def deep_research_endpoint(request: dict):
             for provider, content in research_sections.items():
                 if content:
                     combined_research += f"\n=== {provider.upper()} KUTATÁS ===\n{content}\n"
-            
+
             # Add search results context
             if search_results:
                 search_context = "\n=== INTERNETES FORRÁSOK ===\n"
                 for result in search_results:
                     search_context += f"• {result['title']}: {result['text']}\n"
                 combined_research += search_context
-            
+
             # Generate final report with Cerebras
             final_prompt = f"""Készíts egy átfogó, 20000+ szavas tudományos kutatási jelentést magyarul a következő témában: {query}
 
@@ -348,7 +359,7 @@ A jelentés szerkezete:
 8. Következtetések (2000 szó)
 
 Legyen tudományosan alapos, részletes és professzionális. Használj pontos terminológiát és hivatkozz a legfrissebb kutatásokra."""
-            
+
             stream = cerebras_client.chat.completions.create(
                 messages=[
                     {"role": "system", "content": "Te egy vezető tudományos kutató vagy, aki átfogó kutatási jelentéseket készít."},
@@ -360,13 +371,13 @@ Legyen tudományosan alapos, részletes és professzionális. Használj pontos t
                 temperature=0.1,
                 top_p=0.9
             )
-            
+
             # Collect final report
             final_report = ""
             for chunk in stream:
                 if chunk.choices[0].delta.content:
                     final_report += chunk.choices[0].delta.content
-            
+
             return {
                 "status": "success",
                 "report": final_report,
@@ -376,7 +387,7 @@ Legyen tudományosan alapos, részletes és professzionális. Használj pontos t
                 "research_providers": list(research_sections.keys()),
                 "progress": 100
             }
-            
+
         except Exception as e:
             logger.error(f"Cerebras final report generation failed: {e}")
             # Fallback to combined research if Cerebras fails
@@ -384,7 +395,7 @@ Legyen tudományosan alapos, részletes és professzionális. Használj pontos t
             for provider, content in research_sections.items():
                 if content:
                     combined_report += f"## {provider.upper()} Elemzés\n\n{content}\n\n"
-            
+
             return {
                 "status": "partial_success",
                 "report": combined_report,
@@ -395,7 +406,7 @@ Legyen tudományosan alapos, részletes és professzionális. Használj pontos t
                 "progress": 80,
                 "note": "Részleges jelentés - Cerebras nem elérhető"
             }
-        
+
     except Exception as e:
         logger.error(f"Deep research error: {e}")
         return {
@@ -413,12 +424,12 @@ async def alphafold_endpoint(request: dict):
         sequence = request.get('sequence', '')
         mode = request.get('mode', 'full')
         format_type = request.get('format', 'pdb')
-        
+
         logger.info(f"AlphaFold 3 request: {sequence[:50]}... (mode: {mode})")
-        
+
         # Analyze sequence length
         seq_length = len(sequence.replace(' ', '').replace('\n', ''))
-        
+
         # Simulate prediction results based on mode
         results = {
             "sequence_info": {
@@ -454,13 +465,13 @@ async def alphafold_endpoint(request: dict):
                 "memory_efficiency": "95%"
             }
         }
-        
+
         return {
             "status": "success",
             "results": results,
             "message": f"AlphaFold 3 predikció befejezve ({mode} mód, {format_type} formátum)"
         }
-        
+
     except Exception as e:
         logger.error(f"AlphaFold error: {e}")
         return {
@@ -477,12 +488,12 @@ async def alphagenome_endpoint(request: dict):
         organism = request.get('organism', 'homo_sapiens')
         tissue = request.get('tissue', 'multi_tissue')
         analysis_type = request.get('analysis_type', 'expression')
-        
+
         logger.info(f"AlphaGenome request: {sequence[:50]}... (organism: {organism})")
-        
+
         # Analyze sequence
         seq_length = len(sequence.replace(' ', '').replace('\n', ''))
-        
+
         # Simulate genomic analysis
         results = {
             "sequence_info": {
@@ -529,13 +540,13 @@ async def alphagenome_endpoint(request: dict):
                 "prediction_reliability": "Validated"
             }
         }
-        
+
         return {
             "status": "success", 
             "results": results,
             "message": f"AlphaGenome elemzés befejezve ({analysis_type} típus, {organism})"
         }
-        
+
     except Exception as e:
         logger.error(f"AlphaGenome error: {e}")
         return {
@@ -614,9 +625,9 @@ async def general_analyze_endpoint(request: dict):
     try:
         analysis_type = request.get('type', 'general')
         data = request.get('data', '')
-        
+
         logger.info(f"Elemzési kérés: {analysis_type}")
-        
+
         return {
             "status": "success",
             "analysis_type": analysis_type,
@@ -646,10 +657,10 @@ async def predict_protein_structure(request: PredictionRequest):
     try:
         async with httpx.AsyncClient(timeout=300.0) as client:
             response = await client.post(
-                f"{SERVICES['alphafold_core']}/predict",
+                f"{SERVICES['julia_alphafold']}/predict",  # Corrected service name
                 json=request.dict()
             )
-            
+
             if response.status_code == 200:
                 return response.json()
             else:
@@ -675,10 +686,10 @@ async def analyze_genomics(request: GenomicAnalysisRequest):
     try:
         async with httpx.AsyncClient(timeout=120.0) as client:
             response = await client.post(
-                f"{SERVICES['alphagenome_core']}/analyze",
+                f"{SERVICES['clojure_genome']}/analyze", # Corrected service name
                 json=request.dict()
             )
-            
+
             if response.status_code == 200:
                 return response.json()
             else:
@@ -701,11 +712,11 @@ async def get_service_info(service_name: str):
             status_code=404,
             detail=f"Service {service_name} not found"
         )
-    
+
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.get(f"{SERVICES[service_name]}/info")
-            
+
             if response.status_code == 200:
                 return response.json()
             else:
@@ -723,47 +734,47 @@ async def get_service_info(service_name: str):
 def validate_dna_sequence(sequence: str) -> Tuple[bool, str]:
     """Validate DNA sequence"""
     sequence = sequence.upper().replace(" ", "").replace("\n", "")
-    
+
     # Check for valid DNA bases
     valid_bases = set("ATCGN")
     invalid_bases = set(sequence) - valid_bases
-    
+
     if invalid_bases:
         return False, f"Érvénytelen bázisok találhatók: {', '.join(invalid_bases)}"
-    
+
     # Basic statistics
     length = len(sequence)
     gc_content = (sequence.count('G') + sequence.count('C')) / length * 100
     n_content = sequence.count('N') / length * 100
-    
+
     result = f"Hossz: {length} bp, GC tartalom: {gc_content:.1f}%, N tartalom: {n_content:.1f}%"
-    
+
     if n_content > 10:
         return False, f"{result} - Túl sok ismeretlen báziis (N)"
-    
+
     return True, result
 
 def validate_protein_sequence(sequence: str) -> Tuple[bool, str]:
     """Validate protein sequence"""
     sequence = sequence.upper().replace(" ", "").replace("\n", "")
-    
+
     # Standard 20 amino acids
     valid_amino_acids = set("ACDEFGHIKLMNPQRSTVWY")
     invalid_amino_acids = set(sequence) - valid_amino_acids
-    
+
     if invalid_amino_acids:
         return False, f"Érvénytelen aminosavak: {', '.join(invalid_amino_acids)}"
-    
+
     # Basic statistics
     length = len(sequence)
     hydrophobic = sum(1 for aa in sequence if aa in "AILMFPWYV")
     hydrophilic = sum(1 for aa in sequence if aa in "NQSTRHKDE")
-    
+
     hydrophobic_percent = (hydrophobic / length) * 100
     hydrophilic_percent = (hydrophilic / length) * 100
-    
+
     result = f"Hossz: {length} aa, hidrofób: {hydrophobic_percent:.1f}%, hidrofil: {hydrophilic_percent:.1f}%"
-    
+
     return True, result
 
 if __name__ == "__main__":
