@@ -2,130 +2,329 @@
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>JADED - Deep Discovery AI Platform</title>
 
-    <!-- PWA Meta Tags -->
+    <!-- Enhanced iOS PWA Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="JADED">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="format-detection" content="telephone=no">
     <meta name="theme-color" content="#000000">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000' rx='22'/%3E%3Cpath d='M 30 28 C 30 50 50 72 70 72' stroke='white' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='72' r='6' fill='white'/%3E%3C/svg%3E">
+    <meta name="mobile-web-app-capable" content="yes">
 
-    <!-- Külső erőforrások -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" xintegrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- iOS App Icons for all screen sizes -->
+    <link rel="apple-touch-icon" sizes="57x57" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 57 57'%3E%3Crect width='57' height='57' fill='%23000' rx='12'/%3E%3Cpath d='M 17 16 C 17 28 28 40 40 40' stroke='%230A61F7' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='40' r='3' fill='%230A61F7'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23000' rx='40'/%3E%3Cpath d='M 54 50 C 54 86 86 126 126 126' stroke='%230A61F7' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='126' r='8' fill='%230A61F7'/%3E%3C/svg%3E">
+
+    <!-- Enhanced PWA Manifest -->
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22JADED%20-%20Deep%20Discovery%20AI%20Platform%22%2C%22short_name%22%3A%22JADED%22%2C%22description%22%3A%22Fejlett%20AI%20platform%20tudom%C3%A1nyos%20kutat%C3%A1shoz%20%C3%A9s%20AlphaFold%203%20implement%C3%A1ci%C3%B3val%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22theme_color%22%3A%22%23000000%22%2C%22background_color%22%3A%22%23000000%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520180%2520180%27%253E%253Crect%2520width%3D%27180%27%2520height%3D%27180%27%2520fill%3D%27%2523000%27%2520rx%3D%2740%27%2F%253E%253Cpath%2520d%3D%27M%252054%252050%2520C%252054%252086%252086%2520126%2520126%2520126%27%2520stroke%3D%27%25230A61F7%27%2520stroke-width%3D%2710%27%2520fill%3D%27none%27%2520stroke-linecap%3D%27round%27%2F%253E%253Ccircle%2520cx%3D%2754%27%2520cy%3D%27126%27%2520r%3D%278%27%2520fill%3D%27%25230A61F7%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
+    <!-- Külső erőforrások optimalizált betöltéssel -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" integrity="sha512-Jk4AqjWsdSzSWCSuQTPSuNrZB9krzMLvKfrLSvynroPnSZPACE/dOi5JTc9LzS/fNENgHTgrBI8UuTqI7S2saw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfb5F/sc7FpdaSMfPMrJc3CkzXPgAenPhJ4HCWJeQ30/eIs40+o8SjF9WZpBFjJ2w==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
-    <script src="https://3dmol.org/build/3Dmol-min.js" defer></script>
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
         :root {
-            --primary: #0A61F7; --secondary: #39FF14; --accent: #0A61F7;
-            --border-glow: rgba(10, 97, 247, 0.5);
+            --primary: #0A61F7; --secondary: #0A61F7; --accent: #0A61F7;
+            --border-glow: rgba(10, 97, 247, 0.5); --primary-rgb: 10, 97, 247; --secondary-rgb: 10, 97, 247;
             --bg: #000000; --surface: rgba(10, 10, 10, 0.7); --glass: rgba(255, 255, 255, 0.02);
             --glass-strong: rgba(255, 255, 255, 0.05); --border: rgba(255, 255, 255, 0.08);
-            --text: #f0f0f0; --text-muted: #94a3b8; --radius-md: 8px; --radius-sm: 6px;
-            --transition-curve: cubic-bezier(0.25, 0.8, 0.25, 1);
-            --transition-color-slow: 15s ease-in-out;
+            --text: #f0f0f0; --text-muted: #94a3b8; --radius-lg: 24px; --radius-md: 16px; --radius-sm: 12px;
+            --shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+            --transition-curve: cubic-bezier(0.25, 0.8, 0.25, 1); 
+            --transition-color-slow: 120s ease-in-out;
+
+            /* iOS specific responsive variables */
+            --sidebar-width: 280px;
+            --header-height: 56px;
+            --safe-area-top: env(safe-area-inset-top, 0px);
+            --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-area-left: env(safe-area-inset-left, 0px);
+            --safe-area-right: env(safe-area-inset-right, 0px);
+        }
+
+        /* iOS Device Specific Adaptations */
+        @supports (-webkit-touch-callout: none) {
+            :root {
+                --header-height: calc(56px + var(--safe-area-top));
+            }
+        }
+
+        /* iPhone SE (1st gen, 5s) - 320px */
+        @media screen and (max-width: 320px) {
+            :root { --sidebar-width: 260px; --radius-lg: 18px; --radius-md: 14px; }
+            .welcome-title { font-size: 1.8rem; }
+            .sidebar { font-size: 14px; }
+        }
+
+        /* iPhone 6/7/8 - 375px */
+        @media screen and (max-width: 375px) and (min-width: 321px) {
+            :root { --sidebar-width: 270px; }
+        }
+
+        /* iPhone X/11/12/13/14 standard - 390px */
+        @media screen and (max-width: 414px) and (min-width: 376px) {
+            :root { --sidebar-width: 280px; }
+        }
+
+        /* iPhone Plus/Max models - 428px+ */
+        @media screen and (min-width: 415px) {
+            :root { --sidebar-width: 300px; }
+            .welcome-title { font-size: 2.4rem; }
+        }
+
+        /* Landscape orientation adjustments */
+        @media screen and (orientation: landscape) and (max-height: 500px) {
+            :root { --sidebar-width: 260px; --header-height: 44px; }
+            .welcome-screen { padding: 20px 15px; }
+            .welcome-title { font-size: 1.6rem; }
         }
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        html { height: 100%; height: -webkit-fill-available; }
+        html { height: 100%; height: -webkit-fill-available; scroll-behavior: smooth; }
         body {
             font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
             min-height: 100vh; min-height: -webkit-fill-available; overflow: hidden;
             -webkit-font-smoothing: antialiased; font-size: 15px;
         }
-        .aurora-background { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; overflow: hidden; }
-        .aurora { position: absolute; border-radius: 50%; mix-blend-mode: screen; filter: blur(120px); opacity: 0; transition: background-color var(--transition-color-slow), opacity 8s ease-in-out; animation: pulse 30s ease-in-out infinite alternate; }
+        .aurora-background { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; overflow: hidden; will-change: transform; }
+        .aurora { position: absolute; border-radius: 50%; mix-blend-mode: screen; filter: blur(120px); opacity: 0; transition: background-color var(--transition-color-slow), opacity 20s ease-in-out; animation: pulse 180s ease-in-out infinite alternate; will-change: transform, opacity; }
         .aurora.visible { opacity: 0.3; }
-        .aurora.one { width: 80vmax; height: 80vmax; animation-name: move-one, pulse; animation-duration: 1200s, 35s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate; }
-        .aurora.two { width: 70vmax; height: 70vmax; animation-name: move-two, pulse; animation-duration: 1050s, 40s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate; }
+        .aurora.one { width: 80vmax; height: 80vmax; animation-name: move-one, pulse; animation-duration: 2400s, 200s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate; }
+        .aurora.two { width: 70vmax; height: 70vmax; animation-name: move-two, pulse; animation-duration: 2100s, 220s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate; }
         @keyframes move-one { from { transform: translate(-20vw, -20vh) scale(1); } to { transform: translate(50vw, 80vh) scale(1.2); } }
         @keyframes move-two { from { transform: translate(80vw, 30vh) scale(1); } to { transform: translate(-10vw, 60vh) scale(1.3); } }
         @keyframes pulse { from { opacity: 0.2; } to { opacity: 0.4; } }
-
         .container { display: flex; min-height: 100vh; min-height: -webkit-fill-available; position: relative; }
-        
-        .header-title { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 15px var(--border-glow); transition: all var(--transition-color-slow); }
-        .ai-message strong { color: var(--accent); transition: color var(--transition-color-slow); }
-        
-        .sidebar { width: 260px; background: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-right: 1px solid var(--border); position: fixed; height: 100vh; height: -webkit-fill-available; z-index: 1000; transform: translateX(-100%); transition: transform 0.3s ease-in-out; display: flex; flex-direction: column; }
+
+        .welcome-title, .modal-title, .header-title,
+        .category-title i, .ai-message strong, .typing-dot {
+            transition: color var(--transition-color-slow), background var(--transition-color-slow), text-shadow var(--transition-color-slow);
+        }
+        .progress-fill { transition: background var(--transition-color-slow); }
+
+        .welcome-title, .modal-title, .header-title { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header-title { text-shadow: 0 0 15px var(--border-glow); }
+        .category-title i, .ai-message strong { color: var(--accent); }
+        .typing-dot { background-color: var(--primary); }
+        .service-item:hover { border-left-color: var(--primary); }
+
+        .sidebar { 
+            width: var(--sidebar-width); 
+            background: var(--surface); 
+            backdrop-filter: blur(60px) saturate(180%); 
+            border-right: 1px solid var(--border); 
+            overflow-x: hidden; 
+            position: fixed; 
+            height: 100vh; 
+            height: -webkit-fill-available; 
+            z-index: 1000; 
+            transform: translateX(-100%); 
+            transition: transform 0.4s var(--transition-curve); 
+            display: flex; 
+            flex-direction: column; 
+            will-change: transform;
+            padding-top: var(--safe-area-top);
+            padding-left: var(--safe-area-left);
+            padding-bottom: var(--safe-area-bottom);
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+        }
         .sidebar.open { transform: translateX(0); }
-        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.6); z-index: 999; opacity: 0; visibility: hidden; transition: opacity 0.3s ease-in-out; }
+        .sidebar.dragging { transition: none; }
+        .sidebar-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100vw; 
+            height: 100vh; 
+            background: rgba(0, 0, 0, 0.5); 
+            backdrop-filter: blur(10px); 
+            z-index: 999; 
+            opacity: 0; 
+            visibility: hidden; 
+            transition: opacity 0.4s ease, visibility 0.4s ease; 
+            will-change: opacity;
+            touch-action: none;
+        }
         .sidebar-overlay.active { opacity: 1; visibility: visible; }
-        .sidebar-header { padding: 16px; border-bottom: 1px solid var(--border); }
-        .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-        .logo-icon { width: 32px; height: 32px; color: var(--accent); transition: color var(--transition-color-slow); }
-        .logo-text h1 { font-size: 1.2rem; font-weight: 700; color: var(--text); }
-        .logo-text p { font-size: 0.75rem; color: var(--text-muted); }
-        .new-chat-btn { width: 100%; background-color: var(--glass-strong); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-sm); padding: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease-in-out; }
-        .new-chat-btn:hover { background-color: var(--glass); border-color: var(--accent); }
-        .sidebar-content { padding: 8px; flex-grow: 1; overflow-y: auto; }
-        .sidebar-footer { padding: 16px; border-top: 1px solid var(--border); }
-        .made-by { font-size: 0.75rem; color: var(--text-muted); text-align: center; }
-        .service-item { padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer; transition: background-color 0.2s ease-in-out; display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-        .service-item:hover, .service-item.active { background-color: var(--glass-strong); }
-        .service-icon { font-size: 1rem; color: var(--accent); width: 24px; text-align: center; transition: color var(--transition-color-slow); }
-        .service-info h4 { font-size: 0.9rem; font-weight: 500; }
-        .service-info p { font-size: 0.75rem; color: var(--text-muted); }
 
-        .main-content { flex: 1; display: flex; flex-direction: column; max-height: 100vh; max-height: -webkit-fill-available; overflow: hidden; }
-        .header { padding: 0 16px; height: 56px; background-color: var(--surface); backdrop-filter: blur(60px) saturate(180%); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-        .header-title { font-size: 1.1rem; font-weight: 600; }
-        .menu-toggle { background: none; border: none; color: var(--text); cursor: pointer; font-size: 1.2rem; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); }
-        .menu-toggle:hover { background-color: var(--glass-strong); }
+        /* iOS-style gesture indicator */
+        .gesture-indicator {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            width: 4px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 0 4px 4px 0;
+            transform: translateY(-50%) translateX(-2px);
+            opacity: 0;
+            transition: all 0.3s var(--transition-curve);
+            z-index: 1001;
+            pointer-events: none;
+        }
+        .gesture-indicator.visible {
+            opacity: 0.7;
+            transform: translateY(-50%) translateX(0);
+        }
 
-        .content-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-        .messages-container { padding: 16px; overflow-y: auto; flex: 1; }
-        .welcome-screen { text-align: center; max-width: 500px; margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; animation: fadeIn 0.5s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .welcome-title { font-size: 2.5rem; margin-bottom: 8px; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; transition: all var(--transition-color-slow); }
-        .welcome-subtitle { font-size: 1rem; line-height: 1.5; margin-bottom: 24px; color: var(--text-muted); }
-        
-        .message { margin-bottom: 24px; animation: messageSlideIn 0.4s ease-in-out; }
-        @keyframes messageSlideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Enhanced touch feedback */
+        .touch-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            pointer-events: none;
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+        }
+        @keyframes ripple {
+            to { transform: scale(4); opacity: 0; }
+        }
+        .sidebar-header { padding: 12px; border-bottom: 1px solid var(--border); }
+        .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .logo-icon { width: 28px; height: 28px; transition: transform 0.3s var(--transition-curve); }
+        .logo:hover .logo-icon { transform: scale(1.15) rotate(10deg); }
+        .logo-text h1 { font-size: 1.1rem; font-weight: 700; line-height: 1.1; color: rgba(255,255,255,0.9); background: none; -webkit-text-fill-color: initial; transition: none; }
+        .logo-text p { font-size: 0.7rem; color: var(--text-muted); margin-top: 1px; font-weight: 500; }
+        .new-chat-btn { width: 100%; background: var(--glass-strong); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-md); padding: 8px 10px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s var(--transition-curve); will-change: transform, box-shadow; }
+        .new-chat-btn:hover { transform: translateY(-2px); border-color: var(--border-glow); box-shadow: 0 4px 15px -5px rgba(0,0,0,0.4), 0 0 10px -5px var(--border-glow); }
+        .sidebar-content { padding: 12px; flex-grow: 1; overflow-y: auto; }
+        .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); }
+        .made-by { font-size: 0.7rem; color: var(--text-muted); text-align: center; }
+        .service-category { margin-bottom: 12px; }
+        .category-header { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; transition: all 0.2s var(--transition-curve); min-height: 40px; }
+        .category-header .fa-chevron-down { transition: transform 0.3s var(--transition-curve); }
+        .category-header:hover { background: var(--glass-strong); border-color: var(--border-glow); transform: translateY(-1px); }
+        .category-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.8rem; }
+        .category-services { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease-out; }
+        .category-services > div { overflow: hidden; }
+        .category-services.open { grid-template-rows: 1fr; }
+        .service-item { background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 4px; cursor: pointer; transition: all 0.2s var(--transition-curve); display: flex; align-items: center; gap: 8px; margin-left: 6px; border-left: 2px solid var(--border); min-height: 44px; will-change: transform; }
+        .service-item:hover { background: var(--glass-strong); border-color: transparent transparent transparent var(--primary); transform: translateX(4px); color: #fff; }
+        .service-icon { width: 28px; height: 28px; background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; color: var(--accent); transition: all 0.3s var(--transition-curve), color var(--transition-color-slow); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+        .service-item:hover .service-icon { transform: scale(1.1) rotate(5deg); box-shadow: 0 4px 10px var(--border-glow); border-color: var(--border-glow); }
+        .service-info h4 { font-size: 0.8rem; font-weight: 600; margin-bottom: 2px; }
+        .service-info p { font-size: 0.7rem; color: var(--text-muted); }
+        .main-content { 
+            flex: 1; 
+            margin-left: 0; 
+            display: flex; 
+            flex-direction: column; 
+            transition: margin-left 0.4s var(--transition-curve); 
+            min-height: 100vh; 
+            min-height: -webkit-fill-available; 
+            max-height: 100vh; 
+            max-height: -webkit-fill-available; 
+            overflow: hidden;
+            padding-right: var(--safe-area-right);
+        }
+        .header { 
+            padding: 8px 12px; 
+            height: var(--header-height); 
+            background: var(--surface); 
+            backdrop-filter: blur(60px) saturate(180%); 
+            border-bottom: 1px solid var(--border); 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100;
+            padding-top: calc(8px + var(--safe-area-top));
+            touch-action: manipulation;
+        }
+        .header-title { font-size: 1rem; font-weight: 600; margin: 0; }
+        .menu-toggle { 
+            background: var(--glass-strong); 
+            border: 1px solid var(--border); 
+            border-radius: var(--radius-sm); 
+            padding: 6px; 
+            color: var(--text); 
+            cursor: pointer; 
+            transition: all 0.2s var(--transition-curve); 
+            font-size: 0.9rem; 
+            width: 36px; 
+            height: 36px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            will-change: transform;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .menu-toggle:active { background: var(--glass-strong); border-color: var(--border-glow); transform: scale(0.95); }
+        @media (hover: hover) {
+            .menu-toggle:hover { background: var(--glass-strong); border-color: var(--border-glow); transform: scale(1.05); }
+        }
+        .chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .messages-container { padding: 12px; overflow-y: auto; flex: 1; }
+        .welcome-screen { text-align: center; max-width: 500px; margin: 0 auto; padding: 30px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; animation: fadeIn 1s var(--transition-curve); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .welcome-title { font-size: 2.2rem; margin-bottom: 0.5rem; font-weight: 800; }
+        .welcome-subtitle { font-size: 0.9rem; line-height: 1.5; margin-bottom: 1.2rem; color: var(--text-muted); }
+        .start-btn { padding: 10px 20px; font-size: 0.9rem; min-height: 42px; background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text); font-weight: 600; cursor: pointer; transition: all 0.2s var(--transition-curve); display: inline-flex; align-items: center; gap: 8px; }
+        .start-btn:hover { border-color: var(--border-glow); transform: translateY(-2px) scale(1.03); }
+        .message { margin-bottom: 20px; animation: messageSlideIn 0.4s var(--transition-curve); }
+        @keyframes messageSlideIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
         .user-message { display: flex; justify-content: flex-end; }
-        .user-bubble { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; padding: 10px 16px; border-radius: 18px 18px 4px 18px; max-width: 80%; font-weight: 500; font-size: 0.95rem; line-height: 1.5; transition: background var(--transition-color-slow); }
-        .ai-message { display: flex; flex-direction: column; max-width: 95%; }
-        .ai-content { background: var(--glass); border: 1px solid var(--border); border-radius: 4px 18px 18px 18px; padding: 12px 16px; line-height: 1.6; font-size: 0.95rem; }
-        .ai-content pre { background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin: 12px 0; font-size: 0.85rem; overflow-x: auto; }
+        .user-bubble { color: #fff; padding: 10px 14px; border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg); max-width: 80%; font-weight: 500; font-size: 0.9rem; line-height: 1.4; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .ai-message { display: flex; flex-direction: column; max-width: 90%; }
+        .ai-content { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm); padding: 10px 14px; line-height: 1.5; font-size: 0.9rem; }
+        .ai-content pre { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin: 12px 0; font-size: 0.85rem; overflow-x: auto; }
         .ai-content code { font-family: 'SF Mono', 'Fira Code', monospace; }
-        .ai-content a { color: var(--accent); text-decoration: none; transition: color var(--transition-color-slow); }
-        .ai-content a:hover { text-decoration: underline; }
-
-        .input-area { padding: 12px 16px; background-color: var(--surface); backdrop-filter: blur(30px) saturate(150%); border-top: 1px solid var(--border); flex-shrink: 0; }
-        @supports (padding: max(0px)) { .input-area { padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
-        .input-wrapper { display: flex; gap: 12px; align-items: flex-end; }
-        .message-input { flex: 1; background-color: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; color: var(--text); font-size: 1rem; resize: none; outline: none; transition: border-color 0.2s ease-in-out; min-height: 44px; max-height: 200px; font-family: inherit; }
-        .message-input:focus { border-color: var(--accent); }
-        .send-btn { width: 44px; height: 44px; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background-color: var(--glass-strong); color: var(--text-muted); transition: all 0.2s ease-in-out; font-size: 1rem; flex-shrink: 0; }
-        .send-btn.active { background-color: var(--accent); color: #fff; border-color: var(--accent); }
-        
-        .loading-indicator { text-align: center; padding: 20px; color: var(--text-muted); }
-        .spinner { border: 4px solid var(--glass-strong); border-top: 4px solid var(--accent); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 10px; transition: border-top-color var(--transition-color-slow); }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
-        /* Dinamikus űrlap stílusok */
-        .prediction-form-container { padding: 24px; overflow-y: auto; flex: 1; animation: fadeIn 0.5s ease-in-out; }
-        .form-section { margin-bottom: 24px; }
-        .form-section h3 { font-size: 1.2rem; margin-bottom: 16px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-        .chain-item { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--glass); border: 1px solid var(--border); padding: 16px; border-radius: var(--radius-md); margin-bottom: 12px; }
-        .chain-item > div { display: flex; flex-direction: column; flex-grow: 1; }
-        .chain-item label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
-        .chain-input, .chain-select { width: 100%; background-color: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; color: var(--text); font-size: 0.9rem; }
-        .chain-input:focus, .chain-select:focus { border-color: var(--accent); outline: none; }
-        .chain-id-input { flex-grow: 0 !important; width: 70px !important; }
-        .remove-chain-btn { background: none; border: none; color: #f85149; cursor: pointer; font-size: 1.1rem; padding: 5px; transition: color 0.2s ease-in-out; }
-        .remove-chain-btn:hover { color: #ff6a64; }
-        .form-actions { display: flex; gap: 12px; margin-top: 16px; }
-        .form-btn { padding: 10px 20px; font-size: 0.95rem; background-color: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-weight: 600; cursor: pointer; transition: all 0.2s ease-in-out; display: inline-flex; align-items: center; gap: 8px; }
-        .form-btn.primary { background-color: var(--accent); border-color: var(--accent); color: #fff; }
-        .form-btn:hover { transform: translateY(-1px); }
-        .form-btn.primary:hover { filter: brightness(1.2); }
-
-        .viewer-container { width: 100%; height: 500px; position: relative; background: rgba(0,0,0,0.2); border-radius: var(--radius-md); margin-top: 16px; border: 1px solid var(--border); }
-        .pae-canvas { margin-top: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+        .input-area { 
+            padding: 8px 12px; 
+            background: rgba(5, 2, 10, 0.5); 
+            backdrop-filter: blur(30px) saturate(150%); 
+            border-top: 1px solid var(--border); 
+            position: sticky; 
+            bottom: 0; 
+            z-index: 50; 
+            flex-shrink: 0;
+            padding-bottom: calc(8px + var(--safe-area-bottom));
+            touch-action: manipulation;
+        }
+        .input-wrapper { display: flex; gap: 8px; align-items: flex-end; }
+        .deep-search-toggle { width: 40px; height: 40px; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9rem; color: var(--text-muted); transition: all 0.2s var(--transition-curve); flex-shrink: 0; }
+        .deep-search-toggle:hover, .deep-search-toggle.active { background: var(--glass-strong); border-color: var(--primary); color: var(--primary); transform: scale(1.05); }
+        .message-input { 
+            flex: 1; 
+            background: var(--glass-strong); 
+            border: 1px solid var(--border); 
+            border-radius: 20px; 
+            padding: 10px 14px; 
+            color: var(--text); 
+            font-size: 0.9rem; 
+            resize: none; 
+            outline: none; 
+            transition: all 0.2s var(--transition-curve); 
+            min-height: 40px; 
+            max-height: 140px; 
+            font-family: inherit; 
+            line-height: 1.4;
+            -webkit-appearance: none;
+            -webkit-user-select: text;
+            touch-action: manipulation;
+        }
+        .send-btn-container { width: 40px; height: 40px; flex-shrink: 0; }
+        .send-btn { width: 100%; height: 100%; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--glass-strong); color: var(--text-muted); transition: all 0.2s var(--transition-curve); font-size: 0.9rem; }
+        .send-btn.active { color: var(--primary); border-color: var(--primary); }
+        .send-btn:hover { transform: scale(1.05); border-color: var(--primary); color: var(--primary);}
+        .typing-indicator { display: flex; gap: 6px; }
+        .typing-dot { width: 7px; height: 7px; border-radius: 50%; animation: typing-bounce 1.4s infinite ease-in-out; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing-bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); } }
     </style>
 </head>
 
@@ -135,39 +334,70 @@
         <div class="aurora two"></div>
     </div>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="gesture-indicator" id="gestureIndicator"></div>
+
     <div class="container">
-        <aside class="sidebar" id="sidebar">
+        <aside class="sidebar" id="sidebar" role="navigation">
             <header class="sidebar-header">
                 <div class="logo">
                     <div class="logo-icon" id="logo-icon-container"></div>
-                    <div class="logo-text"><h1>JADED</h1><p>Deep Discovery AI</p></div>
+                    <div class="logo-text">
+                        <h1>JADED</h1>
+                        <p>Deep Discovery AI</p>
+                    </div>
                 </div>
-                <button class="new-chat-btn" onclick="newChat()"><i class="fas fa-plus"></i> Új beszélgetés</button>
+                <button class="new-chat-btn" onclick="newChat()">
+                    <i class="fas fa-plus"></i>
+                    Új beszélgetés
+                </button>
             </header>
             <div class="sidebar-content" id="sidebarContent"></div>
-            <footer class="sidebar-footer"><p class="made-by">JADED v3 by Sándor Kollár</p></footer>
+            <footer class="sidebar-footer">
+                <p class="made-by">JADED Multi-Language Platform</p>
+            </footer>
         </aside>
 
-        <main class="main-content">
+        <main class="main-content" id="mainContent">
             <header class="header">
-                <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
-                <h1 class="header-title" id="headerTitle">JADED AI Platform</h1>
+                <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menü megnyitása/bezárása">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="header-title">JADED AI Platform</h1>
             </header>
 
-            <div class="content-area" id="contentArea">
-                <div class="prediction-form-container" id="predictionFormContainer" style="display: none;"></div>
-                <div class="messages-container" id="messagesContainer">
-                    <div class="welcome-screen" id="welcomeScreen">
+            <div class="chat-area">
+                <section class="messages-container" id="messagesContainer" aria-live="polite">
+                    <header class="welcome-screen" id="welcomeScreen">
                         <h1 class="welcome-title">JADED</h1>
-                        <p class="welcome-subtitle">Fejlett AI asszisztensed, a Deep Discovery erejével.</p>
-                    </div>
-                </div>
-                <div class="input-area" id="inputArea">
+                        <p class="welcome-subtitle">
+                            10 nyelv, 1 platform. Deep Discovery a tudományos kutatáshoz.
+                        </p>
+                        <button class="start-btn" onclick="hideWelcome()">
+                            <i class="fas fa-rocket"></i>
+                            Kezdjük el!
+                        </button>
+                    </header>
+                </section>
+
+                <footer class="input-area">
                     <div class="input-wrapper">
-                        <textarea class="message-input" id="messageInput" placeholder="Írj egy üzenetet..." rows="1"></textarea>
-                        <button class="send-btn" id="sendBtn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                        <button class="deep-search-toggle" id="deepSearchToggle" onclick="toggleDeepSearch()" title="AlphaFold 3 aktiválása" aria-label="AlphaFold 3 aktiválása">
+                            <i class="fas fa-microscope"></i>
+                        </button>
+                        <textarea 
+                            class="message-input" 
+                            id="messageInput" 
+                            placeholder="Írj egy üzenetet..."
+                            rows="1"
+                            aria-label="Üzenet beviteli mező"
+                        ></textarea>
+                        <div class="send-btn-container">
+                            <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Üzenet küldése">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
                     </div>
-                </div>
+                </footer>
             </div>
         </main>
     </div>
@@ -175,220 +405,321 @@
     <script>
         // --- Globális Állapot és Konfiguráció ---
         const AppState = {
-            isSubmitting: false,
-            selectedService: 'general',
-            currentView: 'chat' // 'chat' vagy 'form'
+            isTyping: false,
+            userId: 'user_' + Math.random().toString(36).substr(2, 9),
+            selectedService: 'general', 
+            isDeepSearchActive: false,
         };
-        const API_BASE_URL = '/api'; 
+        const API_BASE_URL = '';  // Using same-origin requests
 
         // --- DOM Elemek Gyors Elérése ---
         const getEl = (id) => document.getElementById(id);
-        const sidebar = getEl('sidebar'), sidebarOverlay = getEl('sidebarOverlay'),
-              sidebarContent = getEl('sidebarContent'),
-              messagesContainer = getEl('messagesContainer'), messageInput = getEl('messageInput'),
-              sendBtn = getEl('sendBtn'), headerTitle = getEl('headerTitle'),
-              contentArea = getEl('contentArea'),
-              predictionFormContainer = getEl('predictionFormContainer');
-        let welcomeScreen = getEl('welcomeScreen');
+        const sidebar = getEl('sidebar'), sidebarOverlay = getEl('sidebarOverlay');
+        const messagesContainer = getEl('messagesContainer'), welcomeScreen = getEl('welcomeScreen');
+        const messageInput = getEl('messageInput'), sendBtn = getEl('sendBtn');
+        const deepSearchToggle = getEl('deepSearchToggle');
 
-        // --- Téma Kezelő ---
-        class DynamicThemeManager {
-            constructor() {
-                this.root = document.documentElement;
-                this.auroraBlobs = document.querySelectorAll('.aurora-background .aurora');
-                this.colorPairs = [
-                    { primary: '#0A61F7', secondary: '#39FF14' }, { primary: '#0A61F7', secondary: '#FF2D55' },
-                    { primary: '#FF2D55', secondary: '#AF52DE' }, { primary: '#AF52DE', secondary: '#E51284' },
-                    { primary: '#E51284', secondary: '#0A61F7' }, { primary: '#39FF14', secondary: '#FFFF00' }
-                ];
-                this.currentIndex = 0;
-                this.updateColors(this.colorPairs[0]);
-                setInterval(this.cyclePalette, 30000);
-                setTimeout(() => this.auroraBlobs.forEach(b => b.classList.add('visible')), 500);
+        // --- Mikroszervizek definíciója ---
+        const MICROSERVICES = {
+            'alphafold': {
+                name: 'AlphaFold 3',
+                icon: '🧬',
+                port: 8001,
+                language: 'Julia',
+                description: 'Protein szerkezet predikció',
+                category: 'bioinformatics'
+            },
+            'alphagenome': {
+                name: 'AlphaGenome', 
+                icon: '🧬',
+                port: 8002,
+                language: 'Clojure',
+                description: 'Genomikai elemzés',
+                category: 'bioinformatics'
+            },
+            'gcp-client': {
+                name: 'GCP Client',
+                icon: '☁️',
+                port: 8003,
+                language: 'Nim',
+                description: 'Cloud műveletek',
+                category: 'infrastructure'
+            },
+            'federated-learning': {
+                name: 'Federated Learning',
+                icon: '🤖',
+                port: 8004,
+                language: 'Pony',
+                description: 'Federated tanítás',
+                category: 'ai'
+            },
+            'system-utils': {
+                name: 'System Utils',
+                icon: '🔧',
+                port: 8005,
+                language: 'Zig',
+                description: 'Rendszer eszközök',
+                category: 'infrastructure'
+            },
+            'logic-engine': {
+                name: 'Logic Engine',
+                icon: '📚',
+                port: 8006,
+                language: 'Prolog',
+                description: 'Logikai következtetés',
+                category: 'ai'
+            },
+            'stats-engine': {
+                name: 'Statistics Engine',
+                icon: '📊',
+                port: 8007,
+                language: 'J',
+                description: 'Statisztikai számítás',
+                category: 'analytics'
+            },
+            'visualization': {
+                name: 'Visualization',
+                icon: '🎨',
+                port: 8008,
+                language: 'Pharo',
+                description: 'Interaktív vizualizáció',
+                category: 'visualization'
+            },
+            'api-gateway': {
+                name: 'API Gateway',
+                icon: '🧠',
+                port: 4000,
+                language: 'Elixir',
+                description: 'API átjáró és chat',
+                category: 'infrastructure'
+            },
+            'protocol-engine': {
+                name: 'Protocol Engine',
+                icon: '⚙️',
+                port: 8010,
+                language: 'Haskell',
+                description: 'Protokoll validáció',
+                category: 'infrastructure'
             }
-            updateColors = (pair) => {
-                const primaryRGB = this.hexToRgb(pair.primary);
-                this.root.style.setProperty('--primary', pair.primary);
-                this.root.style.setProperty('--secondary', pair.secondary);
-                this.root.style.setProperty('--accent', pair.primary);
-                this.root.style.setProperty('--border-glow', `rgba(${primaryRGB}, 0.5)`);
-                this.auroraBlobs.forEach((blob, i) => {
-                    blob.style.backgroundColor = i % 2 === 0 ? pair.primary : pair.secondary;
-                });
-            };
-            hexToRgb = (hex) => {
-                let r=0,g=0,b=0;
-                if(hex.length==7){r=parseInt(hex.substring(1,3),16);g=parseInt(hex.substring(3,5),16);b=parseInt(hex.substring(5,7),16);}
-                return `${r},${g},${b}`;
-            };
-            cyclePalette = () => { 
-                this.currentIndex = (this.currentIndex + 1) % this.colorPairs.length; 
-                this.updateColors(this.colorPairs[this.currentIndex]); 
-            };
-        }
+        };
 
-        // --- Logo SVG Generálás ---
+        // --- SVG Logo létrehozása ---
         function createSVGLogo() {
             const logoContainer = getEl('logo-icon-container');
-            if (logoContainer) {
-                logoContainer.innerHTML = `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="none" rx="22"/><path d="M 30 28 C 30 50 50 72 70 72" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="30" cy="72" r="6" fill="currentColor"/></svg>`;
-            }
+            if (!logoContainer) return;
+
+            logoContainer.innerHTML = `
+                <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="28" height="28" rx="6" fill="#0A61F7" fill-opacity="0.1"/>
+                    <path d="M 8 8 C 8 14 14 20 20 20" stroke="#0A61F7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="8" cy="20" r="1.5" fill="#0A61F7"/>
+                    <circle cx="20" cy="8" r="1.5" fill="#0A61F7" opacity="0.6"/>
+                </svg>
+            `;
         }
 
-        // --- API Kommunikáció ---
-        async function fetchAPI(endpoint, options = {}) {
-            AppState.isSubmitting = true;
-            updateUIState();
-            try {
-                const url = `${API_BASE_URL}${endpoint}`;
-                const response = await fetch(url, {
-                    method: 'POST',
-                    ...options,
-                    headers: { 'Content-Type': 'application/json', ...options.headers }
-                });
-                if (!response.ok) {
-                    const errorText = await response.text();
-                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+        // --- Szolgáltatások betöltése a sidebar-ba ---
+        function loadServices() {
+            const sidebarContent = getEl('sidebarContent');
+            if (!sidebarContent) return;
+
+            const categories = {
+                'bioinformatics': { name: 'Bioinformatika', icon: 'fas fa-dna' },
+                'ai': { name: 'Mesterséges Intelligencia', icon: 'fas fa-brain' },
+                'analytics': { name: 'Adatelemzés', icon: 'fas fa-chart-bar' },
+                'visualization': { name: 'Vizualizáció', icon: 'fas fa-image' },
+                'infrastructure': { name: 'Infrastruktúra', icon: 'fas fa-server' }
+            };
+
+            let html = '';
+            
+            Object.entries(categories).forEach(([categoryKey, category]) => {
+                const services = Object.entries(MICROSERVICES).filter(([_, service]) => service.category === categoryKey);
+                
+                if (services.length > 0) {
+                    html += `
+                        <div class="service-category">
+                            <div class="category-header" onclick="toggleCategory('${categoryKey}')">
+                                <div class="category-title">
+                                    <i class="${category.icon}"></i>
+                                    <span>${category.name}</span>
+                                </div>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="category-services" id="category-${categoryKey}">
+                                <div>
+                    `;
+                    
+                    services.forEach(([serviceKey, service]) => {
+                        html += `
+                            <div class="service-item" onclick="selectService('${serviceKey}')">
+                                <div class="service-icon">${service.icon}</div>
+                                <div class="service-info">
+                                    <h4>${service.name}</h4>
+                                    <p>${service.language} • ${service.description}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `
+                                </div>
+                            </div>
+                        </div>
+                    `;
                 }
-                if (response.headers.get("content-type")?.includes("application/json")) {
-                    return await response.json();
-                }
-                return await response.text();
-            } catch (error) {
-                console.error('API Hiba:', error);
-                addAiMessage(`**Hiba:** Hiba történt a szerverrel való kommunikáció során. Részletek: *${error.message}*`);
-                throw error;
-            } finally {
-                AppState.isSubmitting = false;
-                updateUIState();
+            });
+
+            sidebarContent.innerHTML = html;
+        }
+
+        // --- Category toggle ---
+        function toggleCategory(categoryKey) {
+            const categoryElement = getEl(`category-${categoryKey}`);
+            const isOpen = categoryElement.classList.contains('open');
+            
+            // Close all categories first
+            document.querySelectorAll('.category-services').forEach(el => {
+                el.classList.remove('open');
+            });
+            
+            // Toggle clicked category
+            if (!isOpen) {
+                categoryElement.classList.add('open');
             }
         }
 
-        // --- UI Kezelő Függvények ---
-        function toggleSidebar() { sidebar.classList.toggle('open'); sidebarOverlay.classList.toggle('active'); }
-        function closeSidebar() { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); }
-        function hideWelcome() { if (welcomeScreen) { welcomeScreen.style.display = 'none'; welcomeScreen = null; } }
-
-        function setView(view) {
-            AppState.currentView = view;
-            const chatElements = [messagesContainer, getEl('inputArea')];
-            if (view === 'form') {
-                chatElements.forEach(el => el.style.display = 'none');
-                predictionFormContainer.style.display = 'flex';
-                predictionFormContainer.style.flexDirection = 'column';
-            } else { // 'chat'
-                chatElements.forEach(el => el.style.display = 'flex');
-                getEl('inputArea').style.display = 'block';
-                messagesContainer.style.flexDirection = 'column';
-                predictionFormContainer.style.display = 'none';
-                predictionFormContainer.innerHTML = '';
-            }
+        // --- Service selection ---
+        function selectService(serviceKey) {
+            AppState.selectedService = serviceKey;
+            const service = MICROSERVICES[serviceKey];
+            
+            addAiMessage(`${service.icon} **${service.name}** szolgáltatás kiválasztva!\n\n**Nyelv:** ${service.language}\n**Port:** ${service.port}\n**Leírás:** ${service.description}\n\nMost használhatod ezt a szolgáltatást a kérdéseidhez.`);
+            closeSidebar();
         }
 
+        // --- Sidebar funkcionalitás ---
+        function toggleSidebar() {
+            sidebar.classList.toggle('open');
+            sidebarOverlay.classList.toggle('active');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+        }
+
+        // --- Deep Search toggle ---
+        function toggleDeepSearch() {
+            AppState.isDeepSearchActive = !AppState.isDeepSearchActive;
+            deepSearchToggle.classList.toggle('active', AppState.isDeepSearchActive);
+            deepSearchToggle.title = AppState.isDeepSearchActive ? 'AlphaFold 3 aktív' : 'AlphaFold 3 aktiválása';
+        }
+
+        // --- Welcome screen elrejtése ---
+        function hideWelcome() {
+            welcomeScreen.style.display = 'none';
+        }
+
+        // --- Új chat ---
         function newChat() {
             messagesContainer.innerHTML = '';
-            const newWelcomeScreen = document.createElement('div');
-            newWelcomeScreen.className = 'welcome-screen';
-            newWelcomeScreen.id = 'welcomeScreen';
-            newWelcomeScreen.innerHTML = `<h1 class="welcome-title">JADED</h1><p class="welcome-subtitle">Készen állok a következő feladatra. Válassz egy szolgáltatást, vagy kérdezz bármit!</p>`;
-            messagesContainer.appendChild(newWelcomeScreen);
-            welcomeScreen = getEl('welcomeScreen');
-            messageInput.value = '';
-            messageInput.dispatchEvent(new Event('input'));
-            messageInput.focus();
+            welcomeScreen.style.display = 'flex';
             closeSidebar();
-            setView('chat');
-            headerTitle.innerText = 'JADED AI Platform';
-            document.querySelectorAll('.service-item.active').forEach(el => el.classList.remove('active'));
         }
 
-        function updateUIState() {
-            sendBtn.disabled = AppState.isSubmitting || messageInput.value.trim().length === 0;
-            if (AppState.isSubmitting) {
-                sendBtn.innerHTML = `<div class="spinner" style="width: 20px; height: 20px; border-width: 2px;"></div>`;
-            } else {
-                sendBtn.innerHTML = `<i class="fas fa-paper-plane"></i>`;
-            }
-        }
-
-        // --- Szolgáltatások ---
-        const services = [
-            { id: 'chat', name: 'Általános Csevegés', desc: 'Beszélgetés bármilyen témáról', icon: 'fa-comments' },
-            { id: 'protein_prediction', name: 'Fehérje Predikció', desc: 'Egyszerű fehérje szerkezet becslés', icon: 'fa-cube' },
-            { id: 'genome_prediction', name: 'Genom Elemzés', desc: 'DNS/RNS szekvencia analízis', icon: 'fa-dna' },
-            { id: 'complex_prediction', name: 'Komplex Predikció', desc: 'Többláncú komplexek modellezése', icon: 'fa-cubes' }
-        ];
-
-        function loadServices() {
-            sidebarContent.innerHTML = services.map(s => `
-                <div class="service-item" id="service-${s.id}" onclick="selectService('${s.id}', '${s.name}')">
-                    <div class="service-icon"><i class="fas ${s.icon}"></i></div>
-                    <div class="service-info"><h4>${s.name}</h4><p>${s.desc}</p></div>
-                </div>
-            `).join('');
-        }
-
-        function selectService(serviceId, serviceName) {
-            AppState.selectedService = serviceId;
-            headerTitle.innerText = serviceName;
-            hideWelcome();
-            closeSidebar();
-            
-            document.querySelectorAll('.service-item.active').forEach(el => el.classList.remove('active'));
-            getEl(`service-${serviceId}`).classList.add('active');
-
-            if (serviceId === "chat") {
-                setView('chat');
-                addAiMessage("Miben segíthetek?");
-                messageInput.focus();
-            } else {
-                setView('form');
-                renderPredictionForm(serviceId);
-            }
-        }
-
-        // --- Üzenetküldés és Feldolgozás ---
+        // --- Üzenet küldés ---
         async function sendMessage() {
             const message = messageInput.value.trim();
-            if (!message || AppState.isSubmitting) return;
+            if (!message || AppState.isTyping) return;
 
-            hideWelcome();
-            addUserMessage(message);
-            messageInput.value = '';
-            messageInput.dispatchEvent(new Event('input'));
-            
-            showLoadingIndicator('AI válasz generálása...');
-            try {
-                const responseStream = await fetch(`${API_BASE_URL}/chat`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: message, fingerprint: "JADED_AI_2025_XAI_PROTECTED_987654321" })
-                });
-
-                if (!responseStream.ok) {
-                    const errorText = await responseStream.text();
-                    throw new Error(`HTTP ${responseStream.status}: ${errorText}`);
-                }
-                
-                const reader = responseStream.body.getReader();
-                const decoder = new TextDecoder();
-                let aiResponse = '';
-                const messageDiv = addAiMessage(''); // Üres üzenet hozzáadása
-                const contentDiv = messageDiv.querySelector('.ai-content');
-
-                while (true) {
-                    const { value, done } = await reader.read();
-                    if (done) break;
-                    aiResponse += decoder.decode(value, { stream: true });
-                    contentDiv.innerHTML = marked.parse(aiResponse);
-                }
-                hideLoadingIndicator();
-            } catch (error) {
-                 hideLoadingIndicator();
-                 addAiMessage(`**Hiba:** Nem sikerült kapcsolódni a csevegő szolgáltatáshoz. Részletek: *${error.message}*`);
+            if (AppState.isDeepSearchActive) {
+                addUserMessage(`🔬 Deep Search: ${message}`);
+                messageInput.value = '';
+                messageInput.dispatchEvent(new Event('input'));
+                toggleDeepSearch();
+                await handleAlphaFoldAnalysis(message);
+            } else {
+                addUserMessage(message);
+                messageInput.value = '';
+                messageInput.dispatchEvent(new Event('input'));
+                await handleChatMessage(message);
             }
         }
 
+        // --- Chat kezelés ---
+        async function handleChatMessage(message) {
+            hideWelcome();
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        message: message, 
+                        user_id: AppState.userId,
+                        selected_service: AppState.selectedService
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: Szerver hiba`);
+                }
+
+                const data = await response.json();
+                hideTypingIndicator();
+
+                if (data.response) {
+                    addAiMessage(data.response);
+                } else {
+                    addAiMessage("Üres válasz érkezett a szervertől.");
+                }
+
+            } catch (error) {
+                console.error("Chat hiba:", error);
+                hideTypingIndicator();
+                addAiMessage(`Hiba történt: ${error.message}\n\nA mikroszervizek előkészítés alatt állnak. Próbáld később!`);
+            }
+        }
+
+        // --- AlphaFold 3 elemzés ---
+        async function handleAlphaFoldAnalysis(query) {
+            hideWelcome();
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/api/alphafold', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: AlphaFold szerver hiba`);
+                }
+
+                const data = await response.json();
+                hideTypingIndicator();
+
+                if (data.analysis) {
+                    addAiMessage(`🧬 **AlphaFold 3 Elemzés:**\n\n${data.analysis}`);
+                    
+                    if (data.structure_data) {
+                        addAiMessage(`**Szerkezeti adatok:**\n\`\`\`json\n${JSON.stringify(data.structure_data, null, 2)}\n\`\`\``);
+                    }
+                } else {
+                    addAiMessage("🧬 AlphaFold 3 elemzés befejezve, de nem található részletes eredmény.");
+                }
+
+            } catch (error) {
+                console.error("AlphaFold hiba:", error);
+                hideTypingIndicator();
+                addAiMessage(`🧬 AlphaFold 3 hiba: ${error.message}\n\nA Julia mikroszerviz előkészítés alatt áll.`);
+            }
+        }
+
+        // --- Üzenet megjelenítés ---
         function addUserMessage(message) {
             const messageDiv = document.createElement('div');
             messageDiv.className = 'message user-message';
@@ -400,219 +731,195 @@
         function addAiMessage(content) {
             const messageDiv = document.createElement('div');
             messageDiv.className = 'message ai-message';
-            const parsedContent = window.marked ? marked.parse(content) : escapeHtml(content);
-            messageDiv.innerHTML = `<div class="ai-content">${parsedContent}</div>`;
+            
+            // Process markdown
+            const processedContent = window.marked ? marked.parse(content) : escapeHtml(content);
+            
+            messageDiv.innerHTML = `<div class="ai-content">${processedContent}</div>`;
             messagesContainer.appendChild(messageDiv);
+
+            // Apply syntax highlighting if available
+            if (window.hljs) {
+                messageDiv.querySelectorAll('pre code').forEach(el => {
+                    hljs.highlightElement(el);
+                });
+            }
+
             scrollToBottom();
-            return messageDiv;
         }
 
-        function showLoadingIndicator(text = 'Feldolgozás...') {
-            hideLoadingIndicator(); // Eltávolítja a korábbit, ha van
-            const indicator = document.createElement('div');
-            indicator.id = 'loadingIndicator';
-            indicator.className = 'loading-indicator';
-            indicator.innerHTML = `<div class="spinner"></div><p>${text}</p>`;
-            contentArea.appendChild(indicator);
+        function showTypingIndicator() {
+            AppState.isTyping = true;
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai-message';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="ai-content">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            scrollToBottom();
         }
 
-        function hideLoadingIndicator() {
-            getEl('loadingIndicator')?.remove();
+        function hideTypingIndicator() {
+            AppState.isTyping = false;
+            const typingDiv = document.getElementById('typing-indicator');
+            if (typingDiv) {
+                typingDiv.remove();
+            }
         }
-        
-        // --- Segédfüggvények ---
+
+        function scrollToBottom() {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
         function escapeHtml(text) {
             const div = document.createElement('div');
-            div.textContent = String(text);
+            div.textContent = text;
             return div.innerHTML;
         }
-        function scrollToBottom() { messagesContainer.scrollTo({ top: messagesContainer.scrollHeight, behavior: 'smooth' }); }
 
-        // --- Eseménykezelők ---
-        function setupEventListeners() {
-            messageInput.addEventListener('input', () => {
-                sendBtn.classList.toggle('active', messageInput.value.trim().length > 0);
-            });
-            messageInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!sendBtn.disabled) sendMessage(); }
-            });
-            sidebarOverlay.addEventListener('click', closeSidebar);
-        }
+        // --- Input kezelés ---
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 140) + 'px';
 
-        // --- Predikciós űrlap és eredmények ---
-        let chainCounter = 0;
-        function renderPredictionForm(serviceId) {
-            chainCounter = 0;
-            let formHTML = `<form onsubmit="event.preventDefault(); submitPrediction('${serviceId}');">`;
-            
-            if (serviceId === 'protein_prediction') {
-                formHTML += `<div class="form-section"><h3>Fehérje adatok</h3>`;
-                formHTML += createChainItemHTML('protein', true);
-            } else if (serviceId === 'genome_prediction') {
-                formHTML += `<div class="form-section"><h3>Genomikai adatok</h3>`;
-                formHTML += createChainItemHTML('dna', true);
-                formHTML += `<div><label for="organism">Organizmus</label><input id="organism" class="chain-input" required value="homo_sapiens"></div>`;
-                formHTML += `<div><label for="tissue_type">Szövet típus</label><input id="tissue_type" class="chain-input" required value="liver"></div>`;
-            } else if (serviceId === 'complex_prediction') {
-                formHTML += `<div class="form-section"><h3>Komplex komponensek</h3><div id="chainsContainer">`;
-                formHTML += createChainItemHTML('protein');
-                formHTML += `</div><div class="form-actions"><button type="button" class="form-btn" onclick="addChain()"><i class="fas fa-plus"></i> Lánc hozzáadása</button></div></div>`;
+            const hasContent = this.value.trim().length > 0;
+            sendBtn.classList.toggle('active', hasContent);
+        });
+
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
             }
-            formHTML += `<div class="form-actions"><button type="submit" class="form-btn primary"><i class="fas fa-cogs"></i> Predikció indítása</button></div></form>`;
-            predictionFormContainer.innerHTML = formHTML;
-        }
+        });
 
-        function createChainItemHTML(type = 'protein', isSingle = false) {
-            chainCounter++;
-            const chainId = String.fromCharCode(64 + chainCounter);
-            let removeButton = isSingle ? '' : `<button type="button" class="remove-chain-btn" onclick="this.parentElement.remove()"><i class="fas fa-trash-alt"></i></button>`;
-            
-            return `
-                <div class="chain-item" data-chain-id="${chainCounter}">
-                    <div>
-                        <label>Típus</label>
-                        <select class="chain-select chain-type" onchange="updateInputPlaceholder(this)">
-                            <option value="protein" ${type === 'protein' ? 'selected' : ''}>Fehérje</option>
-                            <option value="rna" ${type === 'rna' ? 'selected' : ''}>RNS</option>
-                            <option value="dna" ${type === 'dna' ? 'selected' : ''}>DNS</option>
-                            <option value="ligand" ${type === 'ligand' ? 'selected' : ''}>Ligandum</option>
-                        </select>
-                    </div>
-                    <div style="flex-basis: 100%; min-width: 200px;">
-                        <label>Szekvencia / Azonosító</label>
-                        <textarea class="chain-input chain-sequence" rows="3" placeholder="Adja meg a fehérje szekvenciát..." required></textarea>
-                    </div>
-                    <div><label>ID</label><input type="text" class="chain-input chain-id-input" value="${chainId}" required></div>
-                    ${removeButton}
-                </div>`;
-        }
-        
-        function updateInputPlaceholder(selectElement) {
-            const sequenceInput = selectElement.closest('.chain-item').querySelector('.chain-sequence');
-            const placeholders = { protein: "Adja meg a fehérje szekvenciát...", rna: "Adja meg az RNS szekvenciát...", dna: "Adja meg a DNS szekvenciát...", ligand: "Adja meg a SMILES vagy CCD kódot..." };
-            sequenceInput.placeholder = placeholders[selectElement.value];
-        }
+        // --- Sidebar overlay click ---
+        sidebarOverlay.addEventListener('click', closeSidebar);
 
-        function addChain() { getEl('chainsContainer').insertAdjacentHTML('beforeend', createChainItemHTML()); }
-
-        async function submitPrediction(serviceId) {
-            const form = getEl('predictionFormContainer').querySelector('form');
-            if (!form.checkValidity()) {
-                form.reportValidity();
-                return;
+        // --- Dynamic Aurora Effects ---
+        class DynamicThemeManager {
+            constructor() {
+                this.colors = [
+                    'radial-gradient(circle at 20% 50%, #0A61F7 0%, transparent 50%)',
+                    'radial-gradient(circle at 80% 20%, #3B82F6 0%, transparent 50%)',
+                    'radial-gradient(circle at 40% 80%, #1D4ED8 0%, transparent 50%)'
+                ];
+                this.currentIndex = 0;
+                this.auroras = document.querySelectorAll('.aurora');
+                this.init();
             }
 
-            let payload;
-            let endpoint;
+            init() {
+                this.updateAuroras();
+                setInterval(() => this.updateAuroras(), 20000);
+            }
 
-            if (serviceId === 'protein_prediction') {
-                const sequence = form.querySelector('.chain-sequence').value.trim();
-                payload = { sequence: sequence, name: "protein_pred" };
-                endpoint = '/enhanced/protein_prediction';
-            } else if (serviceId === 'genome_prediction') {
-                payload = {
-                    sequence: form.querySelector('.chain-sequence').value.trim(),
-                    organism: getEl('organism').value.trim(),
-                    tissue_type: getEl('tissue_type').value.trim()
-                };
-                endpoint = '/enhanced/genome_prediction';
-            } else if (serviceId === 'complex_prediction') {
-                const sequences = [];
-                form.querySelectorAll('.chain-item').forEach(item => {
-                    const type = item.querySelector('.chain-type').value;
-                    const sequence = item.querySelector('.chain-sequence').value.trim();
-                    const id = item.querySelector('.chain-id-input').value.trim();
-                    
-                    let sequenceObj = {};
-                    if (type === 'ligand') {
-                        sequenceObj[type] = { id: id, smiles: sequence };
-                    } else {
-                        sequenceObj[type] = { id: id, sequence: sequence };
-                    }
-                    sequences.push(sequenceObj);
+            updateAuroras() {
+                this.auroras.forEach((aurora, index) => {
+                    aurora.style.background = this.colors[(this.currentIndex + index) % this.colors.length];
+                    aurora.classList.add('visible');
                 });
-
-                payload = {
-                    name: "complex_pred_" + Date.now(),
-                    sequences: sequences,
-                    modelSeeds: [Math.floor(Math.random() * 100000)]
-                };
-                endpoint = '/alphafold3/run_json';
-            }
-
-            setView('chat');
-            addUserMessage(`Predikciós kérés indítva: ${services.find(s=>s.id===serviceId).name}`);
-            showLoadingIndicator('Predikció futtatása... Ez több percig is eltarthat.');
-
-            try {
-                const result = await fetchAPI(endpoint, { body: JSON.stringify(payload) });
-                hideLoadingIndicator();
-                displayPredictionResult(result);
-            } catch (error) {
-                hideLoadingIndicator();
+                this.currentIndex = (this.currentIndex + 1) % this.colors.length;
             }
         }
 
-        function displayPredictionResult(result) {
-            const { structure_pdb, pae_matrix, ranking_score, confidence } = result;
+        // --- iOS Gesture Handler ---
+        class iOSGestureHandler {
+            constructor() {
+                this.startX = 0;
+                this.currentX = 0;
+                this.isDragging = false;
+                this.gestureIndicator = getEl('gestureIndicator');
+                this.init();
+            }
 
-            let resultHTML = `<strong>Predikció kész.</strong>`;
-            if (ranking_score) resultHTML += ` Rangsorolási pontszám: <strong>${ranking_score.toFixed(3)}</strong>`;
-            if (confidence) resultHTML += ` Konfidencia: <strong>${(confidence * 100).toFixed(1)}%</strong>`;
-            
-            if (structure_pdb) {
-                const viewerId = `viewer-${Date.now()}`;
-                resultHTML += `<div id="${viewerId}" class="viewer-container"></div>`;
-                addAiMessage(resultHTML);
+            init() {
+                document.addEventListener('touchstart', this.handleTouchStart.bind(this), { passive: true });
+                document.addEventListener('touchmove', this.handleTouchMove.bind(this), { passive: false });
+                document.addEventListener('touchend', this.handleTouchEnd.bind(this), { passive: true });
                 
-                setTimeout(() => {
-                    const viewerElement = document.getElementById(viewerId);
-                    if (viewerElement && window.$3Dmol) {
-                        let viewer = $3Dmol.createViewer(viewerElement);
-                        viewer.addModel(structure_pdb, "pdb");
-                        viewer.setStyle({}, { cartoon: { color: 'spectrum' } });
-                        viewer.zoomTo();
-                        viewer.render();
+                // Show gesture indicator periodically
+                setInterval(() => {
+                    if (!sidebar.classList.contains('open') && Math.random() < 0.1) {
+                        this.showGestureIndicator();
                     }
-                }, 100);
-            } else {
-                 addAiMessage(resultHTML + "<br>A 3D struktúra megjelenítése nem sikerült.");
+                }, 10000);
             }
-            
-            if (pae_matrix) {
-                const canvasId = `pae-canvas-${Date.now()}`;
-                addAiMessage(`<strong>Predicted Aligned Error (PAE):</strong><br><canvas id="${canvasId}" class="pae-canvas" width="400" height="400"></canvas>`);
-                setTimeout(() => {
-                    const canvasElement = document.getElementById(canvasId);
-                    if(canvasElement) drawPae(canvasElement, pae_matrix);
-                }, 100);
-            }
-        }
 
-        function drawPae(canvas, paeMatrix) {
-            const ctx = canvas.getContext('2d');
-            const size = paeMatrix.length;
-            const pixelSize = canvas.width / size;
-            const color = (value) => {
-                if (value < 5) return `#0053d6`; if (value < 10) return `#65cbf3`;
-                if (value < 15) return `#ffd345`; return `#ff7d45`;
-            };
-            for (let i = 0; i < size; i++) {
-                for (let j = 0; j < size; j++) {
-                    ctx.fillStyle = color(paeMatrix[i][j]);
-                    ctx.fillRect(j * pixelSize, i * pixelSize, pixelSize, pixelSize);
+            handleTouchStart(e) {
+                if (e.touches.length !== 1) return;
+                
+                this.startX = e.touches[0].clientX;
+                
+                if (this.startX < 20) {
+                    this.isDragging = true;
+                    sidebar.classList.add('dragging');
                 }
             }
+
+            handleTouchMove(e) {
+                if (!this.isDragging) return;
+                
+                e.preventDefault();
+                this.currentX = e.touches[0].clientX;
+                const deltaX = this.currentX - this.startX;
+                
+                if (deltaX > 0) {
+                    const progress = Math.min(deltaX / 280, 1);
+                    sidebar.style.transform = `translateX(${-280 + (280 * progress)}px)`;
+                    sidebarOverlay.style.opacity = progress * 0.5;
+                    sidebarOverlay.style.visibility = 'visible';
+                }
+            }
+
+            handleTouchEnd() {
+                if (!this.isDragging) return;
+                
+                this.isDragging = false;
+                sidebar.classList.remove('dragging');
+                sidebar.style.transform = '';
+                
+                const deltaX = this.currentX - this.startX;
+                
+                if (deltaX > 140) {
+                    toggleSidebar();
+                } else {
+                    sidebarOverlay.style.opacity = '';
+                    sidebarOverlay.style.visibility = '';
+                }
+            }
+
+            showGestureIndicator() {
+                this.gestureIndicator.classList.add('visible');
+                setTimeout(() => {
+                    this.gestureIndicator.classList.remove('visible');
+                }, 2000);
+            }
         }
 
-        // --- Alkalmazás Inicializálása ---
-        document.addEventListener('DOMContentLoaded', () => {
-            new DynamicThemeManager();
+        // --- Inicializálás ---
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 JADED Multi-Language Platform betöltve');
+
+            // Initialize components
             createSVGLogo();
-            setupEventListeners();
             loadServices();
-            messageInput.focus();
-            console.log('🚀 JADED Deep Discovery AI Platform betöltve (v3 - Aurora)');
+            new DynamicThemeManager();
+            new iOSGestureHandler();
+
+            // Focus message input
+            setTimeout(() => {
+                if (messageInput) {
+                    messageInput.focus();
+                }
+            }, 500);
         });
     </script>
 </body>
