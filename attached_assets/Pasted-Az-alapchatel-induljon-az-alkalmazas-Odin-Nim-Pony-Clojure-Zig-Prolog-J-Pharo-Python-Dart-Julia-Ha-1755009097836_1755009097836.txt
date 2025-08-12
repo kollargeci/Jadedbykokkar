@@ -1,0 +1,24 @@
+Az alapchatel induljon az alkalmazas!
+Odin
+Nim
+Pony
+Clojure
+Zig
+Prolog
+J
+Pharo
+Python 
+Dart
+Julia
+Haskel
+Elixir nyelven tehat midjen fajl ezekbol alljon 
+Mindegyik nyelvet a legjobb modon hasznald fel
+A
+Teljes alphafold 3 at a leheto legeslegmelyebben hasznald ki es epitsd bele hogy az alphafold 3 repo nelkul is mukodjon
+A side bar menuben lehessen megnyitni az alphaszolgaltatasok aloldalait amik mindegyik tartsa a fo oldal designjet
+A deepsearch-cerebras-alphafold szolgaltatasok mind szinasztruaba mukodjenek egy teljes kort alkotva
+Ezeket mind epitsd bele: Marlin (Flyte remote cache), OpenLineage integráció Flyte‑tal, Kestra OSS Flyte‑bridge, Prefect 3 adapter Flyte‑hoz, k3s, MicroK8s, Nomad, Docker Swarm, NFD (Node Feature Discovery), AMD GPU Operator analógia, GPUDirect RDMA nyílt ökoszisztéma, JuiceFS Community cache, SeaweedFS S3 gateway cache, MinIO edge caching, MinIO, Ceph RGW, VictoriaMetrics, Mimir OSS, Vector + ClickHouse log pipeline, OpenObserve, OpenTofu (Terraform fork), Crossplane, Talos Linux, k0sctl, Poetry, uv, Rye, Pydantic v2, Ruff, Hatch, Apptainer/Singularity‑CE, kaniko, BuildKit rootless, Nix‑alapú konténerek (nix2container), JuiceFS client‑side cache NVMe‑re, Local Persistent Volumes, CSI hostPath, SR‑IOV Network Device Plugin, Multus, RDMA shared device plugin, Haystack 2, Qdrant, Weaviate, BGE, Mistral, ColBERT‑v2, Tevatron, Volcano scheduler, NVIDIA Scheduling Plugins (MIG awareness), OpenTelemetry Collector, Tempo, Flyte OpenTelemetry exporterek, Nix flakes, Flyte immutable executions, BuildKit reproducible builds, Talos machineconfig repo, k0s‑ansible, Ansible + OpenTofu mix bare metal provisioninghez
+Tehat minden egy egyutt mukodo kozponti dolog legyen
+Es az alap chat valtozatlanul cerebras opp 120b max token szamon 
+Es az egesz rendszer maximum gyorsaság és teljesítmény a modell és paramétereinek változtatása nélkül 
+Csak 100% ban valós dolgokat építhetsz, nem engedélyezek semmilyen szimulált mock placeholder demo egyszerűsített lightweight fake stuff ot soha semmilyen formában! 
