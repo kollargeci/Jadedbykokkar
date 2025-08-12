@@ -174,8 +174,9 @@ ATOM_TYPES = ['N', 'CA', 'C', 'O', 'CB', 'CG', 'CG1', 'CG2', 'CD', 'CD1', 'CD2',
 BACKBONE_ATOMS = ['N', 'CA', 'C', 'O']
 SIDECHAIN_ATOMS = ['CB', 'CG', 'CG1', 'CG2', 'CD', 'CD1', 'CD2', 'CE', 'CE1', 'CE2', 'CZ']
 
-# GCP konfiguráció
-GCP_PROJECT_ID = os.getenv('GOOGLE_CLOUD_PROJECT', 'jaded-platform')
+# GCP konfiguráció - ÚJ SERVICE ACCOUNT
+os.environ['GOOGLE_APPLICATION_CREDENTIALS'] = './gcp_service_account.json'
+GCP_PROJECT_ID = 'jaded-d8c86'  # Frissítve az új project ID-val
 GCP_BUCKET_NAME = 'jaded-alphafold-data'
 BIGQUERY_DATASET = 'jaded_genomics'
 
@@ -891,9 +892,23 @@ async def initialize_services_background():
     except Exception as e:
         logger.error(f"Inicializálási hiba: {e}")
 
-@app.on_event("startup")
-async def startup_event():
-    asyncio.create_task(initialize_services_background())
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    await initialize_services_background()
+    yield
+    # Shutdown cleanup if needed
+    pass
+
+# Update FastAPI app initialization
+app = FastAPI(
+    title="JADED - Deep Discovery AI Platform",
+    description="Teljes magyar AlphaFold 3, AlphaGenome és Multi-AI platform",
+    version="3.0.0_COMPLETE_ALPHAFOLD3_INTEGRATED",
+    lifespan=lifespan
+)
 
 @app.get("/")
 async def root():
