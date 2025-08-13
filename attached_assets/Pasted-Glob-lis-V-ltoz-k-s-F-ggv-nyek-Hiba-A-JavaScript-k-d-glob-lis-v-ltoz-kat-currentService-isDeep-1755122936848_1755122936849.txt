@@ -1,0 +1,83 @@
+Globális Változók és Függvények:
+
+Hiba: A JavaScript kód globális változókat (currentService, isDeepSearchEnabled, messages, isTyping) és globális függvényeket (toggleSidebar, sendMessage, addMessage stb.) használ. Ez növeli a névütközések kockázatát más szkriptekkel, és nehezíti a kód tesztelését és skálázását.
+Javaslat: Használjon IIFE-t (Immediately Invoked Function Expression) vagy ES6 modulokat a kód hatókörének korlátozására.
+marked.parse XSS Sebezhetőség:
+
+Hiba: Az addMessage függvényben a felhasználó által bevitt tartalom (content) közvetlenül a marked.parse függvénynek kerül átadásra, majd az eredmény beillesztésre kerül a DOM-ba (messageDiv.innerHTML = ...). Ha a marked.parse nem megfelelően szűri a bemenetet, ez XSS (Cross-Site Scripting) sebezhetőséghez vezethet, ahol rosszindulatú szkriptek futhatnak a felhasználó böngészőjében. Bár a marked.js alapértelmezetten szűr bizonyos dolgokat, a biztonságos használathoz további konfigurációra lehet szükség.
+Javaslat: Győződjön meg róla, hogy a marked.js biztonságos módon van konfigurálva (pl. sanitize: true opcióval, ha elérhető, vagy egy megbízható DOMPurify könyvtár használatával a marked.parse kimenetének tisztítására). A jelenlegi escapeHtml csak a felhasználói üzenetekre vonatkozik, az AI válaszokra nem.
+escapeHtml Függvény Korlátozottsága:
+
+Hiba: Az escapeHtml függvény csak a felhasználói üzeneteknél van használva, az AI válaszoknál nem. Ha az AI válaszok valamilyen okból HTML-t vagy szkriptet tartalmaznak, az XSS kockázatot jelenthet.
+Javaslat: Az AI válaszoknál is alkalmazza a megfelelő tisztítást, vagy győződjön meg róla, hogy a marked.js konfigurációja teljes mértékben biztonságos.
+event.currentTarget Használata a selectService Függvényben:
+
+Hiba: Az event paraméter nincs explicit módon átadva a selectService függvénynek az onclick attribútumban, de a függvény mégis használja az event.currentTarget-et. Ez működhet, mert a böngésző automatikusan átadja az event objektumot az onclick eseménykezelőnek, de kevésbé explicit és potenciálisan zavaró lehet.
+Javaslat: Explicit módon adja át az event objektumot: onclick="selectService('Julia AlphaFold 3', event)" és módosítsa a függvény szignatúráját: function selectService(serviceName, event).
+console.log a Termelési Kódban:
+
+Hiba: A console.log hívások (pl. console.log('SW regisztrálva')) benne vannak a kódban. Ezek termelési környezetben feleslegesek és potenciálisan biztonsági kockázatot jelenthetnek.
+Javaslat: Távolítsa el vagy kommentálja ki a console.log hívásokat a termelési build előtt.
+Frontend (index.html, CSS, JavaScript) – Tanácsok és Optimalizálás a Teljesítmény Növeléséhez
+
+CSS Optimalizálás:
+
+Jelenlegi állapot: Hosszú, egyetlen <style> blokk.
+Optimalizálás:
+Minifikálás: A CSS fájl minifikálása (fehér szóközök, kommentek eltávolítása) csökkenti a fájlméretet.
+Kritikus CSS: Az első rendereléshez szükséges CSS (above-the-fold content) beágyazása a HTML-be, a többi CSS aszinkron betöltése (<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">).
+CSS Változók: A CSS változók (--primary, --bg stb.) már használatban vannak, ami jó a karbantarthatóság szempontjából.
+JavaScript Optimalizálás:
+
+Jelenlegi állapot: Egyetlen nagy <script> blokk.
+Optimalizálás:
+Minifikálás és Összefűzés: A JavaScript fájlok minifikálása és egyetlen fájlba összefűzése csökkenti a hálózati kérések számát és a fájlméretet.
+defer vagy async: A szkript tag már a DOMContentLoaded eseményre vár, ami jó. Győződjön meg róla, hogy a szkript tag defer attribútummal van ellátva, ha külső fájlba kerül, hogy ne blokkolja a HTML elemzését.
+Esemény Delegálás: Ahelyett, hogy minden service-item elemre külön onclick eseménykezelőt adna, használjon esemény delegálást a szülő elemen. Ez csökkenti a memóriahasználatot és javítja a teljesítményt, különösen sok elem esetén.
+Debounce/Throttle: Ha lennének olyan eseménykezelők, amelyek gyakran aktiválódnak (pl. resize, scroll), használjon debounce vagy throttle technikákat a teljesítmény javítására.
+Képek és Ikonok Optimalizálása:
+
+Jelenlegi állapot: Az ikonok Font Awesome-ból töltődnek be. Az Apple Touch Icon SVG-ként van beágyazva.
+Optimalizálás:
+SVG Ikonok: A Font Awesome helyett fontolja meg az SVG ikonok közvetlen beágyazását (inline SVG) vagy sprite-ok használatát a kérések számának csökkentésére.
+WebP/AVIF: Ha lennének raszteres képek, konvertálja őket modern formátumokba (WebP, AVIF) a kisebb fájlméret érdekében.
+Betűtípusok Optimalizálása:
+
+Jelenlegi állapot: Google Fonts-ból töltődik be az Inter betűtípus.
+Optimalizálás:
+font-display: swap;: Győződjön meg róla, hogy a font-display: swap; használatban van a CSS-ben, hogy a szöveg azonnal megjelenjen egy fallback betűtípussal, amíg a webfont betöltődik.
+Preload: Fontolja meg a betűtípusok előtöltését (<link rel="preload" as="font" type="font/woff2" crossorigin href="...">) a gyorsabb megjelenítés érdekében.
+DOM Manipuláció Optimalizálása:
+
+Jelenlegi állapot: Az addMessage függvény közvetlenül manipulálja a DOM-ot.
+Optimalizálás:
+Fragmentek: Nagyobb DOM-módosítások esetén használjon DocumentFragment-et, hogy minimalizálja a reflow-kat és repaint-eket.
+Virtuális DOM (opcionális): Bár a projekt nem használ keretrendszert, nagyobb, dinamikusabb UI-k esetén a virtuális DOM-ot használó keretrendszerek (React, Vue) hatékonyabbak lehetnek. Jelen esetben ez valószínűleg túlzás.
+Aurora Háttér Animáció:
+
+Jelenlegi állapot: Az animáció setInterval és transition alapú.
+Optimalizálás:
+requestAnimationFrame: Komplexebb animációkhoz a requestAnimationFrame használata jobb, mint a setInterval, mivel szinkronizálódik a böngésző renderelési ciklusával, ami simább animációkat eredményez és kíméli az akkumulátort.
+will-change: A will-change CSS tulajdonság már használatban van, ami jó.
+Service Worker (sw.js) – Hibák és Tanácsok
+
+Cache Nevek Kezelése:
+
+Jelenlegi állapot: A cache nevek (jaded-platform-ios-v3, jaded-static-v3, jaded-dynamic-v3) verziószámozottak. Az activate esemény törli a régi cache-eket, amelyek nem tartalmazzák a "jaded-" előtagot vagy a "v3" verziószámot.
+Tanács: Ez a stratégia általában jó. Győződjön meg róla, hogy a verziószámot következetesen frissíti minden alkalommal, amikor a statikus vagy dinamikus erőforrások változnak, hogy a felhasználók megkapják a legújabb verziót.
+Offline Válaszok:
+
+Jelenlegi állapot: A networkFirstStrategy és staleWhileRevalidateStrategy hibakezelése new Response('Offline - Service Unavailable', { status: 503, statusText: 'Service Unavailable' }) vagy new Response('Resource not available', { status: 404, statusText: 'Not Found' }) válaszokat ad vissza.
+Tanács: Fontolja meg egy dedikált offline HTML oldal gyorsítótárazását és visszaküldését ezekben az esetekben, hogy a felhasználói élmény jobb legyen, mint egy egyszerű hibaüzenet.
+NETWORK_FIRST és CACHE_FIRST Minták:
+
+Jelenlegi állapot: A minták (/api/, https://fonts.googleapis.com/) string alapú startsWith ellenőrzéssel.
+Tanács: Nagyobb, komplexebb alkalmazásokban érdemes lehet reguláris kifejezéseket használni a mintákhoz, hogy rugalmasabbak legyenek.
+background-sync Implementáció:
+
+Jelenlegi állapot: A doBackgroundSync függvény csak egy console.log üzenetet tartalmaz.
+Tanács: Ha a platformnak offline módban is kell adatokat küldenie (pl. üzenetek, kutatási kérések), akkor itt kellene implementálni a sikertelen kérések sorba állítását és újraküldését, amikor a hálózat elérhetővé válik.
+Push Értesítések:
+
+Jelenlegi állapot: A push értesítések kezelése már be van építve, de a icon és badge útvonalak (/icon-192.png, /icon-96.png) nincsenek a STATIC_ASSETS listában.
+Tanács: Adja hozzá ezeket az ikonokat a STATIC_ASSETS listához, hogy offline módban is elérhetők legyenek az értesítésekhez.
