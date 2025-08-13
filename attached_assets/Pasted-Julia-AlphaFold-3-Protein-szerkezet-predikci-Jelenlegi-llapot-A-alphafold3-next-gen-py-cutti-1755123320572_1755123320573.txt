@@ -1,0 +1,107 @@
+Julia AlphaFold 3 (Protein szerkezet predikció):
+
+Jelenlegi állapot: A alphafold3_next_gen.py "cutting-edge" funkciókat ígér, de sok helyen "simplified" vagy "dummy" implementációkat tartalmaz (pl. MSA generálás, veszteségfüggvény, egyes attention mechanizmusok).
+Teljes kihasználás:
+Valódi MSA Generálás: Integrálja a HHblits vagy JackHMMER (ahogy a replit.md is említi) valós implementációját a julia_alphafold szolgáltatásba, vagy egy dedikált mikroszolgáltatásba. Ez kritikus a pontos predikcióhoz.
+Komplex Veszteségfüggvények: Implementálja a valós AlphaFold3 veszteségfüggvényeket (FAPE loss, distogram loss, confidence loss, MoE load balancing loss, uncertainty regularization).
+Teljes "Cutting-Edge" Funkciók: Aktiválja és implementálja a FlashAttention, RingAttention, Neural ODE, Quantum-enhanced sampling, Differentiable MD simulation, Multi-scale geometric learning funkciókat, ha a hardver és a könyvtárak támogatják. Jelenleg a Python kód csak jelzi a lehetőséget, de nem használja ki.
+3D Vizualizáció Integráció: A pharo_viz szolgáltatásnak valós időben kellene megjelenítenie a prediktált protein szerkezeteket. A coordinates kimenetet át kell adni a Pharo szolgáltatásnak, amely interaktív 3D modellt generál.
+PDB/mmCIF Export: Lehetővé tegye a prediktált struktúrák PDB vagy mmCIF formátumban történő exportálását.
+Ligand Kötés Predikció: Bővítse a modellt ligand-protein kölcsönhatások predikciójával, ami az AlphaFold3 egyik fő újdonsága.
+Clojure AlphaGenome (Genomikai elemzés):
+
+Jelenlegi állapot: "Funkcionális genomikai pipeline, BigQuery integráció, tissue-specific prediction."
+Teljes kihasználás:
+Valós BigQuery Integráció: Implementálja a komplex genomikai adatok (pl. ENCODE, GTEx) lekérdezését és elemzését BigQuery-n keresztül.
+Variáns Annotáció és Prioritizálás: Képes legyen genetikai variánsok (SNP-k, indel-ek) annotálására és patogenitásuk predikciójára.
+Génexpressziós Elemzés: Integrálja a génexpressziós adatok (RNA-seq) elemzését, differenciális expresszió, útvonal elemzés.
+CRISPR Tervezés: Funkcionalitás a CRISPR célpontok tervezésére és off-target hatások predikciójára.
+Epigenomikai Elemzés: DNS metiláció, hiszton módosítások elemzése.
+Prolog Logic Engine (Bioinformatikai Tudásbázis, Logikai Következtetés):
+
+Jelenlegi állapot: "Bioinformatics Knowledge Base, Logical Inference, Protein Ontology."
+Teljes kihasználás:
+Szabályalapú Rendszer: Építsen ki egy kiterjedt Prolog tudásbázist bioinformatikai szabályokkal (pl. protein-protein interakciók, metabolikus útvonalak, gyógyszer-célpont kölcsönhatások).
+Komplex Lekérdezések: Lehetővé tegye a felhasználók számára, hogy természetes nyelven (vagy strukturált lekérdezésekkel) kérdezzenek a tudásbázisból, és Prolog végezze el a logikai következtetést.
+Ontológia Integráció: Használjon valós ontológiákat (pl. Gene Ontology, UniProt) a következtetések gazdagítására.
+Hipózis Generálás: Képes legyen új tudományos hipózisek generálására a meglévő adatok és szabályok alapján.
+2. AI & Gépi Tanulás (Pony Federated Learning, Haskell Protocol Engine)
+
+Pony Federated Learning (Elosztott Gépi Tanulás):
+
+Jelenlegi állapot: "Memory-Safe Federated Learning, Byzantine Tolerance, Federated Model Aggregation."
+Teljes kihasználás:
+Valós Szimuláció: Implementáljon egy szimulált federált tanulási környezetet, ahol több "kliens" (akár dummy adatokkal) részt vesz a modell tréningjében, és a Pony szolgáltatás aggregálja a frissítéseket.
+Adatvédelem: Demonstrálja a differenciális adatvédelem vagy homomorf titkosítás alapelveit a federált tanulásban.
+Byzantine Fault Tolerance: Mutassa be, hogyan kezeli a rendszer a rosszindulatú vagy hibás klienseket.
+Haskell Protocol Engine (Típusbiztos Protokollok, Formális Verifikáció):
+
+Jelenlegi állapot: "Type-Safe Protocols, Formal Verification, Memory-Safe Computations."
+Teljes kihasználás:
+Protokoll Specifikáció: Definiáljon komplex bioinformatikai vagy tudományos kommunikációs protokollokat Haskellben, kihasználva a típusrendszer erejét.
+Formális Verifikáció: Használjon Haskell alapú eszközöket (pl. QuickCheck, Liquid Haskell) a protokollok vagy algoritmusok formális verifikációjára, bizonyítva azok korrektségét és biztonságát.
+Kriptográfiai Protokollok: Implementáljon és verifikáljon egyszerű kriptográfiai protokollokat a biztonságos adatcseréhez a mikroszolgáltatások között.
+3. Rendszer & Infrastruktúra (Nim GCP Client, Zig System Utils, Elixir Gateway, Python Main Orchestrator)
+
+Nim GCP Client (Nagy Teljesítményű Felhő Műveletek):
+
+Jelenlegi állapot: "High-Performance Cloud Ops, Memory-Mapped I/O, SIMD Optimization."
+Teljes kihasználás:
+Valós GCP Interakció: Használja a Nim-et nagy fájlok (pl. genomikai adatok) feltöltésére/letöltésére a Google Cloud Storage-ból, demonstrálva a sebességet.
+SIMD Optimalizáció: Mutassa be a SIMD utasítások kihasználását Nimben, pl. gyors adatfeldolgozásra vagy tömörítésre.
+Memória-leképezett I/O: Használja a memória-leképezett fájlokat a nagy adathalmazok hatékony kezelésére.
+Zig System Utils (Rendszer Szintű Optimalizációk):
+
+Jelenlegi állapot: "Zero-Cost Abstractions, Compile-time Optimization, System Monitoring."
+Teljes kihasználás:
+Valós Rendszer Monitorozás: Implementáljon egy Zig alapú ügynököt, amely valós időben gyűjt rendszer metrikákat (CPU, memória, hálózat, diszk I/O) a Docker konténeren belül, és továbbítja azokat Prometheusnak.
+Compile-time Optimalizáció: Demonstrálja a Zig compile-time funkcióit (pl. comptime blokkok) komplex adatszerkezetek vagy algoritmusok generálására.
+Fájlrendszer Műveletek: Implementáljon nagy teljesítményű fájlrendszer műveleteket (pl. fájl hash-elés, tömörítés) Zigben.
+Elixir Gateway (API Gateway, Real-time Chat):
+
+Jelenlegi állapot: "API Gateway, Circuit Breakers, Real-time Chat (Port 4000)."
+Teljes kihasználás:
+Valós Idejű Chat: A frontend chat funkcióját kösse össze az Elixir gateway-jel, amely valós időben továbbítja az üzeneteket a Cerebras AI-nak és vissza.
+Circuit Breaker Demó: Implementáljon egy egyszerű circuit breaker demót, amely megmutatja, hogyan védi a gateway a rendszert a túlterhelt vagy hibás mikroszolgáltatásoktól.
+Szolgáltatás Felderítés: Használja a Consul-t (ahogy a docker-compose.yml is említi) az Elixir gateway-ben a szolgáltatások dinamikus felderítésére, a hardkódolt URL-ek helyett.
+Python Main Orchestrator (Központi Koordináció):
+
+Jelenlegi állapot: "Central Orchestrator, Pipeline Management, Service Integration."
+Teljes kihasználás:
+Komplex Munkafolyamatok: A coordinate_services endpointot bővítse ki valós, több mikroszolgáltatást igénylő munkafolyamatokkal (pl. "Protein Design Workflow": szekvencia -> AlphaFold3 predikció -> Pharo vizualizáció -> Prolog elemzés).
+Eredmény Összefoglalás: A koordinátor gyűjtse össze és szintetizálja a különböző szolgáltatásokból származó eredményeket egy egységes, értelmezhető jelentésbe.
+Hiba Kezelés és Újrapróbálkozás: Implementáljon robusztus hiba kezelési és újrapróbálkozási logikát a szolgáltatások közötti kommunikációhoz.
+4. Adatkezelés és Vizualizáció (J Statistics Engine, Pharo Visualization)
+
+J Statistics Engine (Tömbprogramozás, Statisztika):
+
+Jelenlegi állapot: "Array Programming, Advanced Genomics Statistics, Mathematical Algorithms."
+Teljes kihasználás:
+Valós Statisztikai Elemzések: Implementáljon komplex genomikai statisztikai elemzéseket (pl. GWAS, PCA, klaszterezés) J-ben.
+Nagy Adathalmazok Kezelése: Demonstrálja a J képességét nagy numerikus adathalmazok hatékony kezelésére és manipulálására.
+Eredmények Exportálása: Képes legyen az elemzési eredmények (pl. táblázatok, statisztikai összefoglalók) exportálására.
+Pharo Visualization (Interaktív Molekuláris Vizualizáció):
+
+Jelenlegi állapot: "Live Object Visualization, Interactive Molecular Graphics, Real-time Charts."
+Teljes kihasználás:
+Valós Idejű 3D Vizualizáció: A julia_alphafold által prediktált protein szerkezeteket valós időben, interaktívan jelenítse meg 3D-ben. Lehetővé tegye a forgatást, nagyítást, különböző megjelenítési módokat (pl. szalagmodell, térkitöltő modell).
+Genomikai Adatok Vizualizációja: Képes legyen genomikai adatok (pl. génexpressziós térképek, variáns sűrűség) interaktív vizualizációjára.
+Adatfolyam Vizualizáció: Mutassa be a valós idejű adatfolyamok (pl. rendszer metrikák a Zig-től) vizualizációját.
+5. AI Integráció és Felhasználói Élmény (Coordinator, index.html)
+
+Multi-AI Integráció (Cerebras, OpenAI, Anthropic, Exa):
+
+Jelenlegi állapot: A deep_research endpoint már használja ezeket.
+Teljes kihasználás:
+Intelligens Modellválasztás: A coordinator intelligensen válassza ki a legmegfelelőbb AI modellt a felhasználói kérés alapján (pl. ha a kérés kódgenerálásra vonatkozik, használjon egy kódra optimalizált modellt).
+Összefoglaló és Keresztellenőrzés: A deep_research ne csak szintetizálja az eredményeket, hanem mutassa be a források közötti ellentmondásokat vagy bizonytalanságokat, és magyarázza el, miért jutott a végső szintézis egy adott következtetésre.
+Forrásmegjelölés: A deep_research eredményekben explicit módon jelölje meg a felhasznált forrásokat (Exa URL-ek, AI modell nevek) a válaszban.
+Frontend (index.html):
+
+Jelenlegi állapot: Alapvető chat felület, szolgáltatásválasztó.
+Teljes kihasználás:
+Dedikált Szolgáltatás Oldalak: Ahogy a replit.md is említi, hozzon létre dedikált aloldalakat minden tudományos szolgáltatáshoz (pl. /alphafold3, /alphagenome), ahol a felhasználók specifikus inputokat adhatnak meg, és vizualizálhatják az eredményeket.
+Interaktív Inputok: Az AlphaFold3-hoz ne csak egy szövegmező legyen, hanem egy dedikált felület a szekvencia bevitelére, esetleg MSA feltöltésére.
+Eredmény Megjelenítés: Az AI válaszok ne csak szövegesek legyenek, hanem tartalmazzanak interaktív grafikonokat, táblázatokat, 3D modelleket (a Pharo szolgáltatásból), ahol releváns.
+Felhasználói Fiókok és Előzmények: Implementáljon felhasználói fiókokat, hogy a felhasználók menthessék a korábbi kutatásaikat és predikcióikat.
+Valós Idejű Visszajelzés: A "typing indicator" mellett adjon valós idejű visszajelzést a háttérben zajló komplex számításokról (pl. "AlphaFold3 modell betöltése...", "MSA generálás...", "Struktúra predikció folyamatban...").
