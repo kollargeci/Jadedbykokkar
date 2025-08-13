@@ -2,7 +2,7 @@ modules = ["python-3.11", "nodejs-20", "python3"]
 
 [nix]
 channel = "stable-25_05"
-packages = ["antlr", "bazel", "cairo", "curl", "double-conversion", "ffmpeg-full", "freetype", "ghostscript", "giflib", "gitFull", "glibcLocales", "gobject-introspection", "grpc", "gtk3", "jre", "jsoncpp", "libGL", "libGLU", "libjpeg_turbo", "libpng", "libxcrypt", "libyaml", "nsync", "openssl", "pkg-config", "qhull", "snappy", "tcl", "tk", "which", "xsimd", "zlib"]
+packages = ["antlr", "bazel", "cairo", "curl", "double-conversion", "ffmpeg-full", "freetype", "ghostscript", "giflib", "gitFull", "glibcLocales", "gobject-introspection", "grpc", "gtk3", "jre", "jsoncpp", "libGL", "libGLU", "libjpeg_turbo", "libpng", "libxcrypt", "libyaml", "nsync", "openssl", "pkg-config", "qhull", "snappy", "tcl", "tk", "which", "xsimd", "zlib", "google-cloud-sdk", "docker", "docker-compose"]
 
 [workflows]
 runButton = "Project"
