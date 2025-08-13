@@ -219,8 +219,9 @@ async def chat_endpoint(request: dict):
             # Collect streaming response
             response_text = ""
             for chunk in stream:
-                if chunk.choices[0].delta.content:
-                    response_text += chunk.choices[0].delta.content
+                if hasattr(chunk, 'choices') and chunk.choices and len(chunk.choices) > 0:
+                    if hasattr(chunk.choices[0], 'delta') and hasattr(chunk.choices[0].delta, 'content') and chunk.choices[0].delta.content:
+                        response_text += chunk.choices[0].delta.content
 
             # Process special backend features if requested
             if "validáció" in message.lower() or "validation" in message.lower():
