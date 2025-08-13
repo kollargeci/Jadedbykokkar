@@ -25,14 +25,15 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
         :root {
-            --primary: #0A61F7; --secondary: #0A61F7; --accent: #0A61F7;
-            --border-glow: rgba(10, 97, 247, 0.5); --primary-rgb: 10, 97, 247; --secondary-rgb: 10, 97, 247;
+            --primary: #0A61F7; --secondary: #059669; --accent: #0A61F7;
+            --border-glow: rgba(10, 97, 247, 0.5); --border-glow-green: rgba(5, 150, 105, 0.5);
+            --primary-rgb: 10, 97, 247; --secondary-rgb: 5, 150, 105;
             --bg: #000000; --surface: rgba(10, 10, 10, 0.7); --glass: rgba(255, 255, 255, 0.02);
             --glass-strong: rgba(255, 255, 255, 0.05); --border: rgba(255, 255, 255, 0.08);
             --text: #f0f0f0; --text-muted: #94a3b8; --radius-lg: 24px; --radius-md: 16px; --radius-sm: 12px;
             --shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
             --transition-curve: cubic-bezier(0.25, 0.8, 0.25, 1); 
-            --transition-color-slow: 15s ease-in-out; /* Nagyon lassú, szinkronizált színváltás */
+            --transition-color-slow: 15s ease-in-out;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html { height: 100%; height: -webkit-fill-available; scroll-behavior: smooth; }
@@ -394,12 +395,12 @@
                 this.auroraBlobs = document.querySelectorAll('.aurora-background .aurora');
                 // Szigorúan meghatározott, letisztult színpárok
                 this.colorPairs = [
-                    { primary: '#0A61F7', secondary: '#39FF14' }, // Élénk kék - neon zöld
-                    { primary: '#0A61F7', secondary: '#FF2D55' }, // Élénk kék - rózsaszín
-                    { primary: '#FF2D55', secondary: '#AF52DE' }, // rózsaszín - lila
-                    { primary: '#AF52DE', secondary: '#E51284' }, // lila - magenta
-                    { primary: '#E51284', secondary: '#0A61F7' }, // magenta - Élénk kék
-                    { primary: '#39FF14', secondary: '#FFFF00' }  // neon zöld - citromsárga
+                    { primary: '#0A61F7', secondary: '#059669' }, // Élénk kék - zöld
+                    { primary: '#059669', secondary: '#0A61F7' }, // Zöld - élénk kék
+                    { primary: '#0A61F7', secondary: '#10B981' }, // Élénk kék - világosabb zöld
+                    { primary: '#10B981', secondary: '#0A61F7' }, // Világosabb zöld - élénk kék
+                    { primary: '#1E40AF', secondary: '#059669' }, // Sötétebb kék - zöld
+                    { primary: '#059669', secondary: '#1E40AF' }  // Zöld - sötétebb kék
                 ];
                 this.currentIndex = 0;
                 this.updateColors(this.colorPairs[0]);
@@ -819,34 +820,275 @@
             messagesContainer.innerHTML = interfaceHTML;
         }
 
-        function showGenericServiceInterface(serviceName, description) {
+        function showMolecularDockingInterface() {
             const interfaceHTML = `
                 <div class="service-interface">
                     <div class="interface-header">
-                        <h2><i class="fas fa-flask"></i> ${serviceName}</h2>
-                        <p>${description}</p>
+                        <h2><i class="fas fa-atom"></i> Molekuláris Docking</h2>
+                        <p>Protein-ligand kölcsönhatás elemzés és kötőhelyek azonosítása</p>
                     </div>
                     
                     <div class="interface-content">
                         <div class="input-section">
-                            <h3>Paraméterek</h3>
-                            <textarea 
-                                id="serviceInput" 
-                                placeholder="Írd be a bemeneti adatokat vagy paramétereket..."
-                                rows="6"
-                            ></textarea>
+                            <h3>Docking Paraméterek</h3>
+                            <div class="options-grid">
+                                <div class="option-group full-width">
+                                    <label for="protein-structure">Protein Szerkezet (PDB/szekvencia)</label>
+                                    <textarea id="protein-structure" placeholder="PDB fájl tartalom vagy protein szekvencia..." rows="4"></textarea>
+                                </div>
+                                
+                                <div class="option-group full-width">
+                                    <label for="ligand-structure">Ligand Szerkezet (SMILES/SDF)</label>
+                                    <textarea id="ligand-structure" placeholder="SMILES string vagy SDF fájl tartalom..." rows="3"></textarea>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="docking-algorithm">Docking Algoritmus</label>
+                                    <select id="docking-algorithm">
+                                        <option value="autodock_vina" selected>AutoDock Vina</option>
+                                        <option value="glide">Schrödinger Glide</option>
+                                        <option value="gold">CCDC GOLD</option>
+                                        <option value="flexx">FlexX</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="grid-resolution">Grid Felbontás</label>
+                                    <input type="number" id="grid-resolution" value="0.5" step="0.1" min="0.1" max="2.0">
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="exhaustiveness">Exhaustiveness</label>
+                                    <input type="number" id="exhaustiveness" value="32" min="8" max="64">
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="num-poses">Pózok Száma</label>
+                                    <input type="number" id="num-poses" value="20" min="1" max="50">
+                                </div>
+                            </div>
                         </div>
                         
                         <div class="action-buttons">
-                            <button class="primary-btn" onclick="runGenericService('${serviceName}')">
+                            <button class="primary-btn" onclick="runMolecularDocking()">
                                 <i class="fas fa-play"></i>
-                                ${serviceName} Indítása
+                                Docking Indítása
+                            </button>
+                            <button class="secondary-btn" onclick="validateDockingInputs()">
+                                <i class="fas fa-check"></i>
+                                Bemenet Validálása
                             </button>
                         </div>
                     </div>
                 </div>`;
             
             messagesContainer.innerHTML = interfaceHTML;
+        }
+
+        function showQuantumChemistryInterface() {
+            const interfaceHTML = `
+                <div class="service-interface">
+                    <div class="interface-header">
+                        <h2><i class="fas fa-atom"></i> Kvantumkémia</h2>
+                        <p>DFT és ab initio elektronszerkezet számítások</p>
+                    </div>
+                    
+                    <div class="interface-content">
+                        <div class="input-section">
+                            <h3>Kvantum Paraméterek</h3>
+                            <div class="options-grid">
+                                <div class="option-group full-width">
+                                    <label for="molecule-input">Molekula (XYZ koordináták vagy Z-matrix)</label>
+                                    <textarea id="molecule-input" placeholder="XYZ koordináták:\nC 0.0 0.0 0.0\nH 1.1 0.0 0.0\n..." rows="6"></textarea>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="calculation-method">Számítási Módszer</label>
+                                    <select id="calculation-method">
+                                        <option value="dft" selected>DFT</option>
+                                        <option value="hf">Hartree-Fock</option>
+                                        <option value="mp2">MP2</option>
+                                        <option value="ccsd">CCSD</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="functional">DFT Funkcionál</label>
+                                    <select id="functional">
+                                        <option value="B3LYP" selected>B3LYP</option>
+                                        <option value="PBE0">PBE0</option>
+                                        <option value="M06-2X">M06-2X</option>
+                                        <option value="wB97X-D">ωB97X-D</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="basis-set">Bázisrendszer</label>
+                                    <select id="basis-set">
+                                        <option value="6-31G*" selected>6-31G*</option>
+                                        <option value="6-311++G**">6-311++G**</option>
+                                        <option value="cc-pVDZ">cc-pVDZ</option>
+                                        <option value="cc-pVTZ">cc-pVTZ</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="charge">Töltés</label>
+                                    <input type="number" id="charge" value="0" min="-5" max="5">
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="multiplicity">Multiplicitás</label>
+                                    <input type="number" id="multiplicity" value="1" min="1" max="7">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="primary-btn" onclick="runQuantumChemistry()">
+                                <i class="fas fa-play"></i>
+                                Kvantum Számítás Indítása
+                            </button>
+                            <button class="secondary-btn" onclick="optimizeGeometry()">
+                                <i class="fas fa-search"></i>
+                                Geometria Optimalizálás
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            
+            messagesContainer.innerHTML = interfaceHTML;
+        }
+
+        function showBioinformaticsInterface() {
+            const interfaceHTML = `
+                <div class="service-interface">
+                    <div class="interface-header">
+                        <h2><i class="fas fa-dna"></i> Bioinformatikai Elemzés</h2>
+                        <p>Átfogó szekvencia elemzés és funkcionális predikció</p>
+                    </div>
+                    
+                    <div class="interface-content">
+                        <div class="input-section">
+                            <h3>Szekvencia Elemzés</h3>
+                            <div class="options-grid">
+                                <div class="option-group full-width">
+                                    <label for="bio-sequence">Szekvencia (DNA/RNA/Protein)</label>
+                                    <textarea id="bio-sequence" placeholder="ATCGATCGATCG... vagy MKFLILLFNILCL..." rows="6"></textarea>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="organism">Organizmus</label>
+                                    <select id="organism">
+                                        <option value="homo_sapiens" selected>Homo sapiens</option>
+                                        <option value="mus_musculus">Mus musculus</option>
+                                        <option value="drosophila_melanogaster">Drosophila melanogaster</option>
+                                        <option value="saccharomyces_cerevisiae">S. cerevisiae</option>
+                                        <option value="escherichia_coli">E. coli</option>
+                                        <option value="arabidopsis_thaliana">A. thaliana</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="analysis-type">Elemzés Típusa</label>
+                                    <select id="analysis-type">
+                                        <option value="comprehensive" selected>Átfogó Elemzés</option>
+                                        <option value="structural">Szerkezeti Elemzés</option>
+                                        <option value="functional">Funkcionális Annotáció</option>
+                                        <option value="evolutionary">Evolúciós Elemzés</option>
+                                        <option value="comparative">Összehasonlító Genomika</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="database-search">Adatbázis Keresés</label>
+                                    <select id="database-search" multiple>
+                                        <option value="uniprot" selected>UniProt</option>
+                                        <option value="ncbi" selected>NCBI</option>
+                                        <option value="pfam" selected>Pfam</option>
+                                        <option value="interpro">InterPro</option>
+                                        <option value="kegg">KEGG</option>
+                                        <option value="go">Gene Ontology</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="e-value">E-value Küszöb</label>
+                                    <input type="number" id="e-value" value="0.001" step="0.001" min="0" max="1">
+                                </div>
+                                
+                                <div class="option-group">
+                                    <label for="coverage">Fedettség %</label>
+                                    <input type="number" id="coverage" value="80" min="10" max="100">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="primary-btn" onclick="runBioinformaticsAnalysis()">
+                                <i class="fas fa-play"></i>
+                                Elemzés Indítása
+                            </button>
+                            <button class="secondary-btn" onclick="validateSequence()">
+                                <i class="fas fa-check"></i>
+                                Szekvencia Validálás
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            
+            messagesContainer.innerHTML = interfaceHTML;
+        }
+
+        function showGenericServiceInterface(serviceName, description) {
+            // Map services to their specific interfaces
+            switch(serviceName) {
+                case 'Molekuláris Docking':
+                    showMolecularDockingInterface();
+                    break;
+                case 'Kvantumkémia':
+                    showQuantumChemistryInterface();
+                    break;
+                case 'Bioinformatikai Elemzés':
+                    showBioinformaticsInterface();
+                    break;
+                case 'Molekuladinamika':
+                    showMolecularDynamicsInterface();
+                    break;
+                case 'Gyógyszertervezés':
+                    showDrugDiscoveryInterface();
+                    break;
+                default:
+                    // Fallback to generic interface for undefined services
+                    const interfaceHTML = `
+                        <div class="service-interface">
+                            <div class="interface-header">
+                                <h2><i class="fas fa-flask"></i> ${serviceName}</h2>
+                                <p>${description}</p>
+                            </div>
+                            
+                            <div class="interface-content">
+                                <div class="input-section">
+                                    <h3>Paraméterek</h3>
+                                    <textarea 
+                                        id="serviceInput" 
+                                        placeholder="Írd be a bemeneti adatokat vagy paramétereket..."
+                                        rows="6"
+                                    ></textarea>
+                                </div>
+                                
+                                <div class="action-buttons">
+                                    <button class="primary-btn" onclick="runGenericService('${serviceName}')">
+                                        <i class="fas fa-play"></i>
+                                        ${serviceName} Indítása
+                                    </button>
+                                </div>
+                            </div>
+                        </div>`;
+                    
+                    messagesContainer.innerHTML = interfaceHTML;
+                    break;
+            }
         }
 
         // --- Üzenetküldés ---
@@ -1112,13 +1354,24 @@
         }
 
         async function runMolecularDocking() {
-            const proteinStructure = document.getElementById('proteinStructure').value.trim();
-            const ligandStructure = document.getElementById('ligandStructure').value.trim();
-            const algorithm = document.getElementById('docking-algorithm').value;
-            const bindingSite = document.getElementById('binding-site').value;
+            // Try new comprehensive interface first
+            let proteinStructure = document.getElementById('protein-structure')?.value.trim();
+            let ligandStructure = document.getElementById('ligand-structure')?.value.trim();
+            let algorithm = document.getElementById('docking-algorithm')?.value;
+            
+            // Fallback to old interface if new one doesn't exist
+            if (!proteinStructure) {
+                proteinStructure = document.getElementById('proteinStructure')?.value.trim();
+            }
+            if (!ligandStructure) {
+                ligandStructure = document.getElementById('ligandStructure')?.value.trim();
+            }
+            if (!algorithm) {
+                algorithm = document.getElementById('docking-algorithm')?.value || 'autodock_vina';
+            }
             
             if (!proteinStructure || !ligandStructure) {
-                alert('Kérlek add meg mindkét struktúrát!');
+                alert('Kérlek add meg mind a protein, mind a ligand szerkezetet!');
                 return;
             }
             
@@ -1129,12 +1382,11 @@
                     body: JSON.stringify({
                         protein_structure: proteinStructure,
                         ligand_structure: ligandStructure,
-                        algorithm,
-                        binding_site: bindingSite
+                        algorithm: algorithm
                     })
                 });
                 
-                displayResults(response, 'Docking Eredmények');
+                displayResults(response, 'Molekuláris Docking Eredmények');
             } catch (error) {
                 displayError(`Docking hiba: ${error.message}`);
             }
@@ -1159,6 +1411,118 @@
                 displayResults(response, 'Protein Design Eredmények');
             } catch (error) {
                 displayError(`Protein Design hiba: ${error.message}`);
+            }
+        }
+
+        async function runQuantumChemistry() {
+            const molecule = document.getElementById('molecule-input').value.trim();
+            const calculationType = document.getElementById('calculation-method').value;
+            const functional = document.getElementById('functional').value;
+            const basisSet = document.getElementById('basis-set').value;
+            
+            if (!molecule) {
+                alert('Kérlek add meg a molekula koordinátákat!');
+                return;
+            }
+            
+            showProgress('Kvantumkémiai Számítás folyamatban...');
+            
+            try {
+                const response = await fetchAPI('/quantum_chemistry', {
+                    body: JSON.stringify({
+                        molecule: molecule,
+                        calculation_type: calculationType,
+                        functional: functional,
+                        basis_set: basisSet
+                    })
+                });
+                
+                displayResults(response, 'Kvantumkémiai Eredmények');
+            } catch (error) {
+                displayError(`Kvantumkémia hiba: ${error.message}`);
+            }
+        }
+
+        async function runBioinformaticsAnalysis() {
+            const sequence = document.getElementById('bio-sequence').value.trim();
+            const organism = document.getElementById('organism').value;
+            const analysisType = document.getElementById('analysis-type').value;
+            
+            if (!sequence) {
+                alert('Kérlek add meg a szekvenciát!');
+                return;
+            }
+            
+            showProgress('Bioinformatikai Elemzés folyamatban...');
+            
+            try {
+                const response = await fetchAPI('/bioinformatics_analysis', {
+                    body: JSON.stringify({
+                        sequence: sequence,
+                        organism: organism,
+                        analysis_type: analysisType
+                    })
+                });
+                
+                displayResults(response, 'Bioinformatikai Eredmények');
+            } catch (error) {
+                displayError(`Bioinformatikai elemzés hiba: ${error.message}`);
+            }
+        }
+
+        async function runMolecularDynamics() {
+            const structure = document.getElementById('md-structure').value.trim();
+            const simulationTime = document.getElementById('simulation-time').value;
+            const temperature = document.getElementById('temperature').value;
+            const forceField = document.getElementById('force-field').value;
+            
+            if (!structure) {
+                alert('Kérlek add meg a protein szerkezetet!');
+                return;
+            }
+            
+            showProgress('Molekuladinamikai Szimuláció folyamatban...');
+            
+            try {
+                const response = await fetchAPI('/molecular_dynamics', {
+                    body: JSON.stringify({
+                        protein_structure: structure,
+                        simulation_time: parseInt(simulationTime),
+                        temperature: parseInt(temperature),
+                        force_field: forceField
+                    })
+                });
+                
+                displayResults(response, 'Molekuladinamikai Eredmények');
+            } catch (error) {
+                displayError(`Molekuladinamika hiba: ${error.message}`);
+            }
+        }
+
+        async function runDrugDiscovery() {
+            const targetProtein = document.getElementById('target-protein').value.trim();
+            const drugType = document.getElementById('drug-type').value;
+            const discoveryStage = document.getElementById('discovery-stage').value;
+            
+            if (!targetProtein) {
+                alert('Kérlek add meg a cél proteint!');
+                return;
+            }
+            
+            showProgress('Gyógyszertervezés folyamatban...');
+            
+            try {
+                const response = await fetchAPI('/drug_discovery', {
+                    body: JSON.stringify({
+                        target_protein: targetProtein,
+                        drug_type: drugType,
+                        stage: discoveryStage
+                    })
+                });
+                
+                displayResults(response, 'Gyógyszertervezési Eredmények');
+            } catch (error) {
+                displayError(`Gyógyszertervezés hiba: ${error.message}`);
             }
         }
 
