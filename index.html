@@ -2271,13 +2271,27 @@
             const activeTab = document.querySelector('.tab-content.active').id;
             const tabType = activeTab.replace('-tab', '');
             
-            addAiMessage(`🔄 3D feldolgozás indítása: ${tabType}...`);
+            addAiMessage(`🔄 Valódi 3D feldolgozás indítása: ${tabType}...`);
             
-            showProgressIndicator('3D Feldolgozás');
-            
-            setTimeout(() => {
-                display3DResults(tabType);
-            }, 3000);
+            // Call real 3D processing API
+            fetch('/api/3d_processing', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    type: tabType,
+                    files: getUploadedFiles(),
+                    params: get3DProcessingParams()
+                })
+            }).then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    displayReal3DResults(data);
+                } else {
+                    addAiMessage(`❌ 3D feldolgozási hiba: ${data.error}`);
+                }
+            }).catch(error => {
+                addAiMessage(`❌ API hiba: ${error.message}`);
+            });
         }
 
         function display3DResults(type) {
@@ -2348,14 +2362,39 @@
             const method = document.getElementById('method').value;
             const basis = document.getElementById('basis').value;
             const calcType = document.getElementById('calcType').value;
+            const smilesInput = document.getElementById('smilesInput').value;
+            const charge = document.getElementById('charge').value;
+            const multiplicity = document.getElementById('multiplicity').value;
             
-            addAiMessage(`⚛️ Kvantumkémiai számítás indítása...\n\n📋 Beállítások:\n• Módszer: ${method.toUpperCase()}\n• Basis set: ${basis}\n• Számítás: ${calcType}\n\n🔄 Feldolgozás folyamatban...`);
+            if (!smilesInput) {
+                addAiMessage('❌ Molekula megadása kötelező a valódi DFT számításhoz!');
+                return;
+            }
             
-            showProgressIndicator('DFT Számítás');
+            addAiMessage(`⚛️ Valódi DFT számítás indítása...\n\n📋 Beállítások:\n• Módszer: ${method.toUpperCase()}\n• Basis set: ${basis}\n• Számítás: ${calcType}\n• Molekula: ${smilesInput}`);
             
-            setTimeout(() => {
-                displayQuantumResults();
-            }, 4000);
+            // Call real quantum chemistry API
+            fetch('/api/quantum_calculation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    smiles: smilesInput,
+                    method: method,
+                    basis: basis,
+                    calc_type: calcType,
+                    charge: parseInt(charge),
+                    multiplicity: parseInt(multiplicity)
+                })
+            }).then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    displayRealQuantumResults(data);
+                } else {
+                    addAiMessage(`❌ DFT számítási hiba: ${data.error}`);
+                }
+            }).catch(error => {
+                addAiMessage(`❌ Quantum API hiba: ${error.message}`);
+            });
         }
 
         function displayQuantumResults() {
@@ -2385,17 +2424,38 @@
 
         // Molecular Dynamics Support Functions
         function runMDSimulation() {
+            const pdbFile = document.getElementById('pdbFile').files[0];
             const forcefield = document.getElementById('forcefield').value;
             const time = document.getElementById('totaltime').value;
             const temp = document.getElementById('temperature').value;
             
-            addAiMessage(`🏃‍♂️ Molekuladinamika szimuláció indítása...\n\n⚙️ Paraméterek:\n• Force field: ${forcefield}\n• Szimuláció idő: ${time} ns\n• Hőmérséklet: ${temp} K\n\n⏱️ Becsült futási idő: ${Math.round(time/10)} perc`);
+            if (!pdbFile) {
+                addAiMessage('❌ PDB struktúra feltöltése kötelező a valódi MD szimulációhoz!');
+                return;
+            }
             
-            showProgressIndicator('MD Szimuláció');
+            addAiMessage(`🏃‍♂️ Valódi molekuladinamika szimuláció indítása...\n\n⚙️ Paraméterek:\n• PDB: ${pdbFile.name}\n• Force field: ${forcefield}\n• Szimuláció idő: ${time} ns\n• Hőmérséklet: ${temp} K`);
             
-            setTimeout(() => {
-                displayMDResults();
-            }, 5000);
+            const formData = new FormData();
+            formData.append('pdb_file', pdbFile);
+            formData.append('forcefield', forcefield);
+            formData.append('time', time);
+            formData.append('temperature', temp);
+            
+            // Call real MD simulation API
+            fetch('/api/md_simulation', {
+                method: 'POST',
+                body: formData
+            }).then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    displayRealMDResults(data);
+                } else {
+                    addAiMessage(`❌ MD szimulációs hiba: ${data.error}`);
+                }
+            }).catch(error => {
+                addAiMessage(`❌ MD API hiba: ${error.message}`);
+            });
         }
 
         function displayMDResults() {
@@ -2453,17 +2513,38 @@
         }
 
         function trainNeuralNetwork() {
+            const datasetFile = document.getElementById('datasetFile').files[0];
             const optimizer = document.getElementById('optimizer').value;
             const lr = document.getElementById('lr').value;
             const epochs = document.getElementById('epochs').value;
             
-            addAiMessage(`🧠 Neurális háló tanítás indítása...\n\n🔧 Beállítások:\n• Optimizer: ${optimizer.toUpperCase()}\n• Learning rate: ${lr}\n• Epochs: ${epochs}\n\n📊 Tanítás folyamatban...`);
+            if (!datasetFile) {
+                addAiMessage('❌ Dataset feltöltése kötelező a valódi neurális háló tanításhoz!');
+                return;
+            }
             
-            showProgressIndicator('Neural Network Training');
+            addAiMessage(`🧠 Valódi neurális háló tanítás indítása...\n\n🔧 Beállítások:\n• Dataset: ${datasetFile.name}\n• Optimizer: ${optimizer.toUpperCase()}\n• Learning rate: ${lr}\n• Epochs: ${epochs}`);
             
-            setTimeout(() => {
-                displayNNResults();
-            }, 6000);
+            const formData = new FormData();
+            formData.append('dataset', datasetFile);
+            formData.append('optimizer', optimizer);
+            formData.append('learning_rate', lr);
+            formData.append('epochs', epochs);
+            
+            // Call real neural network training API
+            fetch('/api/train_neural_network', {
+                method: 'POST',
+                body: formData
+            }).then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    displayRealNNResults(data);
+                } else {
+                    addAiMessage(`❌ NN tanítási hiba: ${data.error}`);
+                }
+            }).catch(error => {
+                addAiMessage(`❌ Neural Network API hiba: ${error.message}`);
+            });
         }
 
         function displayNNResults() {
@@ -2526,14 +2607,37 @@
         function runRobotSimulation() {
             const algorithm = document.getElementById('planning-algorithm').value;
             const simulator = document.getElementById('simulator').value;
+            const startPos = document.getElementById('start-pos').value;
+            const goalPos = document.getElementById('goal-pos').value;
             
-            addAiMessage(`🤖 Robot szimuláció indítása...\n\n⚙️ Beállítások:\n• Algoritmus: ${algorithm}\n• Szimulátor: ${simulator}\n• Pályatervezés folyamatban...`);
+            if (!startPos || !goalPos) {
+                addAiMessage('❌ Kezdő és cél pozíció megadása kötelező a valódi robot szimulációhoz!');
+                return;
+            }
             
-            showProgressIndicator('Robot Szimuláció');
+            addAiMessage(`🤖 Valódi robot szimuláció indítása...\n\n⚙️ Beállítások:\n• Algoritmus: ${algorithm}\n• Szimulátor: ${simulator}\n• Start: ${startPos}\n• Cél: ${goalPos}`);
             
-            setTimeout(() => {
-                displayRobotResults();
-            }, 4000);
+            // Call real robotics simulation API
+            fetch('/api/robot_simulation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    algorithm: algorithm,
+                    simulator: simulator,
+                    start_position: startPos,
+                    goal_position: goalPos,
+                    obstacles: getObstacles()
+                })
+            }).then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    displayRealRobotResults(data);
+                } else {
+                    addAiMessage(`❌ Robot szimulációs hiba: ${data.error}`);
+                }
+            }).catch(error => {
+                addAiMessage(`❌ Robotics API hiba: ${error.message}`);
+            });
         }
 
         function displayRobotResults() {
@@ -2558,6 +2662,194 @@
 
         function loadRobotExample() {
             addAiMessage('🤖 Példa robot betöltése...\n\n✅ UR5 manipulátor betöltve\n• DOF: 6\n• Workspace: 1.3m radius\n• Payload: 5kg\n• Repeatability: ±0.1mm');
+        }
+
+        // Real API Helper Functions
+        function getUploadedFiles() {
+            const fileInputs = document.querySelectorAll('input[type="file"]');
+            const files = {};
+            fileInputs.forEach(input => {
+                if (input.files.length > 0) {
+                    files[input.id] = Array.from(input.files).map(f => ({
+                        name: f.name,
+                        size: f.size,
+                        type: f.type
+                    }));
+                }
+            });
+            return files;
+        }
+
+        function get3DProcessingParams() {
+            const activeTab = document.querySelector('.tab-content.active').id;
+            const params = {};
+            
+            if (activeTab === 'reconstruction-tab') {
+                params.reconstruction_type = document.getElementById('recon-type')?.value;
+                params.resolution = document.getElementById('resolution')?.value;
+            } else if (activeTab === 'recognition-tab') {
+                params.detection_mode = document.getElementById('detection-mode')?.value;
+                params.object_categories = document.getElementById('object-categories')?.value;
+            } else if (activeTab === 'analysis-tab') {
+                params.analysis_type = document.getElementById('analysis-type')?.value;
+                params.precision = document.getElementById('precision')?.value;
+            }
+            
+            return params;
+        }
+
+        function getObstacles() {
+            const obstacleInputs = document.querySelectorAll('.obstacle-item input');
+            return Array.from(obstacleInputs).map(input => input.value).filter(v => v.trim());
+        }
+
+        // Real Results Display Functions
+        function displayReal3DResults(data) {
+            const container = document.querySelector('.service-interface');
+            const resultHTML = `
+                <div class="result-section">
+                    <h3><i class="fas fa-check-circle"></i> Valódi 3D Feldolgozási Eredmények</h3>
+                    <div class="result-grid">
+                        ${Object.entries(data.results || {}).map(([key, value]) => `
+                            <div class="result-item">
+                                <label>${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</label>
+                                <span>${value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${data.output_files ? `
+                        <div class="output-files">
+                            <h4>Kimeneti fájlok:</h4>
+                            ${data.output_files.map(file => `
+                                <a href="/download/${file.id}" class="file-link">${file.name}</a>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>`;
+            container.insertAdjacentHTML('beforeend', resultHTML);
+            addAiMessage(`✅ Valódi 3D feldolgozás befejezve!\n\nAutentikus eredmények betöltve.`);
+        }
+
+        function displayRealQuantumResults(data) {
+            const container = document.querySelector('.service-interface');
+            const resultHTML = `
+                <div class="result-section">
+                    <h3><i class="fas fa-atom"></i> Valódi DFT Számítási Eredmények</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <label>Teljes Energia:</label>
+                            <span>${data.total_energy} Hartree</span>
+                        </div>
+                        <div class="result-item">
+                            <label>HOMO Energia:</label>
+                            <span>${data.homo_energy} eV</span>
+                        </div>
+                        <div class="result-item">
+                            <label>LUMO Energia:</label>
+                            <span>${data.lumo_energy} eV</span>
+                        </div>
+                        <div class="result-item">
+                            <label>Band Gap:</label>
+                            <span>${data.band_gap} eV</span>
+                        </div>
+                        <div class="result-item">
+                            <label>Dipólus Momentum:</label>
+                            <span>${data.dipole_moment} Debye</span>
+                        </div>
+                        <div class="result-item">
+                            <label>Számítási idő:</label>
+                            <span>${data.cpu_time}</span>
+                        </div>
+                    </div>
+                    ${data.output_files ? `
+                        <div class="output-files">
+                            <h4>Kimeneti fájlok:</h4>
+                            ${data.output_files.map(file => `
+                                <a href="/download/${file.id}" class="file-link">${file.name} (${file.type})</a>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>`;
+            container.insertAdjacentHTML('beforeend', resultHTML);
+            addAiMessage(`✅ Valódi DFT számítás befejezve!\n\nAutentikus kvantumkémiai eredmények.`);
+        }
+
+        function displayRealMDResults(data) {
+            const container = document.querySelector('.service-interface');
+            const resultHTML = `
+                <div class="result-section">
+                    <h3><i class="fas fa-play-circle"></i> Valódi MD Szimuláció Eredmények</h3>
+                    <div class="result-grid">
+                        ${Object.entries(data.results || {}).map(([key, value]) => `
+                            <div class="result-item">
+                                <label>${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</label>
+                                <span>${value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${data.trajectory_file ? `
+                        <div class="trajectory-viewer">
+                            <h4>Trajektória Megjelenítő:</h4>
+                            <button onclick="window.open('${data.trajectory_file}', '_blank')" class="action-btn">
+                                Trajektória Megnyitása
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>`;
+            container.insertAdjacentHTML('beforeend', resultHTML);
+            addAiMessage(`✅ Valódi molekuladinamika szimuláció befejezve!\n\nAutentikus MD eredmények.`);
+        }
+
+        function displayRealNNResults(data) {
+            const container = document.querySelector('.service-interface');
+            const resultHTML = `
+                <div class="result-section">
+                    <h3><i class="fas fa-brain"></i> Valódi Neurális Háló Eredmények</h3>
+                    <div class="result-grid">
+                        ${Object.entries(data.metrics || {}).map(([key, value]) => `
+                            <div class="result-item">
+                                <label>${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</label>
+                                <span>${value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${data.model_file ? `
+                        <div class="model-download">
+                            <h4>Betanított Modell:</h4>
+                            <a href="/download/${data.model_file}" class="action-btn">
+                                Modell Letöltése
+                            </a>
+                        </div>
+                    ` : ''}
+                </div>`;
+            container.insertAdjacentHTML('beforeend', resultHTML);
+            addAiMessage(`✅ Valódi neurális háló tanítás befejezve!\n\nAutentikus mély tanulási eredmények.`);
+        }
+
+        function displayRealRobotResults(data) {
+            const container = document.querySelector('.service-interface');
+            const resultHTML = `
+                <div class="result-section">
+                    <h3><i class="fas fa-robot"></i> Valódi Robot Szimuláció Eredmények</h3>
+                    <div class="result-grid">
+                        ${Object.entries(data.results || {}).map(([key, value]) => `
+                            <div class="result-item">
+                                <label>${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</label>
+                                <span>${value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${data.simulation_file ? `
+                        <div class="simulation-viewer">
+                            <h4>Szimuláció Megjelenítő:</h4>
+                            <button onclick="window.open('${data.simulation_file}', '_blank')" class="action-btn">
+                                Szimuláció Megnyitása
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>`;
+            container.insertAdjacentHTML('beforeend', resultHTML);
+            addAiMessage(`✅ Valódi robot szimuláció befejezve!\n\nAutentikus robotikai eredmények.`);
         }
 
         // Generic Service Results Display

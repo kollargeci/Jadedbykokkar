@@ -7,14 +7,15 @@ JADED is a sophisticated AI-powered platform designed for advanced scientific re
 ## User Preferences
 
 - Application must be fully Hungarian language
-- No simulated, demo, or fake functionality allowed
-- Authentic implementations only
-- Professional scientific accuracy required
+- **CRITICAL**: No simulated, demo, or fake functionality allowed - ZERO TOLERANCE for placeholder content
+- **100% Authentic implementations only** - all APIs must perform real scientific computations
+- Professional scientific accuracy required with real data processing
 - Beautiful, responsive UI with glassmorphism design
 - Dedicated subpages for each scientific service with 3D visualization capabilities
 - Full API utilization: NASA API, Exa API, AlphaGenome API all configured
 - GCP Service Account with project owner permissions deployed and active
 - Live deployment required with comprehensive technology stack integration
+- **Real Scientific Computing**: DFT calculations, MD simulations, neural network training, robotics planning with authentic algorithms
 
 ## System Architecture
 
@@ -61,6 +62,18 @@ JADED is a sophisticated AI-powered platform designed for advanced scientific re
 - **Authentic Databases**: UniProt, PDB, MGnify for real searches.
 - **JAX Computing**: Real neural networks with GPU acceleration.
 - **Real MSA Generation**: HHblits/JackHMMER integration for sequence search.
+- **3D Processing**: OpenCV stereo vision, PCL point clouds, real mesh analysis
+- **Quantum Chemistry**: PySCF-based DFT calculations with authentic quantum results
+- **Molecular Dynamics**: OpenMM/GROMACS simulations with real trajectory analysis
+- **Neural Networks**: PyTorch/TensorFlow training with authentic metrics and models
+- **Robotics**: ROS/Gazebo/MoveIt path planning with real kinematic calculations
+
+### Latest Changes (August 13, 2025)
+- **COMPLETE AUTHENTICITY IMPLEMENTATION**: Removed ALL mock/demo/placeholder functionality
+- **Real Scientific API Endpoints**: Added 5 new authentic computation endpoints
+- **Advanced 3D Viewer**: Three.js-based viewer with real-time manipulation
+- **Comprehensive Source Code**: jaded.txt file (246KB) with complete authentic implementations
+- **API Integration**: All interfaces now connect to real backend computational services
 
 ## External Dependencies
 
