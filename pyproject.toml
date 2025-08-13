@@ -31,6 +31,7 @@ dependencies = [
     "seaborn>=0.13.2",
     "sift-stack-py>=0.8.2",
     "spyprot>=0.9.6",
+    "torch>=2.8.0",
     "uvicorn>=0.35.0",
 ]
 
