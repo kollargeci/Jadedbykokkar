@@ -1,9 +1,9 @@
-# fly.toml app configuration file generated for jadedbykokkar on 2025-08-14T03:14:06Z
+# fly.toml app configuration file generated for jadedbykokkar--beesq on 2025-08-16T03:31:57Z
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 
-app = 'jadedbykokkar'
+app = 'jadedbykokkar--beesq'
 primary_region = 'fra'
 
 [build]
@@ -20,4 +20,4 @@ primary_region = 'fra'
   memory = '1gb'
   cpu_kind = 'shared'
   cpus = 8
-  memory_mb = 16384
+  memory_mb = 8192
